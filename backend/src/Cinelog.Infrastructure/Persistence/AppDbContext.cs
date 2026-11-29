@@ -1,0 +1,25 @@
+using Cinelog.Application.Abstractions;
+using Cinelog.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cinelog.Infrastructure.Persistence;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
+{
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Title> Titles => Set<Title>();
+    public DbSet<LogEntry> LogEntries => Set<LogEntry>();
+    public DbSet<WatchlistItem> WatchlistItems => Set<WatchlistItem>();
+    public DbSet<Follow> Follows => Set<Follow>();
+    public DbSet<Cinema> Cinemas => Set<Cinema>();
+    public DbSet<Showtime> Showtimes => Set<Showtime>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // citext: böyük/kiçik hərfə həssas olmayan mətn tipi (istifadəçi adı və email üçün)
+        modelBuilder.HasPostgresExtension("citext");
+
+        // Configurations/ qovluğundakı bütün IEntityTypeConfiguration klasslarını tətbiq edir
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+}

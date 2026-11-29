@@ -1,0 +1,24 @@
+# Lokal inkişaf üçün PostgreSQL
+# Başlatmaq:  docker compose up -d
+# Dayandırmaq: docker compose down   (məlumat "cinelog-pgdata" volume-da qalır)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cinelog-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cinelog
+      POSTGRES_USER: cinelog
+      POSTGRES_PASSWORD: cinelog_dev_password   # yalnız lokal inkişaf üçün
+    ports:
+      - "5432:5432"
+    volumes:
+      - cinelog-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinelog -d cinelog"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cinelog-pgdata:

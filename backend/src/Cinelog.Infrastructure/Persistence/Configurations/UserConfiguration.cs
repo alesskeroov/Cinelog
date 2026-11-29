@@ -1,0 +1,25 @@
+using Cinelog.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Cinelog.Infrastructure.Persistence.Configurations;
+
+internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.HasKey(u => u.Id);
+
+        // citext = böyük/kiçik hərfə həssas olmayan mətn: "Ravan" və "ravan" eyni sayılır
+        builder.Property(u => u.UserName).HasColumnType("citext").HasMaxLength(User.UserNameMaxLength).IsRequired();
+        builder.Property(u => u.Email).HasColumnType("citext").HasMaxLength(User.EmailMaxLength).IsRequired();
+        builder.Property(u => u.PasswordHash).IsRequired();
+        builder.Property(u => u.DisplayName).HasMaxLength(User.DisplayNameMaxLength).IsRequired();
+        builder.Property(u => u.Bio).HasMaxLength(User.BioMaxLength);
+        builder.Property(u => u.AvatarUrl).HasMaxLength(500);
+        builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+
+        builder.HasIndex(u => u.UserName).IsUnique();
+        builder.HasIndex(u => u.Email).IsUnique();
+    }
+}

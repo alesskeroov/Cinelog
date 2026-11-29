@@ -1,0 +1,21 @@
+using Cinelog.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cinelog.Application.Abstractions;
+
+/// <summary>
+/// Application qatının bazaya baxışı (müqavilə). Həyata keçirən: Infrastructure-dakı AppDbContext.
+/// Servislər bu interfeysdən asılıdır, konkret PostgreSQL-dən yox.
+/// </summary>
+public interface IAppDbContext
+{
+    DbSet<User> Users { get; }
+    DbSet<Title> Titles { get; }
+    DbSet<LogEntry> LogEntries { get; }
+    DbSet<WatchlistItem> WatchlistItems { get; }
+    DbSet<Follow> Follows { get; }
+    DbSet<Cinema> Cinemas { get; }
+    DbSet<Showtime> Showtimes { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}
