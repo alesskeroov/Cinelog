@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { titleRef } from '@/test/fixtures/profile'
@@ -44,5 +45,42 @@ describe('DiscoverPage', () => {
     renderApp('/', { loggedIn: true })
 
     expect(await screen.findByText('Hələ sənə uyğun kimsə tapılmadı. Daha çox film qiymətləndir, siyahı yenilənəcək.')).toBeInTheDocument()
+  })
+
+  it('searches users by name and shows results instead of matches', async () => {
+    const queries: string[] = []
+    serve(6, [{ user: { userName: 'nigar', displayName: 'Nigar', avatarUrl: null }, percent: 87, sharedCount: 9, shared: [] }])
+    server.use(http.get('/api/users/search', ({ request }) => {
+      queries.push(new URL(request.url).searchParams.get('q')!)
+      return HttpResponse.json([
+        { user: { userName: 'kamal_k', displayName: 'Kamal', avatarUrl: null }, percent: 90, sharedCount: 8 },
+        { user: { userName: 'kamran', displayName: 'Kamran', avatarUrl: null }, percent: null, sharedCount: 2 },
+      ])
+    }))
+    renderApp('/', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await screen.findByRole('link', { name: /Nigar/ })
+    await user.type(screen.getByRole('searchbox', { name: 'İstifadəçi axtar' }), 'kam')
+
+    const kamal = await screen.findByRole('link', { name: /Kamal/ })
+    expect(kamal).toHaveAttribute('href', '/u/kamal_k')
+    expect(within(kamal).getByText('90%')).toBeInTheDocument()
+    expect(within(screen.getByRole('link', { name: /Kamran/ })).getByText('Az ortaq film (2)')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Nigar/ })).not.toBeInTheDocument()
+    expect(queries).toEqual(['kam'])
+
+    await user.clear(screen.getByRole('searchbox', { name: 'İstifadəçi axtar' }))
+    expect(await screen.findByRole('link', { name: /Nigar/ })).toBeInTheDocument()
+  })
+
+  it('shows empty search message', async () => {
+    serve(6, [])
+    server.use(http.get('/api/users/search', () => HttpResponse.json([])))
+    renderApp('/', { loggedIn: true })
+
+    await userEvent.setup().type(await screen.findByRole('searchbox', { name: 'İstifadəçi axtar' }), 'zzz')
+
+    await waitFor(() => expect(screen.getByText('Bu adda istifadəçi tapılmadı.')).toBeInTheDocument())
   })
 })

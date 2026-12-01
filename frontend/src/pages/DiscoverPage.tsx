@@ -1,15 +1,62 @@
-import { Sparkles } from 'lucide-react'
+import { Search, Sparkles } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useMyLogs } from '@/api/logs'
 import { useMatches } from '@/api/matches'
 import { errorMessage } from '@/api/problem'
+import { MIN_USER_SEARCH, useUserSearch } from '@/api/users'
 import { ErrorState } from '@/components/ErrorState'
-import { MatchCard } from '@/components/MatchCard'
+import { PersonCard } from '@/components/PersonCard'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { ONBOARDING_MIN_RATINGS } from '@/onboarding/useOnboardingRatings'
 
+const SEARCH_DEBOUNCE_MS = 400
+const GRID = 'mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
+
 export function DiscoverPage() {
+  const { t } = useTranslation()
+  const [text, setText] = useState('')
+  const query = useDebouncedValue(text.trim(), SEARCH_DEBOUNCE_MS)
+  const searching = text.trim().length >= MIN_USER_SEARCH
+
+  return (
+    <section>
+      <h1 className="text-2xl font-semibold">{t('discover.title')}</h1>
+
+      <div className="relative mt-6">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Input type="search" role="searchbox" aria-label={t('discover.searchLabel')} placeholder={t('discover.searchPlaceholder')}
+          value={text} onChange={e => setText(e.target.value)} className="h-12 pl-10 text-base" />
+      </div>
+
+      {searching ? <SearchResults query={query} /> : <Matches />}
+    </section>
+  )
+}
+
+/** Axtarış: istifadəçi adı və ya ad üzrə (uyğunluqdan asılı olmayaraq). */
+function SearchResults({ query }: { query: string }) {
+  const { t } = useTranslation()
+  const search = useUserSearch(query)
+
+  return (
+    <>
+      {search.isError && <div className="mt-6"><ErrorState message={errorMessage(search.error, t)} /></div>}
+      {search.isSuccess && search.data.length === 0 && (
+        <p className="mt-6 text-sm text-muted-foreground">{t('discover.searchEmpty')}</p>
+      )}
+      <div className={GRID}>
+        {search.data?.map(r => <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount} />)}
+      </div>
+    </>
+  )
+}
+
+/** "Səninlə uyğun gələnlər": ən azı 5 reytinqdən sonra. */
+function Matches() {
   const { t } = useTranslation()
   const myLogs = useMyLogs()
   const ratedCount = new Set(myLogs.data?.filter(l => l.rating !== null).map(l => l.titleId)).size
@@ -18,22 +65,17 @@ export function DiscoverPage() {
   const items = matches.data?.pages.flatMap(p => p.items) ?? []
 
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">{t('discover.title')}</h1>
-
+    <>
       {myLogs.isPending && <p className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>}
       {myLogs.isError && <div className="mt-6"><ErrorState message={errorMessage(myLogs.error, t)} /></div>}
-
-      {myLogs.isSuccess && !enoughRatings && (
-        <Notice text={t('discover.needRatings', { count: ratedCount })} />
-      )}
+      {myLogs.isSuccess && !enoughRatings && <Notice text={t('discover.needRatings', { count: ratedCount })} />}
 
       {enoughRatings && (
         <>
           {matches.isError && <div className="mt-6"><ErrorState message={errorMessage(matches.error, t)} /></div>}
           {matches.isSuccess && items.length === 0 && <Notice text={t('discover.empty')} />}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map(m => <MatchCard key={m.user.userName} match={m} />)}
+          <div className={GRID}>
+            {items.map(m => <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount} />)}
           </div>
           {matches.hasNextPage && (
             <Button variant="ghost" className="mt-4 min-h-11" disabled={matches.isFetchingNextPage}
@@ -41,7 +83,7 @@ export function DiscoverPage() {
           )}
         </>
       )}
-    </section>
+    </>
   )
 }
 

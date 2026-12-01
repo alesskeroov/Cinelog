@@ -55,7 +55,11 @@
     "rateMore": "Filmləri qiymətləndir",
     "empty": "Hələ sənə uyğun kimsə tapılmadı. Daha çox film qiymətləndir, siyahı yenilənəcək.",
     "sharedCount": "{{count}} ortaq film",
-    "more": "Daha çox"
+    "more": "Daha çox",
+    "searchLabel": "İstifadəçi axtar",
+    "searchPlaceholder": "Ad və ya istifadəçi adı...",
+    "searchEmpty": "Bu adda istifadəçi tapılmadı.",
+    "fewShared": "Az ortaq film ({{count}})"
   },
   "profile": {
     "title": "Profil",

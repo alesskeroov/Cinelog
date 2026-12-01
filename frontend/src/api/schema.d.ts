@@ -1280,6 +1280,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserSearchResultDto"][];
+                        "application/json": components["schemas"]["UserSearchResultDto"][];
+                        "text/json": components["schemas"]["UserSearchResultDto"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{userName}": {
         parameters: {
             query?: never;
@@ -1794,6 +1844,13 @@ export interface components {
             email: string;
             avatarUrl: null | string;
             role: string;
+        };
+        UserSearchResultDto: {
+            user: components["schemas"]["UserSummaryDto"];
+            /** Format: int32 */
+            percent: null | number;
+            /** Format: int32 */
+            sharedCount: number;
         };
         UserSummaryDto: {
             userName: string;
