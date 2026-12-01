@@ -1,6 +1,7 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Persistence;
+using Cinelog.Infrastructure.Tmdb;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,8 +12,8 @@ public static class DependencyInjection
 {
     /// <summary>
     /// Infrastructure qatının servislərini qeydiyyatdan keçirir:
-    /// verilənlər bazası (EF Core + PostgreSQL), vaxt mənbəyi, JWT və parol şifrələmə.
-    /// Növbəti addımda TMDB klienti də burada əlavə olunacaq.
+    /// verilənlər bazası (EF Core + PostgreSQL), vaxt mənbəyi, JWT, parol şifrələmə
+    /// və TMDB klienti.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -36,6 +37,14 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        // TMDB: token yoxdursa tətbiq açılmır (user-secrets: Tmdb:ApiReadToken)
+        services.AddOptions<TmdbOptions>()
+            .Bind(configuration.GetSection(TmdbOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        // Typed HttpClient: IHttpClientFactory soket bağlantılarını özü idarə edir
+        services.AddHttpClient<ITmdbClient, TmdbClient>(client => client.Timeout = TimeSpan.FromSeconds(10));
 
         return services;
     }
