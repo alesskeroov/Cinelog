@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cinelog.Api;
 using Cinelog.Api.Infrastructure;
@@ -30,9 +31,16 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
-// Enum-lar JSON-da sətir kimi gedir: "Movie", 1 yox (frontend üçün oxunaqlı)
-builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// JSON qaydaları: enum-lar sətir kimi ("Movie", 1 yox), rəqəmlər yalnız rəqəm kimi ("4.5" sətri qəbul olunmur).
+// İki yerdə qurulur: controller-lər MVC parametrlərini, OpenAPI sxem generatoru isə HttpJsonOptions-ı oxuyur.
+// Belə olmasa, frontend-in avtomatik tipləri real cavabdan fərqlənir (məs. mediaType: number).
+static void ConfigureJson(JsonSerializerOptions o)
+{
+    o.Converters.Add(new JsonStringEnumConverter());
+    o.NumberHandling = JsonNumberHandling.Strict;
+}
+builder.Services.AddControllers().AddJsonOptions(o => ConfigureJson(o.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(o => ConfigureJson(o.SerializerOptions));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();   // bütün xətalar vahid JSON formatında qayıdır
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
