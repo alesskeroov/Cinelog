@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { titleRef } from '@/test/fixtures/profile'
@@ -27,6 +27,8 @@ describe('DiscoverPage', () => {
     expect(card).toHaveAttribute('href', '/u/nigar')
     expect(screen.getByText('87%')).toBeInTheDocument()
     expect(screen.getByText('9 ortaq film')).toBeInTheDocument()
+    expect(within(card).getByText('@nigar')).toBeInTheDocument()
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument()   // Kəşf insanlar üçündür: film plakatı yoxdur
   })
 
   it('asks to rate more below five ratings', async () => {
