@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Cinelog.Api;
 using Cinelog.Api.Infrastructure;
 using Cinelog.Api.Services;
@@ -29,7 +30,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
-builder.Services.AddControllers();
+// Enum-lar JSON-da sətir kimi gedir: "Movie", 1 yox (frontend üçün oxunaqlı)
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();   // bütün xətalar vahid JSON formatında qayıdır
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

@@ -1,9 +1,16 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Cinelog.Application.Abstractions;
 using Cinelog.Api.Controllers;
 using Cinelog.Infrastructure.Persistence;
+using Cinelog.IntegrationTests.Fakes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 
 namespace Cinelog.IntegrationTests;
@@ -20,6 +27,12 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17")
         .Build();
 
+    /// <summary>API-nin JSON formatı (camelCase, enum-lar sətir kimi: "Movie").</summary>
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+
+    /// <summary>Real TMDB-nin yerinə işləyən saxta klient (bütün testlər üçün bir nüsxə).</summary>
+    public FakeTmdbClient Tmdb { get; } = new();
+
     public static string NewUserName() => $"u{Guid.NewGuid():N}"[..20];
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -29,6 +42,12 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-at-least-32-characters-long");
         builder.UseSetting("Tmdb:ApiReadToken", "test");
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");   // testlər çoxlu qeydiyyat edir
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<ITmdbClient>();
+            services.AddSingleton<ITmdbClient>(Tmdb);
+        });
     }
 
     public async Task<HttpClient> CreateAuthenticatedClientAsync(string userName)
