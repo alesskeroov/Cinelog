@@ -1,1 +1,11 @@
-{}
+{
+  "common": {
+    "loading": "Yüklənir..."
+  },
+  "errors": {
+    "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
+    "tooManyRequests": "Çox sorğu, bir az gözləyin.",
+    "network": "Serverə qoşulmaq olmadı. İnternet bağlantını yoxla.",
+    "unknown": "Nəsə səhv getdi. Yenidən cəhd et."
+  }
+}
