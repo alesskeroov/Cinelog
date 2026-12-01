@@ -5,11 +5,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
 import { LogForm } from './LogForm'
+import { Poster } from './Poster'
 
-type Props = { titleId: string; existing?: MyLogDto; open: boolean; onOpenChange: (open: boolean) => void }
+type Props = {
+  title: { id: string; name: string; posterPath: string | null }
+  existing?: MyLogDto
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
 
 /** Kompüterdə ortada dialoq, telefonda aşağıdan açılan panel. */
-export function LogDialog({ titleId, existing, open, onOpenChange }: Props) {
+export function LogDialog({ title, existing, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const create = useCreateLog()
@@ -25,10 +31,9 @@ export function LogDialog({ titleId, existing, open, onOpenChange }: Props) {
   const submit = (body: UpdateLogRequest) => {
     const options = { onSuccess: close }
     if (existing) update.mutate({ id: existing.id, body }, options)
-    else create.mutate({ titleId, ...body }, options)
+    else create.mutate({ titleId: title.id, ...body }, options)
   }
 
-  const title = t(existing ? 'log.editTitle' : 'log.newTitle')
   const form = (
     <LogForm key={existing?.id ?? 'new'} existing={existing} pending={mutation.isPending} error={mutation.error}
       onSubmit={submit} onCancel={close} />
@@ -38,10 +43,13 @@ export function LogDialog({ titleId, existing, open, onOpenChange }: Props) {
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{t('log.description')}</DialogDescription>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="flex-row items-center gap-3 text-left">
+            <Poster path={title.posterPath} name={title.name} className="w-12 shrink-0" />
+            <div className="min-w-0">
+              <DialogTitle className="truncate">{title.name}</DialogTitle>
+              <DialogDescription>{t('log.question')}</DialogDescription>
+            </div>
           </DialogHeader>
           {form}
         </DialogContent>
@@ -52,9 +60,12 @@ export function LogDialog({ titleId, existing, open, onOpenChange }: Props) {
   return (
     <Drawer open={open} onOpenChange={onChange}>
       <DrawerContent>
-        <DrawerHeader className="text-left">
-          <DrawerTitle>{title}</DrawerTitle>
-          <DrawerDescription>{t('log.description')}</DrawerDescription>
+        <DrawerHeader className="flex-row items-center gap-3 text-left">
+          <Poster path={title.posterPath} name={title.name} className="w-12 shrink-0" />
+          <div className="min-w-0">
+            <DrawerTitle className="truncate">{title.name}</DrawerTitle>
+            <DrawerDescription>{t('log.question')}</DrawerDescription>
+          </div>
         </DrawerHeader>
         <div className="max-h-[75svh] overflow-y-auto px-4 pb-6">{form}</div>
       </DrawerContent>

@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Cinema> Cinemas => Set<Cinema>();
     public DbSet<Showtime> Showtimes => Set<Showtime>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<FavoriteTitle> FavoriteTitles => Set<FavoriteTitle>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

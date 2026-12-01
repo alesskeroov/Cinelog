@@ -497,6 +497,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfMatchDto"];
+                        "application/json": components["schemas"]["PagedResultOfMatchDto"];
+                        "text/json": components["schemas"]["PagedResultOfMatchDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetFavoritesRequest"];
+                    "text/json": components["schemas"]["SetFavoritesRequest"];
+                    "application/*+json": components["schemas"]["SetFavoritesRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSettingsRequest"];
+                    "text/json": components["schemas"]["UpdateSettingsRequest"];
+                    "application/*+json": components["schemas"]["UpdateSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/titles/search": {
         parameters: {
             query?: never;
@@ -656,6 +795,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/titles/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfReviewDto"];
+                        "application/json": components["schemas"]["PagedResultOfReviewDto"];
+                        "text/json": components["schemas"]["PagedResultOfReviewDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/titles/tmdb/{mediaType}/{tmdbId}": {
         parameters: {
             query?: never;
@@ -718,6 +898,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{userName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProfileDto"];
+                        "application/json": components["schemas"]["ProfileDto"];
+                        "text/json": components["schemas"]["ProfileDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfRatedTitleDto"];
+                        "application/json": components["schemas"]["PagedResultOfRatedTitleDto"];
+                        "text/json": components["schemas"]["PagedResultOfRatedTitleDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -760,6 +1129,14 @@ export interface components {
             login: string;
             password: string;
         };
+        MatchDto: {
+            user: components["schemas"]["UserSummaryDto"];
+            /** Format: int32 */
+            percent: number;
+            /** Format: int32 */
+            sharedCount: number;
+            shared: components["schemas"]["TitleRefDto"][];
+        };
         /** @enum {unknown} */
         MediaType: "Movie" | "TvShow";
         MyLogDto: {
@@ -782,6 +1159,24 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        PagedResultOfMatchDto: {
+            items: components["schemas"]["MatchDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfRatedTitleDto: {
+            items: components["schemas"]["RatedTitleDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfReviewDto: {
+            items: components["schemas"]["ReviewDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -790,10 +1185,64 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        ProfileDto: {
+            userName: string;
+            displayName: string;
+            bio: null | string;
+            avatarUrl: null | string;
+            /** Format: int32 */
+            ratedCount: number;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            following: number;
+            favorites: components["schemas"]["TitleRefDto"][];
+            isMe: boolean;
+            isDiscoverable: null | boolean;
+            isFollowing: null | boolean;
+            match: null | components["schemas"]["ProfileMatchDto"];
+        };
+        ProfileMatchDto: {
+            /** Format: int32 */
+            percent: null | number;
+            /** Format: int32 */
+            sharedCount: number;
+            shared: components["schemas"]["SharedTitleDto"][];
+        };
+        RatedTitleDto: {
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            rating: null | number;
+            review: null | string;
+            containsSpoilers: boolean;
+            /** Format: date-time */
+            loggedAt: string;
+        };
         RegisterRequest: {
             userName: string;
             email: string;
             password: string;
+        };
+        ReviewDto: {
+            /** Format: uuid */
+            logId: string;
+            user: components["schemas"]["UserSummaryDto"];
+            /** Format: double */
+            rating: null | number;
+            review: string;
+            containsSpoilers: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SetFavoritesRequest: {
+            titleIds: string[];
+        };
+        SharedTitleDto: {
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            myRating: number;
+            /** Format: double */
+            theirRating: number;
         };
         TitleDto: {
             /** Format: uuid */
@@ -809,6 +1258,17 @@ export interface components {
             posterPath: null | string;
             backdropPath: null | string;
             isAnime: boolean;
+        };
+        TitleRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            tmdbId: null | number;
+            mediaType: components["schemas"]["MediaType"];
+            name: string;
+            posterPath: null | string;
+            /** Format: int32 */
+            releaseYear: null | number;
         };
         TitleSummaryDto: {
             /** Format: int32 */
@@ -828,6 +1288,9 @@ export interface components {
             containsSpoilers: boolean;
             isRewatch: boolean;
         };
+        UpdateSettingsRequest: {
+            isDiscoverable: boolean;
+        };
         UserDto: {
             /** Format: uuid */
             id: string;
@@ -836,6 +1299,11 @@ export interface components {
             email: string;
             avatarUrl: null | string;
             role: string;
+        };
+        UserSummaryDto: {
+            userName: string;
+            displayName: string;
+            avatarUrl: null | string;
         };
         ValidationProblemDetails: {
             type?: null | string;

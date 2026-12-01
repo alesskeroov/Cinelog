@@ -27,7 +27,7 @@ export function MyLogsList({ titleId, onEdit }: { titleId: string; onEdit: (log:
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 {log.rating !== null && <StarRating value={log.rating} onChange={() => {}} size="sm" disabled />}
-                <span className="text-sm text-muted-foreground">{log.watchedOn ? formatDate(log.watchedOn) : t('log.noDate')}</span>
+                {log.watchedOn && <span className="text-sm text-muted-foreground">{formatDate(log.watchedOn)}</span>}
                 {log.isRewatch && <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('log.rewatchBadge')}</span>}
                 {log.containsSpoilers && <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-xs text-destructive">{t('log.spoilerBadge')}</span>}
               </div>

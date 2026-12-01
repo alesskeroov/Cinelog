@@ -1,3 +1,4 @@
+using Cinelog.Application.Common;
 using Cinelog.Application.Features.Titles;
 using Cinelog.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,12 @@ public sealed class TitlesController(TitleService titles) : ControllerBase
     [ProducesResponseType<TitleDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<TitleDto> Get(Guid id, CancellationToken ct) => titles.GetByIdAsync(id, ct);
+
+    /// <summary>Başlığın rəyləri (spoiler bayrağı ilə), yenidən köhnəyə.</summary>
+    [HttpGet("{id:guid}/reviews")]
+    [ProducesResponseType<PagedResult<ReviewDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<ReviewDto>> Reviews(Guid id, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        titles.GetReviewsAsync(id, page, ct);
 
     /// <summary>
     /// TMDB başlığını açır: bazada yoxdursa TMDB-dən gətirib yazır.

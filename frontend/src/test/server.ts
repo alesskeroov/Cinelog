@@ -1,4 +1,10 @@
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 
-/** Testlərdə real backend-in yerinə: hər test öz cavablarını server.use(...) ilə verir. */
-export const server = setupServer()
+/**
+ * Testlərdə real backend-in yerinə: hər test öz cavablarını server.use(...) ilə verir.
+ * Standart cavablar: film səhifəsinin hər testdə maraqlı olmayan əlavə sorğuları.
+ */
+export const server = setupServer(
+  http.get('/api/titles/:id/reviews', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
+)

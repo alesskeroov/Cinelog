@@ -9,6 +9,7 @@ import type { MyLogDto } from '@/api/types'
 import { ErrorState } from '@/components/ErrorState'
 import { LogDialog } from '@/components/LogDialog'
 import { MyLogsList } from '@/components/MyLogsList'
+import { TitleReviews } from '@/components/TitleReviews'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
 import { backdropUrl } from '@/lib/tmdbImage'
@@ -67,10 +68,12 @@ export function TitlePage() {
       {status === 'authenticated' && (
         <>
           <MyLogsList titleId={data.id} onEdit={log => setDialog({ open: true, existing: log })} />
-          <LogDialog titleId={data.id} existing={dialog.existing} open={dialog.open}
+          <LogDialog title={data} existing={dialog.existing} open={dialog.open}
             onOpenChange={open => setDialog(open ? { ...dialog, open } : { open: false })} />
         </>
       )}
+
+      <TitleReviews titleId={data.id} />
     </article>
   )
 }

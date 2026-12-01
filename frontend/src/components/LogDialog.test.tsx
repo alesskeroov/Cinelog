@@ -95,6 +95,65 @@ describe('LogDialog', () => {
   })
 })
 
+describe('LogDialog compact layout', () => {
+  it('shows only the rating question first, details behind chips', async () => {
+    setup()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).getByText('Necə idi?')).toBeInTheDocument()
+    expect(within(dialog).getByText('Stalker')).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText('Rəy')).not.toBeInTheDocument()
+    expect(within(dialog).queryByLabelText('İzləmə tarixi')).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Tarix' })).not.toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Rəy əlavə et' }))
+    expect(within(dialog).getByLabelText('Rəy')).toBeInTheDocument()
+  })
+
+  it('sends toggles and review from chips', async () => {
+    let body: Record<string, unknown> = {}
+    setup()
+    server.use(http.post('/api/logs', async ({ request }) => {
+      body = (await request.json()) as Record<string, unknown>
+      return HttpResponse.json(myLog, { status: 201 })
+    }))
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '4 ulduz' }))
+    const rewatch = within(dialog).getByRole('button', { name: 'Yenidən baxış' })
+    await user.click(rewatch)
+    expect(rewatch).toHaveAttribute('aria-pressed', 'true')
+    const spoiler = within(dialog).getByRole('button', { name: 'Spoiler' })
+    await user.click(spoiler)
+    expect(spoiler).toHaveClass('text-destructive')   // spoiler qırmızıdır, digərlərindən fərqlənir
+    expect(rewatch).not.toHaveClass('text-destructive')
+    await user.click(within(dialog).getByRole('button', { name: 'Rəy əlavə et' }))
+    await user.type(within(dialog).getByLabelText('Rəy'), '  Klassika  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
+
+    await waitFor(() => expect(body).toEqual({
+      titleId: 't1', watchedOn: null, rating: 4, review: 'Klassika', containsSpoilers: true, isRewatch: true,
+    }))
+  })
+
+
+  it('opens existing details expanded when editing', async () => {
+    setup([myLog])
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Dəyiş' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).getByLabelText('Rəy')).toHaveValue('Yaxşı')
+    expect(within(dialog).queryByLabelText('İzləmə tarixi')).not.toBeInTheDocument()
+  })
+})
+
 describe('MyLogsList', () => {
   it('deletes after confirmation and refreshes', async () => {
     let deleted = false

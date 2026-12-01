@@ -1,8 +1,10 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common.Exceptions;
+using Cinelog.Application.Features.Matching;
 using Cinelog.Domain.Entities;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Cinelog.Application.Features.Logs;
 
@@ -15,7 +17,8 @@ public sealed class LogService(
     ICurrentUser currentUser,
     TimeProvider time,
     IValidator<CreateLogRequest> createValidator,
-    IValidator<UpdateLogRequest> updateValidator)
+    IValidator<UpdateLogRequest> updateValidator,
+    IMemoryCache cache)
 {
     private const string LogNotFound = "Qeyd tapılmadı.";
     private const int MyLogsLimit = 100;
@@ -54,6 +57,7 @@ public sealed class LogService(
             request.Review, request.ContainsSpoilers, request.IsRewatch, Now);
         db.LogEntries.Add(entry);
         await db.SaveChangesAsync(ct);
+        InvalidateMatches();
 
         return LogDto.From(entry);
     }
@@ -65,6 +69,7 @@ public sealed class LogService(
         var entry = await FindOwnAsync(id, ct);
         entry.Update(request.WatchedOn, request.Rating, request.Review, request.ContainsSpoilers, request.IsRewatch, Now);
         await db.SaveChangesAsync(ct);
+        InvalidateMatches();
 
         return LogDto.From(entry);
     }
@@ -74,7 +79,11 @@ public sealed class LogService(
         var entry = await FindOwnAsync(id, ct);
         db.LogEntries.Remove(entry);
         await db.SaveChangesAsync(ct);
+        InvalidateMatches();
     }
+
+    /// <summary>Reytinqlər dəyişdi: öz uyğunluq siyahın yenidən hesablansın (başqalarınınkı ən gec 5 dəqiqəyə).</summary>
+    private void InvalidateMatches() => cache.Remove(MatchCacheKeys.For(currentUser.RequiredId));
 
     /// <summary>Qeydi Id + sahib üzrə axtarır: başqasınınkı və mövcud olmayan eyni cavabı alır.</summary>
     private async Task<LogEntry> FindOwnAsync(Guid id, CancellationToken ct)

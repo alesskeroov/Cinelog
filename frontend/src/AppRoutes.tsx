@@ -5,7 +5,7 @@ import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
-import { ProfilePage } from '@/pages/ProfilePage'
+import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { TitlePage } from '@/pages/TitlePage'
@@ -21,7 +21,8 @@ export function AppRoutes() {
         <Route path="titles/:id" element={<TitlePage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><ComingSoonPage titleKey="nav.messages" /></RequireAuth>} />
-        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+        <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
+        <Route path="u/:userName" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

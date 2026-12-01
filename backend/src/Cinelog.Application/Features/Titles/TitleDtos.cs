@@ -1,3 +1,4 @@
+using Cinelog.Application.Common;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 
@@ -17,3 +18,6 @@ public sealed record TitleDto(
 }
 
 public sealed record SearchTitlesRequest(string Q);
+
+/// <summary>Film səhifəsindəki rəy. Spoiler mətni də gəlir — onu bulanıq göstərmək frontend-in işidir.</summary>
+public sealed record ReviewDto(Guid LogId, UserSummaryDto User, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);

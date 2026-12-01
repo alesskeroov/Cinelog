@@ -11,7 +11,8 @@
     "search": "Axtarış",
     "messages": "Mesajlar",
     "profile": "Profil",
-    "login": "Daxil ol"
+    "login": "Daxil ol",
+    "profileOf": "Profil"
   },
   "theme": {
     "toDark": "Qaranlıq tema",
@@ -50,11 +51,40 @@
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
-    "soon": "Uyğunluqlar tezliklə gələcək. Nə qədər çox film qiymətləndirsən, uyğunluq bir o qədər dəqiq olacaq.",
-    "rateMore": "Filmləri qiymətləndir"
+    "needRatings": "Uyğun insanları tapmaq üçün ən azı 5 film qiymətləndir ({{count}} / 5).",
+    "rateMore": "Filmləri qiymətləndir",
+    "empty": "Hələ sənə uyğun kimsə tapılmadı. Daha çox film qiymətləndir, siyahı yenilənəcək.",
+    "sharedCount": "{{count}} ortaq film",
+    "more": "Daha çox"
   },
   "profile": {
-    "title": "Profil"
+    "title": "Profil",
+    "rated": "{{count}} film",
+    "followers": "{{count}} izləyici",
+    "following": "{{count}} izlənilən",
+    "follow": "İzlə",
+    "following_btn": "İzlənilir",
+    "unfollow": "İzləməni dayandır",
+    "matchLabel": "uyğunluq",
+    "sharedCount": "{{count}} ortaq film",
+    "fewShared": "Hələ az ortaq film var ({{count}})",
+    "fewSharedHint": "Faiz ən azı 5 ortaq filmdən sonra görünür.",
+    "sharedRatings": "Sən {{mine}} · {{name}} {{theirs}}",
+    "favorites": "Ən sevdiyim 4 film",
+    "favoritesEmpty": "Hələ seçilməyib.",
+    "editFavorites": "Dəyiş",
+    "favoritesTitle": "Sevimli filmləri seç",
+    "favoritesHint": "Qiymətləndirdiyin filmlərdən 4-ə qədər seç. Sıra seçim sırasıdır.",
+    "favoritesNone": "Əvvəlcə bir neçə film qiymətləndir.",
+    "save": "Yadda saxla",
+    "cancel": "Ləğv et",
+    "ratings": "Qiymətləndirdiyi filmlər",
+    "ratingsMine": "Qiymətləndirdiyim filmlər",
+    "ratingsEmpty": "Hələ film qiymətləndirilməyib.",
+    "more": "Daha çox",
+    "settings": "Ayarlar",
+    "discoverable": "Kəşfdə görün",
+    "discoverableHint": "Söndürsən, uyğunluq siyahılarında görünməyəcəksən. Profilin linklə açıq qalır."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -79,28 +109,26 @@
     "notFound": "Başlıq tapılmadı."
   },
   "log": {
-    "newTitle": "Qeyd et",
-    "editTitle": "Qeydi dəyiş",
-    "description": "Nə vaxt izlədin və necə bəyəndin?",
     "rating": "Reytinq",
     "star": "{{value}} ulduz",
     "noRating": "Reytinqsiz",
-    "unknownDate": "Tarixi bilmirəm",
-    "watchedOn": "İzləmə tarixi",
-    "review": "Rəy (ixtiyari)",
+    "review": "Rəy",
     "reviewPlaceholder": "Nə düşünürsən?",
-    "spoilers": "Spoiler var",
-    "rewatch": "Yenidən baxış",
     "save": "Yadda saxla",
     "cancel": "Ləğv et",
     "mine": "Sənin qeydlərin",
-    "noDate": "Tarix bilinmir",
     "edit": "Dəyiş",
     "delete": "Sil",
     "deleteTitle": "Qeyd silinsin?",
     "deleteText": "Bu əməliyyatı geri qaytarmaq olmur.",
     "spoilerBadge": "Spoiler",
-    "rewatchBadge": "Yenidən"
+    "rewatchBadge": "Yenidən",
+    "question": "Necə idi?",
+    "ratingValue": "{{value}} / 5",
+    "pickStars": "Ulduz seç",
+    "addReview": "Rəy əlavə et",
+    "spoilerChip": "Spoiler",
+    "rewatchChip": "Yenidən baxış"
   },
   "onboarding": {
     "title": "Bəyəndiyin filmləri qiymətləndir",
@@ -109,6 +137,15 @@
     "continue": "Davam et",
     "later": "Sonra",
     "notSeen": "İzləməmişəm",
-    "seen": "İzləmişəm"
+    "seen": "İzləmişəm",
+    "ready": "Hazırsan!",
+    "readyHint": "5 film kifayətdir. Qiyməti dəyişmək və ya silmək olar; sildikdə yeni film seçə bilərsən."
+  },
+  "reviews": {
+    "title": "Rəylər",
+    "empty": "Hələ rəy yoxdur.",
+    "spoiler": "Spoiler var · Göstər",
+    "you": "Sən",
+    "more": "Daha çox"
   }
 }

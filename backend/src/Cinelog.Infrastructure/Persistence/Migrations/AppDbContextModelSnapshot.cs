@@ -62,6 +62,40 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.ToTable("cinemas", (string)null);
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.FavoriteTitle", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+
+                    b.HasKey("UserId", "Position")
+                        .HasName("pk_favorite_titles");
+
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_favorite_titles_title_id");
+
+                    b.HasIndex("UserId", "TitleId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_favorite_titles_user_id_title_id");
+
+                    b.ToTable("favorite_titles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_favorite_titles_position", "position BETWEEN 1 AND 4");
+                        });
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.Follow", b =>
                 {
                     b.Property<Guid>("FollowerId")
@@ -360,6 +394,12 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("citext")
                         .HasColumnName("email");
 
+                    b.Property<bool>("IsDiscoverable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_discoverable");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text")
@@ -415,6 +455,27 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_watchlist_items_user_id_added_at");
 
                     b.ToTable("watchlist_items", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.FavoriteTitle", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.Title", "Title")
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_favorite_titles_titles_title_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_favorite_titles_users_user_id");
+
+                    b.Navigation("Title");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.Follow", b =>

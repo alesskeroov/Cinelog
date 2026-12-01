@@ -1,0 +1,125 @@
+using Cinelog.Application.Abstractions;
+using Cinelog.Application.Common;
+using Cinelog.Application.Common.Exceptions;
+using Cinelog.Application.Features.Matching;
+using Cinelog.Domain.Entities;
+using FluentValidation;
+using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cinelog.Application.Features.Users;
+
+public sealed class UserService(
+    IAppDbContext db,
+    IMatchingQueries matching,
+    ICurrentUser currentUser,
+    TimeProvider time,
+    IValidator<SetFavoritesRequest> favoritesValidator)
+{
+    private const int RatingsPageSize = 30;
+    private const int SharedOnProfile = 12;
+    private const string UserNotFound = "İstifadəçi tapılmadı.";
+
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    public async Task<ProfileDto> GetProfileAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindUserAsync(userName, ct);
+        var me = currentUser.Id;
+        var isMe = me == user.Id;
+
+        var ratedCount = await db.LogEntries
+            .Where(l => l.UserId == user.Id && l.Rating != null)
+            .Select(l => l.TitleId).Distinct().CountAsync(ct);
+        var followers = await db.Follows.CountAsync(f => f.FolloweeId == user.Id, ct);
+        var following = await db.Follows.CountAsync(f => f.FollowerId == user.Id, ct);
+        var favorites = await db.FavoriteTitles.AsNoTracking()
+            .Where(f => f.UserId == user.Id).OrderBy(f => f.Position)
+            .Select(f => new TitleRefDto(f.Title.Id, f.Title.TmdbId, f.Title.MediaType, f.Title.Name, f.Title.PosterPath, f.Title.ReleaseYear))
+            .ToListAsync(ct);
+
+        bool? isFollowing = null;
+        ProfileMatchDto? match = null;
+        if (me is { } viewer && !isMe)
+        {
+            isFollowing = await db.Follows.AnyAsync(f => f.FollowerId == viewer && f.FolloweeId == user.Id, ct);
+            var pair = await matching.GetPairAsync(viewer, user.Id, ct);
+            var shared = await matching.GetSharedTitlesAsync(viewer, [user.Id], SharedOnProfile, ct);
+            match = new ProfileMatchDto(
+                pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null,
+                pair.SharedCount,
+                shared.Select(s => new SharedTitleDto(MatchService.ToTitleRef(s), s.MyRating, s.TheirRating)).ToList());
+        }
+
+        return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
+            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match);
+    }
+
+    /// <summary>Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), yenidən köhnəyə.</summary>
+    public async Task<PagedResult<RatedTitleDto>> GetRatingsAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindUserAsync(userName, ct);
+
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id)
+            .Where(l => !db.LogEntries.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId && x.CreatedAt > l.CreatedAt))
+            .OrderByDescending(l => l.CreatedAt)
+            .Skip((page - 1) * RatingsPageSize).Take(RatingsPageSize + 1)   // +1: növbəti səhifə varmı?
+            .Select(l => new RatedTitleDto(
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt))
+            .ToListAsync(ct);
+
+        return new PagedResult<RatedTitleDto>(rows.Take(RatingsPageSize).ToList(), page, rows.Count > RatingsPageSize);
+    }
+
+    /// <summary>İzlə. Artıq izləyirsənsə, heç nə dəyişmir (təkrar klik xəta vermir).</summary>
+    public async Task FollowAsync(string userName, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        var target = await FindUserAsync(userName, ct);
+        if (await db.Follows.AnyAsync(f => f.FollowerId == me && f.FolloweeId == target.Id, ct)) return;
+
+        db.Follows.Add(Follow.Create(me, target.Id, Now));   // özünü izləmək → DomainException → 400
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task UnfollowAsync(string userName, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        var target = await FindUserAsync(userName, ct);
+        await db.Follows.Where(f => f.FollowerId == me && f.FolloweeId == target.Id).ExecuteDeleteAsync(ct);
+    }
+
+    /// <summary>"Ən sevdiyim 4 film" siyahısını tam əvəz edir (sıra = göndərilən sıra).</summary>
+    public async Task SetFavoritesAsync(SetFavoritesRequest request, CancellationToken ct)
+    {
+        await favoritesValidator.ValidateAndThrowAsync(request, ct);
+        var me = currentUser.RequiredId;
+
+        var loggedCount = await db.LogEntries
+            .Where(l => l.UserId == me && request.TitleIds.Contains(l.TitleId))
+            .Select(l => l.TitleId).Distinct().CountAsync(ct);
+        if (loggedCount != request.TitleIds.Count)
+            throw new ValidationException([new ValidationFailure("titleIds", "Yalnız qiymətləndirdiyin filmləri seçə bilərsən.")]);
+
+        // Köhnələri dərhal silirik: eyni (user, position) açarı ilə yenisini əlavə etmək üçün
+        await db.FavoriteTitles.Where(f => f.UserId == me).ExecuteDeleteAsync(ct);
+        for (var i = 0; i < request.TitleIds.Count; i++)
+            db.FavoriteTitles.Add(FavoriteTitle.Create(me, request.TitleIds[i], i + 1, Now));
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateSettingsAsync(UpdateSettingsRequest request, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        var user = await db.Users.FirstAsync(u => u.Id == me, ct);
+        user.SetDiscoverable(request.IsDiscoverable);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private async Task<User> FindUserAsync(string userName, CancellationToken ct) =>
+        await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == userName, ct)
+        ?? throw new NotFoundException(UserNotFound);
+}

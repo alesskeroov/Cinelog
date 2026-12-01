@@ -19,6 +19,8 @@ public sealed class User : Entity
     public string? Bio { get; private set; }
     public string? AvatarUrl { get; private set; }
     public UserRole Role { get; private set; } = UserRole.User;
+    /// <summary>"Kəşfdə görün": false olanda uyğunluq siyahılarında görünmür (profil linklə açılır).</summary>
+    public bool IsDiscoverable { get; private set; } = true;
     public DateTime CreatedAt { get; private set; }
 
     public static User Create(string userName, string email, string passwordHash, DateTime createdAt)
@@ -53,4 +55,6 @@ public sealed class User : Entity
     public void ChangePasswordHash(string passwordHash) => PasswordHash = passwordHash;
 
     public void PromoteToAdmin() => Role = UserRole.Admin;
+
+    public void SetDiscoverable(bool value) => IsDiscoverable = value;
 }
