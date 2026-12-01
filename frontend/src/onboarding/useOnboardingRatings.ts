@@ -22,6 +22,10 @@ export type CardState = {
 const DEFAULT_FIELDS: LogFields = { watchedOn: null, review: null, containsSpoilers: false, isRewatch: false }
 const EMPTY: CardState = { rating: null, logId: null, titleId: null, pending: false, error: null, fields: DEFAULT_FIELDS }
 
+/** Onboarding-dən kənarda əlavə olunmuş məlumat varmı (silinsə itər)? */
+const hasDetails = (fields: LogFields) =>
+  fields.watchedOn !== null || fields.review !== null || fields.containsSpoilers || fields.isRewatch
+
 export const cardKey = (item: { mediaType: ApiMediaType; tmdbId: number }): CardKey => `${item.mediaType}:${item.tmdbId}`
 
 /**
@@ -77,7 +81,11 @@ export function useOnboardingRatings(popular: TitleSummaryDto[], myLogs: MyLogDt
     const before = cardsRef.current[key] ?? EMPTY
     patch(key, { rating, pending: true, error: null })   // dərhal göstər (optimistic)
     try {
-      if (rating === null) {
+      if (rating === null && before.logId && hasDetails(before.fields)) {
+        // Qeydin rəyi və ya tarixi var (film səhifəsində yazılıb): silmirik, yalnız reytinqi götürürük
+        await updateLog(before.logId, { ...before.fields, rating: null })
+        patch(key, { pending: false })
+      } else if (rating === null) {
         if (before.logId) await deleteLog(before.logId)
         patch(key, { logId: null, fields: DEFAULT_FIELDS, pending: false })
       } else if (before.logId) {

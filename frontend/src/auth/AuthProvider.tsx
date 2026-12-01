@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { authApi } from '@/api/auth'
@@ -9,6 +10,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<UserDto | null>(null)
+  const queryClient = useQueryClient()
 
   const signIn = useCallback((session: AuthResponse) => {
     setAccessToken(session.accessToken)
@@ -20,16 +22,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(null)
     setUser(null)
     setStatus('guest')
-  }, [])
+    // Əvvəlki istifadəçinin məlumatı (qeydləri, rəyləri) yaddaşda qalmasın:
+    // eyni brauzerdə başqası daxil olsa, onları görməməlidir
+    queryClient.clear()
+  }, [queryClient])
 
   // Açılışda: refresh cookie varsa sessiyanı bərpa et
   useEffect(() => {
     let active = true
-    void refreshSession().then(session => {
-      if (!active) return
-      if (session) signIn(session)
-      else signOut()
-    })
+    refreshSession()
+      .then(session => {
+        if (!active) return
+        if (session) signIn(session)
+        else signOut()
+      })
+      .catch(() => {
+        // Şəbəkə xətası (offline, server çatmır): sonsuz yüklənmə əvəzinə qonaq kimi davam et
+        if (active) signOut()
+      })
     return () => {
       active = false
     }

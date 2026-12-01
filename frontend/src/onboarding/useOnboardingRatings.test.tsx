@@ -85,7 +85,8 @@ describe('useOnboardingRatings', () => {
 
   it('clearing_rating_deletes', async () => {
     const calls = track()
-    const { result } = renderHook(() => useOnboardingRatings([movie], [log()]), { wrapper })
+    const quick = log({ watchedOn: null, review: null })   // onboarding-də yaradılmış "sadə" qeyd
+    const { result } = renderHook(() => useOnboardingRatings([movie], [quick]), { wrapper })
 
     await act(() => result.current.setRating(movie, null))
 
@@ -116,5 +117,18 @@ describe('useOnboardingRatings', () => {
 
     expect(result.current.cards['TvShow:46260']).toMatchObject({ rating: null, logId: null })
     expect(result.current.cards['TvShow:46260'].error).toBeTruthy()
+  })
+
+  it('clearing_keeps_a_log_with_review_or_date', async () => {
+    const calls = track()
+    const { result } = renderHook(() => useOnboardingRatings([movie], [log()]), { wrapper })   // rəyi və tarixi var
+
+    await act(() => result.current.setRating(movie, null))
+
+    expect(calls.del).toBe(0)
+    expect(calls.put).toBe(1)
+    expect(calls.putBody).toEqual({ watchedOn: '2026-11-01', rating: null, review: 'Əla', containsSpoilers: false, isRewatch: false })
+    expect(result.current.ratedCount).toBe(0)
+    expect(result.current.cards['Movie:27205'].logId).toBe('l1')
   })
 })
