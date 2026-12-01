@@ -17,6 +17,7 @@ public interface IAppDbContext
     DbSet<Cinema> Cinemas { get; }
     DbSet<Showtime> Showtimes { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<FavoriteTitle> FavoriteTitles { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
