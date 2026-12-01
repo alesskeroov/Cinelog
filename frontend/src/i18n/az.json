@@ -79,18 +79,12 @@
     "notFound": "Başlıq tapılmadı."
   },
   "log": {
-    "newTitle": "Qeyd et",
-    "editTitle": "Qeydi dəyiş",
-    "description": "Nə vaxt izlədin və necə bəyəndin?",
     "rating": "Reytinq",
     "star": "{{value}} ulduz",
     "noRating": "Reytinqsiz",
-    "unknownDate": "Tarixi bilmirəm",
     "watchedOn": "İzləmə tarixi",
-    "review": "Rəy (ixtiyari)",
+    "review": "Rəy",
     "reviewPlaceholder": "Nə düşünürsən?",
-    "spoilers": "Spoiler var",
-    "rewatch": "Yenidən baxış",
     "save": "Yadda saxla",
     "cancel": "Ləğv et",
     "mine": "Sənin qeydlərin",
@@ -100,7 +94,14 @@
     "deleteTitle": "Qeyd silinsin?",
     "deleteText": "Bu əməliyyatı geri qaytarmaq olmur.",
     "spoilerBadge": "Spoiler",
-    "rewatchBadge": "Yenidən"
+    "rewatchBadge": "Yenidən",
+    "question": "Necə idi?",
+    "ratingValue": "{{value}} / 5",
+    "pickStars": "Ulduz seç",
+    "addReview": "Rəy əlavə et",
+    "date": "Tarix",
+    "spoilerChip": "Spoiler",
+    "rewatchChip": "Yenidən baxış"
   },
   "onboarding": {
     "title": "Bəyəndiyin filmləri qiymətləndir",
