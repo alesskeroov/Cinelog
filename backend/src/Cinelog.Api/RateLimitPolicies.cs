@@ -13,17 +13,25 @@ public static class RateLimitPolicies
     /// </summary>
     public const string Titles = "titles";
 
+    /// <summary>Mesaj göndərmə: bir istifadəçidən dəqiqədə 30 (spam-a qarşı).</summary>
+    public const string Messages = "messages";
+
     public static IServiceCollection AddCinelogRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         // Testlərdə limitlər böyüdülür (bir testdə onlarla sorğu olur). Standart: auth 10, titles 60.
         var authPermitLimit = configuration.GetValue("RateLimiting:AuthPermitLimit", 10);
         var titlesPermitLimit = configuration.GetValue("RateLimiting:TitlesPermitLimit", 60);
+        var messagesPermitLimit = configuration.GetValue("RateLimiting:MessagesPermitLimit", 30);
 
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(Auth, context => PerIpPerMinute(context, authPermitLimit));
             options.AddPolicy(Titles, context => PerIpPerMinute(context, titlesPermitLimit));
+            // İstifadəçi üzrə (JWT "sub"): eyni IP-dən bir neçə istifadəçi bir-birinə mane olmasın
+            options.AddPolicy(Messages, context => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions { PermitLimit = messagesPermitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
         return services;
     }

@@ -43,6 +43,7 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Tmdb:ApiReadToken", "test");
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");   // testlər çoxlu qeydiyyat edir
         builder.UseSetting("RateLimiting:TitlesPermitLimit", "10000");
+        builder.UseSetting("RateLimiting:MessagesPermitLimit", "10000");
 
         builder.ConfigureTestServices(services =>
         {

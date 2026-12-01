@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cinelog.Api;
+using Cinelog.Api.Hubs;
 using Cinelog.Api.Infrastructure;
 using Cinelog.Api.Services;
 using Cinelog.Application;
@@ -30,6 +31,11 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+// Real vaxt söhbət: SignalR. İstifadəçi JWT "sub" ilə tanınır; xəbərdarlıqları Application IChatNotifier ilə göndərir.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<Microsoft.AspNetCore.SignalR.IUserIdProvider, SubClaimUserIdProvider>();
+builder.Services.AddSingleton<IChatNotifier, SignalRChatNotifier>();
 
 // JSON qaydaları: enum-lar sətir kimi ("Movie", 1 yox), rəqəmlər yalnız rəqəm kimi ("4.5" sətri qəbul olunmur).
 // İki yerdə qurulur: controller-lər MVC parametrlərini, OpenAPI sxem generatoru isə HttpJsonOptions-ı oxuyur.
@@ -68,6 +74,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = JwtRegisteredClaimNames.UniqueName,
             RoleClaimType = System.Security.Claims.ClaimTypes.Role
         };
+        // WebSocket başlıq göndərə bilmir: SignalR tokeni ?access_token= ilə ötürür (yalnız /hubs üçün qəbul edirik)
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    context.Token = token;
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -101,6 +118,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<ChatHub>("/hubs/chat");
 app.MapHealthChecks("/health");
 
 await app.RunAsync();

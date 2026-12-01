@@ -32,6 +32,9 @@ internal sealed class MatchingQueries(AppDbContext db) : IMatchingQueries
             JOIN latest o ON o.title_id = m.title_id AND o.user_id <> m.user_id
             JOIN users u ON u.id = o.user_id
             WHERE m.user_id = @p0 AND u.is_discoverable
+              AND NOT EXISTS (SELECT 1 FROM blocks b
+                              WHERE (b.blocker_id = @p0 AND b.blocked_id = o.user_id)
+                                 OR (b.blocked_id = @p0 AND b.blocker_id = o.user_id))
             GROUP BY o.user_id
             HAVING COUNT(*) >= @p1
             ORDER BY 2 DESC, 3 DESC, 1

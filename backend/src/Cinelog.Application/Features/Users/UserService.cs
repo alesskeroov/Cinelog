@@ -1,8 +1,11 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common;
 using Cinelog.Application.Common.Exceptions;
+using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Matching;
+using Cinelog.Application.Features.Moderation;
 using Cinelog.Domain.Entities;
+using Cinelog.Domain.Enums;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +30,8 @@ public sealed class UserService(
         var user = await FindUserAsync(userName, ct);
         var me = currentUser.Id;
         var isMe = me == user.Id;
+        if (me is { } m && !isMe && await db.IsBlockedAsync(m, user.Id, ct))
+            throw new NotFoundException(UserNotFound);   // blok: bir-birini heç yerdə görmürlər
 
         var ratedCount = await db.LogEntries
             .Where(l => l.UserId == user.Id && l.Rating != null)
@@ -38,21 +43,35 @@ public sealed class UserService(
             .Select(f => new TitleRefDto(f.Title.Id, f.Title.TmdbId, f.Title.MediaType, f.Title.Name, f.Title.PosterPath, f.Title.ReleaseYear))
             .ToListAsync(ct);
 
-        bool? isFollowing = null;
+        bool? isFollowing = null, followsYou = null, canMessage = null;
+        Guid? conversationId = null;
         ProfileMatchDto? match = null;
         if (me is { } viewer && !isMe)
         {
             isFollowing = await db.Follows.AnyAsync(f => f.FollowerId == viewer && f.FolloweeId == user.Id, ct);
+            followsYou = await db.Follows.AnyAsync(f => f.FollowerId == user.Id && f.FolloweeId == viewer, ct);
             var pair = await matching.GetPairAsync(viewer, user.Id, ct);
             var shared = await matching.GetSharedTitlesAsync(viewer, [user.Id], SharedOnProfile, ct);
             match = new ProfileMatchDto(
                 pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null,
                 pair.SharedCount,
                 shared.Select(s => new SharedTitleDto(MatchService.ToTitleRef(s), s.MyRating, s.TheirRating)).ToList());
+
+            // "Mesaj yaz": mövcud söhbət (mənə görünən), qarşılıqlı izləmə və ya sorğu şərtləri
+            var (low, high) = viewer.CompareTo(user.Id) < 0 ? (viewer, user.Id) : (user.Id, viewer);
+            conversationId = await db.Conversations
+                .Where(c => c.UserLowId == low && c.UserHighId == high)
+                .Where(c => !(c.Status == ConversationStatus.Request && c.DeclinedAt != null && c.InitiatorId != viewer))
+                .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
+            var viewerDiscoverable = await db.Users.Where(u => u.Id == viewer).Select(u => u.IsDiscoverable).FirstAsync(ct);
+            canMessage = conversationId is not null
+                || (isFollowing == true && followsYou == true)
+                || (viewerDiscoverable && user.IsDiscoverable && pair.SharedCount >= MatchingRules.MinSharedTitles
+                    && (pair.Percent ?? 0) >= ConversationService.MinRequestPercent);
         }
 
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
-            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match);
+            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId);
     }
 
     /// <summary>Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), yenidən köhnəyə.</summary>
@@ -60,6 +79,8 @@ public sealed class UserService(
     {
         page = Math.Max(1, page);
         var user = await FindUserAsync(userName, ct);
+        if (currentUser.Id is { } me && me != user.Id && await db.IsBlockedAsync(me, user.Id, ct))
+            throw new NotFoundException(UserNotFound);
 
         var rows = await db.LogEntries.AsNoTracking()
             .Where(l => l.UserId == user.Id)
@@ -79,6 +100,7 @@ public sealed class UserService(
     {
         var me = currentUser.RequiredId;
         var target = await FindUserAsync(userName, ct);
+        if (await db.IsBlockedAsync(me, target.Id, ct)) throw new NotFoundException(UserNotFound);
         if (await db.Follows.AnyAsync(f => f.FollowerId == me && f.FolloweeId == target.Id, ct)) return;
 
         db.Follows.Add(Follow.Create(me, target.Id, Now));   // özünü izləmək → DomainException → 400

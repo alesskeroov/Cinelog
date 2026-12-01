@@ -1,4 +1,5 @@
 using Cinelog.Application.Common;
+using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ namespace Cinelog.Api.Controllers;
 
 [ApiController]
 [Route("api/users/{userName}")]
-public sealed class UsersController(UserService users) : ControllerBase
+public sealed class UsersController(UserService users, ModerationService moderation) : ControllerBase
 {
     /// <summary>Profil (açıq). Daxil olmuş istifadəçi başqasına baxanda uyğunluq və izləmə vəziyyəti də gəlir.</summary>
     [HttpGet]
@@ -33,6 +34,25 @@ public sealed class UsersController(UserService users) : ControllerBase
     public async Task<IActionResult> Follow(string userName, CancellationToken ct)
     {
         await users.FollowAsync(userName, ct);
+        return NoContent();
+    }
+
+    /// <summary>Blokla: bir-birinizi heç yerdə görmürsünüz, izləmələr silinir.</summary>
+    [HttpPost("block")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Block(string userName, CancellationToken ct)
+    {
+        await moderation.BlockAsync(userName, ct);
+        return NoContent();
+    }
+
+    [HttpDelete("block")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Unblock(string userName, CancellationToken ct)
+    {
+        await moderation.UnblockAsync(userName, ct);
         return NoContent();
     }
 

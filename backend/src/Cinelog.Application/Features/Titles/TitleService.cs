@@ -19,7 +19,8 @@ public sealed class TitleService(
     ITmdbClient tmdb,
     IMemoryCache cache,
     TimeProvider time,
-    IValidator<SearchTitlesRequest> searchValidator)
+    IValidator<SearchTitlesRequest> searchValidator,
+    ICurrentUser currentUser)
 {
     private const int PopularMovieCount = 12;
     private const int PopularShowCount = 8;
@@ -61,8 +62,11 @@ public sealed class TitleService(
         page = Math.Max(1, page);
         const int pageSize = 20;
 
+        var viewer = currentUser.Id;
         var rows = await db.LogEntries.AsNoTracking()
             .Where(l => l.TitleId == titleId && l.Review != null)
+            .Where(l => viewer == null || !db.Blocks.Any(b =>
+                (b.BlockerId == viewer && b.BlockedId == l.UserId) || (b.BlockerId == l.UserId && b.BlockedId == viewer)))
             .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
             .Skip((page - 1) * pageSize).Take(pageSize + 1)
             .Select(l => new ReviewDto(

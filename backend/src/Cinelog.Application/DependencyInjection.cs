@@ -1,4 +1,6 @@
 using Cinelog.Application.Features.Auth;
+using Cinelog.Application.Features.Conversations;
+using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Logs;
 using Cinelog.Application.Features.Matching;
 using Cinelog.Application.Features.Titles;
@@ -21,6 +23,8 @@ public static class DependencyInjection
         services.AddScoped<LogService>();
         services.AddScoped<MatchService>();
         services.AddScoped<UserService>();
+        services.AddScoped<ConversationService>();
+        services.AddScoped<ModerationService>();
 
         services.AddMemoryCache();   // TMDB nəticələri üçün (tək server; çox server olanda Redis)
 

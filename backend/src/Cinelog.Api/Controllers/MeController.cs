@@ -1,3 +1,4 @@
+using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ namespace Cinelog.Api.Controllers;
 [ApiController]
 [Route("api/me")]
 [Authorize]
-public sealed class MeController(UserService users) : ControllerBase
+public sealed class MeController(UserService users, ConversationService conversations) : ControllerBase
 {
     /// <summary>"Ən sevdiyim 4 film" — siyahını tam əvəz edir, sıra saxlanılır.</summary>
     [HttpPut("favorites")]
@@ -18,6 +19,10 @@ public sealed class MeController(UserService users) : ControllerBase
         await users.SetFavoritesAsync(request, ct);
         return NoContent();
     }
+
+    /// <summary>Menyu sayğacları: mənə gələn sorğular və oxunmamış mesajlar.</summary>
+    [HttpGet("counts")]
+    public Task<CountsDto> Counts(CancellationToken ct) => conversations.GetCountsAsync(ct);
 
     /// <summary>Ayarlar: "Kəşfdə görün".</summary>
     [HttpPatch("settings")]

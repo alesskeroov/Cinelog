@@ -50,6 +50,17 @@ public static class TestData
         await db.SaveChangesAsync();
     }
 
+    /// <summary>5 ortaq filmi eyni qiymətləndirən iki nəfər (100% uyğunluq).</summary>
+    public static async Task<(TestUser A, TestUser B)> MatchedPairAsync(this CinelogApiFactory api)
+    {
+        var (a, b) = (await api.NewUserAsync(), await api.NewUserAsync());
+        foreach (var t in await api.NewTitlesAsync(5)) { await a.RateAsync(t, 4); await b.RateAsync(t, 4); }
+        return (a, b);
+    }
+
+    public static async Task FollowAsync(this TestUser user, TestUser target) =>
+        (await user.Client.PostAsync($"/api/users/{target.UserName}/follow", null)).EnsureSuccessStatusCode();
+
     public static Task HideAsync(this CinelogApiFactory api, string userName) =>
         api.WithDbAsync(async db => (await db.Users.SingleAsync(u => u.UserName == userName)).SetDiscoverable(false));
 }
