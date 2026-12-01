@@ -1,4 +1,5 @@
 using Cinelog.Application.Abstractions;
+using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -10,8 +11,8 @@ public static class DependencyInjection
 {
     /// <summary>
     /// Infrastructure qatının servislərini qeydiyyatdan keçirir:
-    /// verilənlər bazası (EF Core + PostgreSQL) və vaxt mənbəyi.
-    /// Növbəti addımlarda TMDB klienti və JWT də burada əlavə olunacaq.
+    /// verilənlər bazası (EF Core + PostgreSQL), vaxt mənbəyi, JWT və parol şifrələmə.
+    /// Növbəti addımda TMDB klienti də burada əlavə olunacaq.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -27,6 +28,14 @@ public static class DependencyInjection
 
         // "İndi saat neçədir?" — testlərdə saxta vaxt vermək üçün birbaşa DateTime.UtcNow yox, TimeProvider
         services.AddSingleton(TimeProvider.System);
+
+        // Auth: JWT parametrləri start zamanı yoxlanır — açar yoxdursa tətbiq ümumiyyətlə açılmır
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         return services;
     }
