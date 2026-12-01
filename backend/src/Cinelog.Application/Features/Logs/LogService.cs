@@ -18,8 +18,28 @@ public sealed class LogService(
     IValidator<UpdateLogRequest> updateValidator)
 {
     private const string LogNotFound = "Qeyd tapılmadı.";
+    private const int MyLogsLimit = 100;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    /// <summary>Öz qeydlərin, yenidən köhnəyə doğru (ən çox 100). titleId verilibsə, yalnız o başlıq üzrə.</summary>
+    public async Task<IReadOnlyList<MyLogDto>> GetMineAsync(Guid? titleId, CancellationToken ct)
+    {
+        var userId = currentUser.RequiredId;
+        var query = db.LogEntries.AsNoTracking().Where(l => l.UserId == userId);
+        if (titleId is { } id)
+            query = query.Where(l => l.TitleId == id);
+
+        // Select ilə yalnız lazım olan sütunlar oxunur (bütün Title obyekti yüklənmir).
+        // Id UUID v7-dir (vaxta görə artır) — eyni CreatedAt olanda sıranı sabit saxlayır.
+        return await query
+            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Take(MyLogsLimit)
+            .Select(l => new MyLogDto(
+                l.Id, l.TitleId, l.Title.TmdbId, l.Title.MediaType, l.WatchedOn, l.Rating, l.Review,
+                l.ContainsSpoilers, l.IsRewatch, l.CreatedAt, l.UpdatedAt))
+            .ToListAsync(ct);
+    }
 
     public async Task<LogDto> CreateAsync(CreateLogRequest request, CancellationToken ct)
     {

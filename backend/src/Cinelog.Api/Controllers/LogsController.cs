@@ -9,6 +9,12 @@ namespace Cinelog.Api.Controllers;
 [Authorize]
 public sealed class LogsController(LogService logs) : ControllerBase
 {
+    /// <summary>Öz qeydlərin (yenidən köhnəyə, ən çox 100). titleId ilə bir başlıq üzrə süzmək olar.</summary>
+    [HttpGet("me")]
+    [ProducesResponseType<IReadOnlyList<MyLogDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public Task<IReadOnlyList<MyLogDto>> Mine([FromQuery] Guid? titleId, CancellationToken ct) => logs.GetMineAsync(titleId, ct);
+
     /// <summary>Filmi/serialı qeyd et ("izlədim"). Tarix və reytinq ixtiyaridir.</summary>
     [HttpPost]
     [ProducesResponseType<LogDto>(StatusCodes.Status201Created)]
