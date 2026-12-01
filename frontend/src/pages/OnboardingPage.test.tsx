@@ -56,4 +56,33 @@ describe('OnboardingPage', () => {
 
     expect(await screen.findByText('Film xidməti hazırda əlçatan deyil.')).toBeInTheDocument()
   })
+
+  it('locks unrated cards after five ratings', async () => {
+    let posts = 0
+    setup(loggedFor(5))
+    server.use(http.post('/api/logs', () => { posts++; return HttpResponse.json({ id: 'x' }, { status: 201 }) }))
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('Hazırsan!')).toBeInTheDocument()
+    const locked = screen.getByRole('group', { name: 'Film 6' })
+    expect(within(locked).getByRole('slider')).toHaveAttribute('aria-disabled', 'true')
+    await user.click(within(locked).getByRole('button', { name: '3 ulduz' }))
+    expect(posts).toBe(0)
+
+    const rated = screen.getByRole('group', { name: 'Film 1' })
+    expect(within(rated).getByRole('slider')).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('unlocks again when a rating is removed', async () => {
+    setup(loggedFor(5))
+    server.use(http.delete('/api/logs/:id', () => new HttpResponse(null, { status: 204 })))
+    const user = userEvent.setup()
+
+    const rated = await screen.findByRole('group', { name: 'Film 1' })
+    await user.click(within(rated).getByRole('button', { name: 'İzləməmişəm' }))
+
+    expect(await screen.findByText('4 / 5')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(within(screen.getByRole('group', { name: 'Film 6' })).getByRole('slider')).not.toHaveAttribute('aria-disabled'))
+  })
 })

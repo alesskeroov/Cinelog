@@ -109,6 +109,8 @@
     "continue": "Davam et",
     "later": "Sonra",
     "notSeen": "İzləməmişəm",
-    "seen": "İzləmişəm"
+    "seen": "İzləmişəm",
+    "ready": "Hazırsan!",
+    "readyHint": "5 film kifayətdir. Qiyməti dəyişmək və ya silmək olar; sildikdə yeni film seçə bilərsən."
   }
 }
