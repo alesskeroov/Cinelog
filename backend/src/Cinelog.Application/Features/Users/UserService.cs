@@ -22,6 +22,9 @@ public sealed class UserService(
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
     private const string UserNotFound = "İstifadəçi tapılmadı.";
+    private const int SearchMinLength = 2;
+    private const int SearchMaxLength = 50;
+    private const int SearchLimit = 20;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -72,6 +75,38 @@ public sealed class UserService(
 
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId);
+    }
+
+    /// <summary>
+    /// Ad və ya istifadəçi adı ilə axtarış (böyük/kiçik hərf fərqi yoxdur).
+    /// Özün, gizli ("Kəşfdə görün" söndürülüb) və bloklu istifadəçilər çıxmır. Tam uyğun ad birinci gəlir.
+    /// </summary>
+    public async Task<IReadOnlyList<UserSearchResultDto>> SearchAsync(string? query, CancellationToken ct)
+    {
+        var term = (query ?? string.Empty).Trim();
+        if (term.Length is < SearchMinLength or > SearchMaxLength)
+            throw new ValidationException([new ValidationFailure("q", $"Axtarış {SearchMinLength}–{SearchMaxLength} simvol olmalıdır.")]);
+
+        var me = currentUser.RequiredId;
+        var lower = term.ToLowerInvariant();
+        var users = await db.Users.AsNoTracking()
+            .Where(u => u.Id != me && u.IsDiscoverable)
+            .Where(u => u.UserName.ToLower().Contains(lower) || u.DisplayName.ToLower().Contains(lower))
+            .Where(u => !db.Blocks.Any(b => (b.BlockerId == me && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == me)))
+            .OrderBy(u => u.UserName.ToLower() == lower ? 0 : u.UserName.ToLower().StartsWith(lower) ? 1 : 2)
+            .ThenBy(u => u.UserName)
+            .Take(SearchLimit)
+            .Select(u => new { u.Id, Summary = new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl) })
+            .ToListAsync(ct);
+
+        var results = new List<UserSearchResultDto>(users.Count);
+        foreach (var user in users)   // ən çox 20 nəfər: hər biri üçün kiçik bir SQL
+        {
+            var pair = await matching.GetPairAsync(me, user.Id, ct);
+            results.Add(new UserSearchResultDto(user.Summary,
+                pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null, pair.SharedCount));
+        }
+        return results;
     }
 
     /// <summary>Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), yenidən köhnəyə.</summary>

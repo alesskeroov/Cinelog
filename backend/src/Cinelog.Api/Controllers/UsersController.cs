@@ -10,6 +10,14 @@ namespace Cinelog.Api.Controllers;
 [Route("api/users/{userName}")]
 public sealed class UsersController(UserService users, ModerationService moderation) : ControllerBase
 {
+    /// <summary>Ad və ya istifadəçi adı ilə axtarış (yalnız daxil olmuş istifadəçilər üçün).</summary>
+    [HttpGet("~/api/users/search")]
+    [Authorize]
+    [ProducesResponseType<IReadOnlyList<UserSearchResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public Task<IReadOnlyList<UserSearchResultDto>> Search([FromQuery] string? q, CancellationToken ct) =>
+        users.SearchAsync(q, ct);
+
     /// <summary>Profil (açıq). Daxil olmuş istifadəçi başqasına baxanda uyğunluq və izləmə vəziyyəti də gəlir.</summary>
     [HttpGet]
     [AllowAnonymous]

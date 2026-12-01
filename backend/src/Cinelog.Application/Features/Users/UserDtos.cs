@@ -21,6 +21,9 @@ public sealed record SharedTitleDto(TitleRefDto Title, decimal MyRating, decimal
 /// <summary>Profildəki film: hər başlıq üçün son qeyd.</summary>
 public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt);
 
+/// <summary>İstifadəçi axtarışının nəticəsi. Percent: ortaq film 5-dən azdırsa null.</summary>
+public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount);
+
 public sealed record SetFavoritesRequest(IReadOnlyList<Guid> TitleIds);
 
 public sealed record UpdateSettingsRequest(bool IsDiscoverable);
