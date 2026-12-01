@@ -35,7 +35,7 @@ builder.Services.AddProblemDetails();   // bütün xətalar vahid JSON formatın
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database");   // /health baza əlçatan deyilsə "Unhealthy" qaytarır
-builder.Services.AddCinelogRateLimiting();
+builder.Services.AddCinelogRateLimiting(builder.Configuration);
 
 // JWT: hər sorğudakı "Authorization: Bearer <token>" başlığını yoxlayır
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
