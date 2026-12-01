@@ -1,6 +1,15 @@
+using System.Text;
+using Cinelog.Api;
+using Cinelog.Api.Infrastructure;
+using Cinelog.Api.Services;
 using Cinelog.Application;
+using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure;
+using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -17,24 +26,56 @@ builder.Host.UseSerilog((context, logger) => logger
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();   // bütün xətalar vahid JSON formatında qayıdır
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database");   // /health baza əlçatan deyilsə "Unhealthy" qaytarır
+builder.Services.AddCinelogRateLimiting();
 
-// Frontend (Next.js) başqa portda işləyir, ona icazə veririk
+// JWT: hər sorğudakı "Authorization: Bearer <token>" başlığını yoxlayır
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException("Jwt bölməsi tapılmadı.");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;   // "sub" claim-i "sub" adı ilə qalsın
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey ?? string.Empty)),
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = JwtRegisteredClaimNames.UniqueName,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
+        };
+    });
+builder.Services.AddAuthorization();
+
+// Frontend (Next.js) başqa portda işləyir, ona icazə veririk.
+// AllowCredentials — refresh token cookie-si göndərilə bilsin deyə.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy => policy
     .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
-    .AllowAnyMethod()));
+    .AllowAnyMethod()
+    .AllowCredentials()));
 
 var app = builder.Build();
 
-app.UseExceptionHandler();   // gözlənilməz xətaları ProblemDetails-ə çevirir
-app.UseStatusCodePages();
+// Sıra vacibdir: request logu xəta idarəçisindən ƏVVƏL gəlir ki,
+// artıq çevrilmiş status kodunu (400/401/409) görsün, 500 yox.
 app.UseSerilogRequestLogging();
+app.UseExceptionHandler();   // xətaları GlobalExceptionHandler ProblemDetails-ə çevirir
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
@@ -44,9 +85,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(FrontendCorsPolicy);
+app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
 
 await app.RunAsync();
+
+public partial class Program;   // inteqrasiya testləri üçün (WebApplicationFactory)

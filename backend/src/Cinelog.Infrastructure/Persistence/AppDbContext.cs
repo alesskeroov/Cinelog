@@ -13,6 +13,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Cinema> Cinemas => Set<Cinema>();
     public DbSet<Showtime> Showtimes => Set<Showtime>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

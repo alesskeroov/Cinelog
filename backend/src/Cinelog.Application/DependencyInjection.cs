@@ -1,15 +1,19 @@
+using Cinelog.Application.Features.Auth;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cinelog.Application;
 
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Application qatının servislərini qeydiyyatdan keçirir.
-    /// Növbəti addımlarda TitleService, LogService və s. burada əlavə olunacaq.
-    /// </summary>
+    /// <summary>Application qatının servislərini və validatorlarını qeydiyyatdan keçirir.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        // Bu layihədəki bütün AbstractValidator<T> klasslarını avtomatik tapır
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+
+        services.AddScoped<AuthService>();
+
         return services;
     }
 }
