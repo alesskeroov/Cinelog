@@ -2,12 +2,14 @@ using Cinelog.Application.Features.Titles;
 using Cinelog.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Cinelog.Api.Controllers;
 
 [ApiController]
 [Route("api/titles")]
 [AllowAnonymous]   // axtarış və film səhifəsi daxil olmadan da görünür
+[EnableRateLimiting(RateLimitPolicies.Titles)]
 public sealed class TitlesController(TitleService titles) : ControllerBase
 {
     /// <summary>TMDB-də film və serial axtarışı (nəticələr 10 dəqiqə cache-də saxlanır).</summary>

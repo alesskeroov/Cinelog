@@ -42,6 +42,7 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-at-least-32-characters-long");
         builder.UseSetting("Tmdb:ApiReadToken", "test");
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");   // testlər çoxlu qeydiyyat edir
+        builder.UseSetting("RateLimiting:TitlesPermitLimit", "10000");
 
         builder.ConfigureTestServices(services =>
         {
