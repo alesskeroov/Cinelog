@@ -19,7 +19,8 @@ public sealed class LogEntry : Entity
     public Guid TitleId { get; private set; }
     public Title Title { get; private set; } = null!;
 
-    public DateOnly WatchedOn { get; private set; }
+    /// <summary>Boş = tarix bilinmir (məs. başlanğıc qiymətləndirmədə "nə vaxtsa izləmişəm").</summary>
+    public DateOnly? WatchedOn { get; private set; }
     /// <summary>0.5-dən 5-ə qədər, 0.5 addımla. Boş = reytinqsiz qeyd.</summary>
     public decimal? Rating { get; private set; }
     public string? Review { get; private set; }
@@ -29,7 +30,7 @@ public sealed class LogEntry : Entity
     public DateTime UpdatedAt { get; private set; }
 
     public static LogEntry Create(
-        Guid userId, Guid titleId, DateOnly watchedOn, decimal? rating,
+        Guid userId, Guid titleId, DateOnly? watchedOn, decimal? rating,
         string? review, bool containsSpoilers, bool isRewatch, DateTime now)
     {
         var entry = new LogEntry { UserId = userId, TitleId = titleId, CreatedAt = now };
@@ -37,12 +38,12 @@ public sealed class LogEntry : Entity
         return entry;
     }
 
-    public void Update(DateOnly watchedOn, decimal? rating, string? review, bool containsSpoilers, bool isRewatch, DateTime now)
+    public void Update(DateOnly? watchedOn, decimal? rating, string? review, bool containsSpoilers, bool isRewatch, DateTime now)
     {
         ValidateRating(rating);
         if (review?.Length > ReviewMaxLength)
             throw new DomainException($"Rəy {ReviewMaxLength} simvoldan uzun ola bilməz.");
-        if (watchedOn > DateOnly.FromDateTime(now).AddDays(1))
+        if (watchedOn is { } date && date > DateOnly.FromDateTime(now).AddDays(1))
             throw new DomainException("İzləmə tarixi gələcəkdə ola bilməz.");
 
         WatchedOn = watchedOn;

@@ -129,7 +129,7 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
-                    b.Property<DateOnly>("WatchedOn")
+                    b.Property<DateOnly?>("WatchedOn")
                         .HasColumnType("date")
                         .HasColumnName("watched_on");
 
