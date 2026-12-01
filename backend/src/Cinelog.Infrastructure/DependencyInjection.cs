@@ -1,5 +1,6 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure.Identity;
+using Cinelog.Infrastructure.Matching;
 using Cinelog.Infrastructure.Persistence;
 using Cinelog.Infrastructure.Tmdb;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,7 @@ public static class DependencyInjection
 
         // Application qatı konkret AppDbContext-i yox, IAppDbContext müqaviləsini istəyir
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IMatchingQueries, MatchingQueries>();
 
         // "İndi saat neçədir?" — testlərdə saxta vaxt vermək üçün birbaşa DateTime.UtcNow yox, TimeProvider
         services.AddSingleton(TimeProvider.System);
