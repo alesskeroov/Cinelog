@@ -32,7 +32,7 @@ export function DiscoverPage() {
         <>
           {matches.isError && <div className="mt-6"><ErrorState message={errorMessage(matches.error, t)} /></div>}
           {matches.isSuccess && items.length === 0 && <Notice text={t('discover.empty')} />}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map(m => <MatchCard key={m.user.userName} match={m} />)}
           </div>
           {matches.hasNextPage && (
