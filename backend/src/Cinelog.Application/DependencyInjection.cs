@@ -2,6 +2,7 @@ using Cinelog.Application.Features.Auth;
 using Cinelog.Application.Features.Logs;
 using Cinelog.Application.Features.Matching;
 using Cinelog.Application.Features.Titles;
+using Cinelog.Application.Features.Users;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<TitleService>();
         services.AddScoped<LogService>();
         services.AddScoped<MatchService>();
+        services.AddScoped<UserService>();
 
         services.AddMemoryCache();   // TMDB nəticələri üçün (tək server; çox server olanda Redis)
 
