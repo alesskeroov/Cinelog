@@ -1,4 +1,5 @@
 using Cinelog.Application.Abstractions;
+using Cinelog.Application.Common;
 using Cinelog.Application.Common.Exceptions;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
@@ -52,6 +53,24 @@ public sealed class TitleService(
             return Interleave(movies.Take(PopularMovieCount), shows.Take(PopularShowCount));
         });
         return result!;
+    }
+
+    /// <summary>Mətni olan rəylər, yenidən köhnəyə (20-lik səhifələrlə).</summary>
+    public async Task<PagedResult<ReviewDto>> GetReviewsAsync(Guid titleId, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        const int pageSize = 20;
+
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.TitleId == titleId && l.Review != null)
+            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize + 1)
+            .Select(l => new ReviewDto(
+                l.Id, new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+            .ToListAsync(ct);
+
+        return new PagedResult<ReviewDto>(rows.Take(pageSize).ToList(), page, rows.Count > pageSize);
     }
 
     public async Task<TitleDto> GetByIdAsync(Guid id, CancellationToken ct)
