@@ -1,0 +1,62 @@
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router'
+import { useMyLogs } from '@/api/logs'
+import { errorMessage } from '@/api/problem'
+import { usePopularTitles } from '@/api/titles'
+import type { MyLogDto, TitleSummaryDto } from '@/api/types'
+import { ErrorState } from '@/components/ErrorState'
+import { OnboardingCard } from '@/components/OnboardingCard'
+import { Button } from '@/components/ui/button'
+import { cardKey, ONBOARDING_MIN_RATINGS, useOnboardingRatings } from '@/onboarding/useOnboardingRatings'
+
+export function OnboardingPage() {
+  const { t } = useTranslation()
+  const popular = usePopularTitles()
+  const myLogs = useMyLogs()
+
+  if (popular.isError) return <ErrorState message={errorMessage(popular.error, t)} />
+  if (myLogs.isError) return <ErrorState message={errorMessage(myLogs.error, t)} />
+  if (popular.isPending || myLogs.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+
+  return <OnboardingGrid popular={popular.data} myLogs={myLogs.data} />
+}
+
+function OnboardingGrid({ popular, myLogs }: { popular: TitleSummaryDto[]; myLogs: MyLogDto[] }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { cards, ratedCount, setRating } = useOnboardingRatings(popular, myLogs)
+  const ready = ratedCount >= ONBOARDING_MIN_RATINGS
+  const anyPending = Object.values(cards).some(card => card.pending)
+
+  return (
+    <section>
+      <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-4 border-b border-border bg-background/95 px-4 py-4 backdrop-blur md:-mx-8 md:px-8">
+        <div>
+          <h1 className="text-2xl font-semibold">{t('onboarding.title')}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t('onboarding.subtitle')}</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-sm font-medium tabular-nums" aria-live="polite">
+            {t('onboarding.progress', { count: ratedCount, min: ONBOARDING_MIN_RATINGS })}
+          </span>
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent">
+            <div className="h-full rounded-full bg-brand transition-all"
+              style={{ width: `${Math.min(100, (ratedCount / ONBOARDING_MIN_RATINGS) * 100)}%` }} />
+          </div>
+          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">{t('onboarding.later')}</Link>
+          <Button disabled={!ready || anyPending} onClick={() => navigate('/')}
+            className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
+            {t('onboarding.continue')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 lg:grid-cols-5">
+        {popular.map(item => {
+          const key = cardKey(item)
+          return <OnboardingCard key={key} item={item} state={cards[key]} onRate={rating => void setRating(item, rating)} />
+        })}
+      </div>
+    </section>
+  )
+}

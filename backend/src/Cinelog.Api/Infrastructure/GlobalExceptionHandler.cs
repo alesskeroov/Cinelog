@@ -1,3 +1,4 @@
+using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common.Exceptions;
 using Cinelog.Domain.Common;
 using FluentValidation;
@@ -30,6 +31,8 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             NotFoundException => new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Tapılmadı.", Detail = exception.Message },
             ConflictException => new ProblemDetails { Status = StatusCodes.Status409Conflict, Title = "Konflikt.", Detail = exception.Message },
             UnauthorizedException => new ProblemDetails { Status = StatusCodes.Status401Unauthorized, Title = "İcazə yoxdur.", Detail = exception.Message },
+            // Detalı (TMDB-nin daxili xətası) istifadəçiyə göstərmirik
+            TmdbUnavailableException => new ProblemDetails { Status = StatusCodes.Status503ServiceUnavailable, Title = "Film xidməti hazırda əlçatan deyil." },
             _ => null
         };
 

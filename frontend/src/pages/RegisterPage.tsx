@@ -1,0 +1,54 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { registerSchema, type RegisterForm } from '@/auth/schemas'
+import { useAuth } from '@/auth/useAuth'
+import { useServerErrors } from '@/auth/useServerErrors'
+import { AuthLayout } from '@/components/AuthLayout'
+import { FormField } from '@/components/FormField'
+import { Button } from '@/components/ui/button'
+
+export function RegisterPage() {
+  const { t } = useTranslation()
+  const { status, register: signUp } = useAuth()
+  const navigate = useNavigate()
+  const [submitted, setSubmitted] = useState(false)
+
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } =
+    useForm<RegisterForm>({ resolver: zodResolver(registerSchema(t)) })
+  const { formError, clearFormError, handleServerError } =
+    useServerErrors(setError, ['userName', 'email', 'password'])
+
+  if (status === 'authenticated' && !submitted) return <Navigate to="/" replace />
+
+  const onSubmit = async (form: RegisterForm) => {
+    clearFormError()
+    try {
+      setSubmitted(true)
+      await signUp(form)
+      navigate('/onboarding', { replace: true })   // yeni istifadəçi əvvəlcə filmləri qiymətləndirir
+    } catch (error) {
+      setSubmitted(false)
+      handleServerError(error)
+    }
+  }
+
+  return (
+    <AuthLayout title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        {formError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
+        <FormField id="userName" label={t('auth.userName')} autoComplete="username" error={errors.userName?.message} {...register('userName')} />
+        <FormField id="email" type="email" label={t('auth.email')} autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <FormField id="password" type="password" label={t('auth.password')} autoComplete="new-password"
+          error={errors.password?.message} {...register('password')} />
+        <Button type="submit" disabled={isSubmitting} className="mt-2 min-h-11">{t('auth.submitRegister')}</Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        {t('auth.hasAccount')}{' '}
+        <Link to="/login" className="text-brand hover:underline">{t('auth.toLogin')}</Link>
+      </p>
+    </AuthLayout>
+  )
+}

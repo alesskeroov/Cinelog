@@ -1,4 +1,6 @@
 using Cinelog.Application.Features.Auth;
+using Cinelog.Application.Features.Logs;
+using Cinelog.Application.Features.Titles;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +15,10 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         services.AddScoped<AuthService>();
+        services.AddScoped<TitleService>();
+        services.AddScoped<LogService>();
+
+        services.AddMemoryCache();   // TMDB nəticələri üçün (tək server; çox server olanda Redis)
 
         return services;
     }

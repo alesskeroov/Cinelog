@@ -1,0 +1,114 @@
+{
+  "common": {
+    "loading": "Yüklənir...",
+    "comingSoon": "Tezliklə",
+    "comingSoonText": "Bu bölmə üzərində işləyirik."
+  },
+  "nav": {
+    "main": "Əsas menyu",
+    "bottom": "Alt menyu",
+    "discover": "Kəşf",
+    "search": "Axtarış",
+    "messages": "Mesajlar",
+    "profile": "Profil",
+    "login": "Daxil ol"
+  },
+  "theme": {
+    "toDark": "Qaranlıq tema",
+    "toLight": "İşıqlı tema"
+  },
+  "tmdb": {
+    "attribution": "Bu məhsul TMDB API-dən istifadə edir, lakin TMDB tərəfindən təsdiqlənməyib."
+  },
+  "auth": {
+    "loginTitle": "Xoş gəldin",
+    "loginSubtitle": "Film zövqünə uyğun insanları tap.",
+    "registerTitle": "Hesab yarat",
+    "registerSubtitle": "Bir neçə film qiymətləndir, uyğun insanları tap.",
+    "login": "Email və ya istifadəçi adı",
+    "userName": "İstifadəçi adı",
+    "email": "Email",
+    "password": "Parol",
+    "submitLogin": "Daxil ol",
+    "submitRegister": "Qeydiyyatdan keç",
+    "noAccount": "Hesabın yoxdur?",
+    "hasAccount": "Artıq hesabın var?",
+    "toRegister": "Qeydiyyatdan keç",
+    "toLogin": "Daxil ol",
+    "logout": "Çıxış",
+    "validation": {
+      "loginRequired": "Email və ya istifadəçi adı daxil et.",
+      "passwordRequired": "Parol daxil et.",
+      "userNameLength": "İstifadəçi adı 3–30 simvol olmalıdır.",
+      "userNameChars": "İstifadəçi adında yalnız latın hərfləri, rəqəmlər, '_' və '.' ola bilər.",
+      "email": "Email düzgün formatda deyil.",
+      "passwordMin": "Parol ən azı 8 simvol olmalıdır.",
+      "passwordMax": "Parol 128 simvoldan uzun ola bilməz.",
+      "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
+      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
+    }
+  },
+  "discover": {
+    "title": "Səninlə uyğun gələnlər",
+    "soon": "Uyğunluqlar tezliklə gələcək. Nə qədər çox film qiymətləndirsən, uyğunluq bir o qədər dəqiq olacaq.",
+    "rateMore": "Filmləri qiymətləndir"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "errors": {
+    "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
+    "tooManyRequests": "Çox sorğu, bir az gözləyin.",
+    "network": "Serverə qoşulmaq olmadı. İnternet bağlantını yoxla.",
+    "unknown": "Nəsə səhv getdi. Yenidən cəhd et."
+  },
+  "search": {
+    "title": "Axtarış",
+    "placeholder": "Film, serial və ya anime axtar...",
+    "label": "Film axtar",
+    "hint": "Ən azı 2 hərf yaz.",
+    "empty": "Heç nə tapılmadı.",
+    "opening": "Açılır..."
+  },
+  "title": {
+    "movie": "Film",
+    "tvShow": "Serial",
+    "anime": "Anime",
+    "log": "Qeyd et",
+    "back": "Geri",
+    "notFound": "Başlıq tapılmadı."
+  },
+  "log": {
+    "newTitle": "Qeyd et",
+    "editTitle": "Qeydi dəyiş",
+    "description": "Nə vaxt izlədin və necə bəyəndin?",
+    "rating": "Reytinq",
+    "star": "{{value}} ulduz",
+    "noRating": "Reytinqsiz",
+    "unknownDate": "Tarixi bilmirəm",
+    "watchedOn": "İzləmə tarixi",
+    "review": "Rəy (ixtiyari)",
+    "reviewPlaceholder": "Nə düşünürsən?",
+    "spoilers": "Spoiler var",
+    "rewatch": "Yenidən baxış",
+    "save": "Yadda saxla",
+    "cancel": "Ləğv et",
+    "mine": "Sənin qeydlərin",
+    "noDate": "Tarix bilinmir",
+    "edit": "Dəyiş",
+    "delete": "Sil",
+    "deleteTitle": "Qeyd silinsin?",
+    "deleteText": "Bu əməliyyatı geri qaytarmaq olmur.",
+    "spoilerBadge": "Spoiler",
+    "rewatchBadge": "Yenidən"
+  },
+  "onboarding": {
+    "title": "Bəyəndiyin filmləri qiymətləndir",
+    "subtitle": "İzlədiklərinə ulduz ver. Nə qədər çox qiymətləndirsən, sənə uyğun insanları bir o qədər dəqiq tapacağıq.",
+    "progress": "{{count}} / {{min}}",
+    "continue": "Davam et",
+    "later": "Sonra",
+    "notSeen": "İzləməmişəm",
+    "seen": "İzləmişəm"
+  }
+}
