@@ -61,5 +61,21 @@
     "tooManyRequests": "Çox sorğu, bir az gözləyin.",
     "network": "Serverə qoşulmaq olmadı. İnternet bağlantını yoxla.",
     "unknown": "Nəsə səhv getdi. Yenidən cəhd et."
+  },
+  "search": {
+    "title": "Axtarış",
+    "placeholder": "Film, serial və ya anime axtar...",
+    "label": "Film axtar",
+    "hint": "Ən azı 2 hərf yaz.",
+    "empty": "Heç nə tapılmadı.",
+    "opening": "Açılır..."
+  },
+  "title": {
+    "movie": "Film",
+    "tvShow": "Serial",
+    "anime": "Anime",
+    "log": "Qeyd et",
+    "back": "Geri",
+    "notFound": "Başlıq tapılmadı."
   }
 }

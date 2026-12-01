@@ -6,6 +6,8 @@ import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { SearchPage } from '@/pages/SearchPage'
+import { TitlePage } from '@/pages/TitlePage'
 
 export function AppRoutes() {
   return (
@@ -14,7 +16,8 @@ export function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<AppShell />}>
         <Route index element={<RequireAuth><DiscoverPage /></RequireAuth>} />
-        <Route path="search" element={<ComingSoonPage titleKey="nav.search" />} />
+        <Route path="search" element={<SearchPage />} />
+        <Route path="titles/:id" element={<TitlePage />} />
         <Route path="onboarding" element={<RequireAuth><ComingSoonPage titleKey="discover.rateMore" /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><ComingSoonPage titleKey="nav.messages" /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />

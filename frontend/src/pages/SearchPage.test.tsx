@@ -1,0 +1,108 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { delay, http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { server } from '@/test/server'
+import { renderApp } from '@/test/render'
+
+const item = (tmdbId: number, name: string, mediaType = 'Movie') =>
+  ({ tmdbId, mediaType, name, releaseYear: 2002, posterPath: null })
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+async function typeQuery(text: string) {
+  const user = userEvent.setup()
+  await user.type(await screen.findByRole('searchbox'), text)
+}
+
+describe('SearchPage', () => {
+  it('does_not_search_below_two_chars', async () => {
+    let requests = 0
+    server.use(http.get('/api/titles/search', () => { requests++; return HttpResponse.json([]) }))
+    renderApp('/search')
+
+    await typeQuery('a')
+    await wait(600)
+
+    expect(requests).toBe(0)
+  })
+
+  it('debounces_and_sends_one_request', async () => {
+    const queries: string[] = []
+    server.use(http.get('/api/titles/search', ({ request }) => {
+      queries.push(new URL(request.url).searchParams.get('q')!)
+      return HttpResponse.json([item(1, 'Naruto')])
+    }))
+    renderApp('/search')
+
+    await typeQuery('nar')
+
+    expect(await screen.findByText('Naruto')).toBeInTheDocument()
+    expect(queries).toEqual(['nar'])
+  })
+
+  it('shows_only_latest_results', async () => {
+    server.use(http.get('/api/titles/search', async ({ request }) => {
+      const q = new URL(request.url).searchParams.get('q')
+      if (q === 'nar') {
+        await delay(800)
+        return HttpResponse.json([item(2, 'Narnia')])
+      }
+      return HttpResponse.json([item(1, 'Naruto Shippuden')])
+    }))
+    renderApp('/search')
+
+    await typeQuery('nar')
+    await wait(450)               // "nar" sorğusu getdi və gecikir
+    await typeQuery('uto')
+
+    expect(await screen.findByText('Naruto Shippuden')).toBeInTheDocument()
+    await wait(600)               // gecikən "nar" cavabı da gəldi
+    expect(screen.queryByText('Narnia')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [503, 'Film xidməti hazırda əlçatan deyil.'],
+    [429, 'Çox sorğu, bir az gözləyin.'],
+  ])('shows_message_on_%i', async (status, message) => {
+    server.use(http.get('/api/titles/search', () => HttpResponse.json({ status }, { status })))
+    renderApp('/search')
+
+    await typeQuery('naruto')
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it('click_result_imports_and_navigates', async () => {
+    let imported = ''
+    server.use(
+      http.get('/api/titles/search', () => HttpResponse.json([item(46260, 'Naruto', 'TvShow')])),
+      http.get('/api/titles/tmdb/:type/:id', ({ params }) => {
+        imported = `${params.type}/${params.id}`
+        return HttpResponse.json({
+          id: 'title-1', tmdbId: 46260, mediaType: 'TvShow', name: 'Naruto', originalName: null, overview: null,
+          releaseYear: 2002, posterPath: null, backdropPath: null, isAnime: true,
+        })
+      }),
+      http.get('/api/titles/title-1', () => HttpResponse.json({
+        id: 'title-1', tmdbId: 46260, mediaType: 'TvShow', name: 'Naruto', originalName: null, overview: null,
+        releaseYear: 2002, posterPath: null, backdropPath: null, isAnime: true,
+      })),
+    )
+    renderApp('/search')
+    await typeQuery('naruto')
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: /Naruto/ }))
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/titles/title-1'))
+    expect(imported).toBe('tv/46260')
+  })
+
+  it('restores_query_from_url', async () => {
+    server.use(http.get('/api/titles/search', () => HttpResponse.json([item(1, 'Naruto')])))
+    renderApp('/search?q=naruto')
+
+    expect(await screen.findByText('Naruto')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('naruto')
+  })
+})
