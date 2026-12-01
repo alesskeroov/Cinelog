@@ -1,6 +1,60 @@
 {
   "common": {
-    "loading": "Yüklənir..."
+    "loading": "Yüklənir...",
+    "comingSoon": "Tezliklə",
+    "comingSoonText": "Bu bölmə üzərində işləyirik."
+  },
+  "nav": {
+    "main": "Əsas menyu",
+    "bottom": "Alt menyu",
+    "discover": "Kəşf",
+    "search": "Axtarış",
+    "messages": "Mesajlar",
+    "profile": "Profil",
+    "login": "Daxil ol"
+  },
+  "theme": {
+    "toDark": "Qaranlıq tema",
+    "toLight": "İşıqlı tema"
+  },
+  "tmdb": {
+    "attribution": "Bu məhsul TMDB API-dən istifadə edir, lakin TMDB tərəfindən təsdiqlənməyib."
+  },
+  "auth": {
+    "loginTitle": "Xoş gəldin",
+    "loginSubtitle": "Film zövqünə uyğun insanları tap.",
+    "registerTitle": "Hesab yarat",
+    "registerSubtitle": "Bir neçə film qiymətləndir, uyğun insanları tap.",
+    "login": "Email və ya istifadəçi adı",
+    "userName": "İstifadəçi adı",
+    "email": "Email",
+    "password": "Parol",
+    "submitLogin": "Daxil ol",
+    "submitRegister": "Qeydiyyatdan keç",
+    "noAccount": "Hesabın yoxdur?",
+    "hasAccount": "Artıq hesabın var?",
+    "toRegister": "Qeydiyyatdan keç",
+    "toLogin": "Daxil ol",
+    "logout": "Çıxış",
+    "validation": {
+      "loginRequired": "Email və ya istifadəçi adı daxil et.",
+      "passwordRequired": "Parol daxil et.",
+      "userNameLength": "İstifadəçi adı 3–30 simvol olmalıdır.",
+      "userNameChars": "İstifadəçi adında yalnız latın hərfləri, rəqəmlər, '_' və '.' ola bilər.",
+      "email": "Email düzgün formatda deyil.",
+      "passwordMin": "Parol ən azı 8 simvol olmalıdır.",
+      "passwordMax": "Parol 128 simvoldan uzun ola bilməz.",
+      "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
+      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
+    }
+  },
+  "discover": {
+    "title": "Səninlə uyğun gələnlər",
+    "soon": "Uyğunluqlar tezliklə gələcək. Nə qədər çox film qiymətləndirsən, uyğunluq bir o qədər dəqiq olacaq.",
+    "rateMore": "Filmləri qiymətləndir"
+  },
+  "profile": {
+    "title": "Profil"
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
