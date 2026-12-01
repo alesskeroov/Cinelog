@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router'
 import { ApiError } from './api/client'
 import { AppRoutes } from './AppRoutes'
 import { AuthProvider } from './auth/AuthProvider'
+import { RealtimeProvider } from './realtime/RealtimeProvider'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,9 +20,11 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <RealtimeProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </RealtimeProvider>
       </AuthProvider>
     </QueryClientProvider>
   )

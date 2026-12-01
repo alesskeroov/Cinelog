@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MessagesPage } from '@/pages/MessagesPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -20,7 +20,8 @@ export function AppRoutes() {
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-        <Route path="messages" element={<RequireAuth><ComingSoonPage titleKey="nav.messages" /></RequireAuth>} />
+        <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
         <Route path="u/:userName" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -9,9 +9,11 @@ import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { FavoritesDialog } from '@/components/FavoritesDialog'
+import { MessageButton } from '@/components/MessageButton'
 import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { UserActionsMenu } from '@/components/UserActionsMenu'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -51,7 +53,14 @@ function ProfileView({ profile }: { profile: ProfileDto }) {
           </p>
         </div>
         {!profile.isMe && status === 'authenticated' && profile.isFollowing !== null && (
-          <FollowButton userName={profile.userName} following={profile.isFollowing} />
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.canMessage && (
+              <MessageButton userName={profile.userName} displayName={profile.displayName}
+                conversationId={profile.conversationId ?? null} />
+            )}
+            <FollowButton userName={profile.userName} following={profile.isFollowing} />
+            <UserActionsMenu userName={profile.userName} displayName={profile.displayName} />
+          </div>
         )}
       </header>
 

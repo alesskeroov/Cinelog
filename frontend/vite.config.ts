@@ -12,7 +12,10 @@ export default defineConfig({
   server: {
     port: 5173,
     // Brauzer üçün frontend və API eyni mənbədir: refresh cookie və CORS problemsiz işləyir
-    proxy: { '/api': 'http://localhost:5080' },
+    proxy: {
+      '/api': 'http://localhost:5080',
+      '/hubs': { target: 'http://localhost:5080', ws: true },   // SignalR (WebSocket)
+    },
   },
   test: {
     environment: 'jsdom',

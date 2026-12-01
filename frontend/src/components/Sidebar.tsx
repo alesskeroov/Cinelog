@@ -1,6 +1,7 @@
 import { LogIn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
+import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
@@ -10,6 +11,8 @@ import { ThemeToggle } from './ThemeToggle'
 /** Kompüter (≥768px): solda sabit menyu. */
 export function Sidebar() {
   const { t } = useTranslation()
+  const counts = useCounts()
+  const unread = (counts.data?.pendingRequests ?? 0) + (counts.data?.unreadMessages ?? 0)
   const { status, user } = useAuth()
 
   return (
@@ -24,6 +27,10 @@ export function Sidebar() {
           )}>
             <Icon className="size-5" />
             {t(labelKey)}
+            {to === '/messages' && unread > 0 && (' ')}
+            {to === '/messages' && unread > 0 && (
+              <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-semibold text-brand-foreground">{unread}</span>
+            )}
           </NavLink>
         ))}
       </nav>

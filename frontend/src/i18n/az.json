@@ -147,5 +147,46 @@
     "spoiler": "Spoiler var · Göstər",
     "you": "Sən",
     "more": "Daha çox"
+  },
+  "messages": {
+    "title": "Mesajlar",
+    "inbox": "Gələnlər",
+    "requests": "Sorğular",
+    "empty": "Hələ söhbət yoxdur. Uyğun insanların profilindən yaza bilərsən.",
+    "requestsEmpty": "Yeni sorğu yoxdur.",
+    "pick": "Söhbət seç",
+    "waiting": "Cavab gözlənilir",
+    "you": "Sən: ",
+    "placeholder": "Mesaj yaz...",
+    "input": "Mesaj",
+    "send": "Göndər",
+    "back": "Geri",
+    "requestIncoming": "{{name}} sənə yazmaq istəyir. Cavab yazsan, söhbət açılacaq.",
+    "decline": "Sorğunu sil",
+    "requestOutgoing": "Cavab gözlənilir · {{count}} mesaj qalıb",
+    "requestLimit": "Cavab gələnə qədər daha mesaj göndərə bilməzsən.",
+    "start": "Mesaj yaz",
+    "startTitle": "{{name}} ilə tanış ol",
+    "startHint": "İlk mesaj sorğu kimi gedəcək. Cavab gələnə qədər 3 mesaj yaza bilərsən.",
+    "startPlaceholder": "Salam! ..."
+  },
+  "moderation": {
+    "more": "Daha çox",
+    "block": "Blokla",
+    "blockTitle": "{{name}} bloklansın?",
+    "blockText": "Bir-birinizi heç yerdə görməyəcəksiniz: profil, uyğunluqlar, rəylər və söhbət gizlənəcək. İzləmələr silinəcək.",
+    "report": "Şikayət et",
+    "reportTitle": "Şikayət",
+    "reportHint": "Səbəbi seç. Şikayətlər yoxlanılır.",
+    "reason": {
+      "Spam": "Spam",
+      "Harassment": "Təhqir və ya narahat etmə",
+      "FakeProfile": "Saxta profil",
+      "Other": "Digər"
+    },
+    "note": "Əlavə qeyd (ixtiyari)",
+    "send": "Göndər",
+    "cancel": "Ləğv et",
+    "reported": "Şikayətin qəbul olundu. Təşəkkürlər."
   }
 }
