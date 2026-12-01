@@ -4,6 +4,7 @@ import { AppShell } from '@/components/AppShell'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { OnboardingPage } from '@/pages/OnboardingPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
@@ -18,7 +19,7 @@ export function AppRoutes() {
         <Route index element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
-        <Route path="onboarding" element={<RequireAuth><ComingSoonPage titleKey="discover.rateMore" /></RequireAuth>} />
+        <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><ComingSoonPage titleKey="nav.messages" /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />

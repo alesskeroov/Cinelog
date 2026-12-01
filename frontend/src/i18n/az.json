@@ -101,5 +101,14 @@
     "deleteText": "Bu əməliyyatı geri qaytarmaq olmur.",
     "spoilerBadge": "Spoiler",
     "rewatchBadge": "Yenidən"
+  },
+  "onboarding": {
+    "title": "Bəyəndiyin filmləri qiymətləndir",
+    "subtitle": "İzlədiklərinə ulduz ver. Nə qədər çox qiymətləndirsən, sənə uyğun insanları bir o qədər dəqiq tapacağıq.",
+    "progress": "{{count}} / {{min}}",
+    "continue": "Davam et",
+    "later": "Sonra",
+    "notSeen": "İzləməmişəm",
+    "seen": "İzləmişəm"
   }
 }
