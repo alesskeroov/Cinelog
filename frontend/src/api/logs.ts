@@ -19,9 +19,15 @@ export const updateLog = (id: string, body: UpdateLogRequest) =>
   apiFetch<LogDto>(`/api/logs/${id}`, { method: 'PUT', json: body })
 export const deleteLog = (id: string) => apiFetch<void>(`/api/logs/${id}`, { method: 'DELETE' })
 
+/** Qeyd dəyişdi: ondan asılı hər şey (qeydlərim, rəylər, uyğunluqlar, profillər) yenilənir. */
 function useInvalidateMyLogs() {
   const client = useQueryClient()
-  return () => client.invalidateQueries({ queryKey: MY_LOGS })
+  return () => Promise.all([
+    client.invalidateQueries({ queryKey: MY_LOGS }),
+    client.invalidateQueries({ queryKey: ['matches'] }),
+    client.invalidateQueries({ queryKey: ['profile'] }),
+    client.invalidateQueries({ predicate: q => q.queryKey[0] === 'titles' && q.queryKey[2] === 'reviews' }),
+  ])
 }
 
 export function useCreateLog() {

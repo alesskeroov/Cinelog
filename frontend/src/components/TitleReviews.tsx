@@ -1,0 +1,46 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { errorMessage } from '@/api/problem'
+import { useTitleReviews } from '@/api/reviews'
+import { useAuth } from '@/auth/useAuth'
+import { Button } from '@/components/ui/button'
+import { Avatar } from './Avatar'
+import { ErrorState } from './ErrorState'
+import { RatingBadge } from './RatingBadge'
+import { SpoilerText } from './SpoilerText'
+
+export function TitleReviews({ titleId }: { titleId: string }) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const reviews = useTitleReviews(titleId)
+  const items = reviews.data?.pages.flatMap(p => p.items) ?? []
+
+  return (
+    <section aria-labelledby="reviews-heading" className="mt-10">
+      <h2 id="reviews-heading" className="text-lg font-semibold">{t('reviews.title')}</h2>
+      {reviews.isError && <div className="mt-3"><ErrorState message={errorMessage(reviews.error, t)} /></div>}
+      {reviews.isSuccess && items.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{t('reviews.empty')}</p>}
+
+      <ul className="mt-4 flex flex-col gap-3">
+        {items.map(r => (
+          <li key={r.logId} className="rounded-2xl border border-border bg-card p-4">
+            <div className="mb-2 flex items-center gap-3">
+              <Avatar name={r.user.displayName} size="sm" />
+              <Link to={`/u/${r.user.userName}`} className="font-medium hover:underline">{r.user.displayName}</Link>
+              {user?.userName.toLowerCase() === r.user.userName.toLowerCase() && (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>
+              )}
+              <span className="ml-auto"><RatingBadge value={r.rating} /></span>
+            </div>
+            <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
+          </li>
+        ))}
+      </ul>
+
+      {reviews.hasNextPage && (
+        <Button variant="ghost" className="mt-3 min-h-11" disabled={reviews.isFetchingNextPage}
+          onClick={() => void reviews.fetchNextPage()}>{t('reviews.more')}</Button>
+      )}
+    </section>
+  )
+}

@@ -4,7 +4,7 @@ import { Link, NavLink } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
-import { NAV_ITEMS } from './navItems'
+import { navItems } from './navItems'
 import { ThemeToggle } from './ThemeToggle'
 
 /** Kompüter (≥768px): solda sabit menyu. */
@@ -17,7 +17,7 @@ export function Sidebar() {
       <Link to="/" className="mb-8 px-3"><Logo /></Link>
 
       <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-        {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
+        {navItems(user?.userName).map(({ to, labelKey, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => cn(
             'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:text-foreground',
             isActive && 'bg-card text-foreground',

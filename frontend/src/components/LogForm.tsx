@@ -59,7 +59,8 @@ export function LogForm({ existing, pending, error, onSubmit, onCancel }: Props)
       <div className="grid grid-cols-2 gap-2">
         <Chip icon={PenLine} label={t('log.addReview')} active={showReview} onClick={() => setShowReview(v => !v)} className="col-span-2" />
         <Chip icon={RotateCcw} label={t('log.rewatchChip')} active={isRewatch} onClick={() => setIsRewatch(v => !v)} />
-        <Chip icon={AlertTriangle} label={t('log.spoilerChip')} active={containsSpoilers} onClick={() => setContainsSpoilers(v => !v)} />
+        <Chip icon={AlertTriangle} label={t('log.spoilerChip')} active={containsSpoilers} tone="danger"
+          onClick={() => setContainsSpoilers(v => !v)} />
       </div>
 
       {showReview && (
@@ -82,14 +83,18 @@ export function LogForm({ existing, pending, error, onSubmit, onCancel }: Props)
 }
 
 /** Açıb-bağlanan seçim düyməsi (aria-pressed ilə ekran oxuyucuya vəziyyətini bildirir). */
-function Chip({ icon: Icon, label, active, onClick, className }: {
+function Chip({ icon: Icon, label, active, onClick, className, tone = 'brand' }: {
   icon: LucideIcon; label: string; active: boolean; onClick: () => void; className?: string
+  /** danger: spoiler — aktiv olanda qırmızı, digərlərindən seçilsin */
+  tone?: 'brand' | 'danger'
 }) {
   return (
     <button type="button" aria-pressed={active} onClick={onClick}
       className={cn(
         'flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm transition-colors',
-        active ? 'border-brand/50 bg-brand/15 text-brand' : 'border-transparent bg-accent text-foreground hover:bg-accent/70',
+        !active && 'border-transparent bg-accent text-foreground hover:bg-accent/70',
+        active && tone === 'brand' && 'border-brand/50 bg-brand/15 text-brand',
+        active && tone === 'danger' && 'border-destructive/50 bg-destructive/15 text-destructive',
         className,
       )}>
       <Icon className="size-4" />

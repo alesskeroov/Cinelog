@@ -128,7 +128,10 @@ describe('LogDialog compact layout', () => {
     const rewatch = within(dialog).getByRole('button', { name: 'Yenidən baxış' })
     await user.click(rewatch)
     expect(rewatch).toHaveAttribute('aria-pressed', 'true')
-    await user.click(within(dialog).getByRole('button', { name: 'Spoiler' }))
+    const spoiler = within(dialog).getByRole('button', { name: 'Spoiler' })
+    await user.click(spoiler)
+    expect(spoiler).toHaveClass('text-destructive')   // spoiler qırmızıdır, digərlərindən fərqlənir
+    expect(rewatch).not.toHaveClass('text-destructive')
     await user.click(within(dialog).getByRole('button', { name: 'Rəy əlavə et' }))
     await user.type(within(dialog).getByLabelText('Rəy'), '  Klassika  ')
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
