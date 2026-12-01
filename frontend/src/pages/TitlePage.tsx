@@ -1,10 +1,14 @@
 import { Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { useTitle } from '@/api/titles'
 import { useAuth } from '@/auth/useAuth'
+import type { MyLogDto } from '@/api/types'
 import { ErrorState } from '@/components/ErrorState'
+import { LogDialog } from '@/components/LogDialog'
+import { MyLogsList } from '@/components/MyLogsList'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
 import { backdropUrl } from '@/lib/tmdbImage'
@@ -15,6 +19,7 @@ export function TitlePage() {
   const { status } = useAuth()
   const navigate = useNavigate()
   const title = useTitle(id)
+  const [dialog, setDialog] = useState<{ open: boolean; existing?: MyLogDto }>({ open: false })
 
   if (title.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
   if (title.isError) return <ErrorState message={errorMessage(title.error, t)} />
@@ -28,7 +33,7 @@ export function TitlePage() {
       navigate(`/login?next=${encodeURIComponent(`/titles/${id}`)}`)
       return
     }
-    // Task 6: qeyd pəncərəsi
+    setDialog({ open: true })
   }
 
   return (
@@ -58,6 +63,14 @@ export function TitlePage() {
       </div>
 
       {data.overview && <p className="mt-8 max-w-2xl leading-relaxed text-muted-foreground">{data.overview}</p>}
+
+      {status === 'authenticated' && (
+        <>
+          <MyLogsList titleId={data.id} onEdit={log => setDialog({ open: true, existing: log })} />
+          <LogDialog titleId={data.id} existing={dialog.existing} open={dialog.open}
+            onOpenChange={open => setDialog(open ? { ...dialog, open } : { open: false })} />
+        </>
+      )}
     </article>
   )
 }
