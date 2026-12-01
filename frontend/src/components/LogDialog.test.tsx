@@ -107,14 +107,13 @@ describe('LogDialog compact layout', () => {
     expect(within(dialog).getByText('Stalker')).toBeInTheDocument()
     expect(within(dialog).queryByLabelText('Rəy')).not.toBeInTheDocument()
     expect(within(dialog).queryByLabelText('İzləmə tarixi')).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Tarix' })).not.toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: 'Rəy əlavə et' }))
     expect(within(dialog).getByLabelText('Rəy')).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Tarix' }))
-    expect(within(dialog).getByLabelText('İzləmə tarixi')).toBeInTheDocument()
   })
 
-  it('sends toggles, review and date from chips', async () => {
+  it('sends toggles and review from chips', async () => {
     let body: Record<string, unknown> = {}
     setup()
     server.use(http.post('/api/logs', async ({ request }) => {
@@ -132,34 +131,13 @@ describe('LogDialog compact layout', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Spoiler' }))
     await user.click(within(dialog).getByRole('button', { name: 'Rəy əlavə et' }))
     await user.type(within(dialog).getByLabelText('Rəy'), '  Klassika  ')
-    await user.click(within(dialog).getByRole('button', { name: 'Tarix' }))
-    const date = within(dialog).getByLabelText('İzləmə tarixi')
-    await user.clear(date)
-    await user.type(date, '2026-11-20')
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
 
     await waitFor(() => expect(body).toEqual({
-      titleId: 't1', watchedOn: '2026-11-20', rating: 4, review: 'Klassika', containsSpoilers: true, isRewatch: true,
+      titleId: 't1', watchedOn: null, rating: 4, review: 'Klassika', containsSpoilers: true, isRewatch: true,
     }))
   })
 
-  it('hiding the date chip sends no date', async () => {
-    let body: Record<string, unknown> = {}
-    setup()
-    server.use(http.post('/api/logs', async ({ request }) => {
-      body = (await request.json()) as Record<string, unknown>
-      return HttpResponse.json(myLog, { status: 201 })
-    }))
-    const user = userEvent.setup()
-
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Tarix' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Tarix' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
-
-    await waitFor(() => expect(body.watchedOn).toBeNull())
-  })
 
   it('opens existing details expanded when editing', async () => {
     setup([myLog])
@@ -169,7 +147,7 @@ describe('LogDialog compact layout', () => {
     const dialog = await screen.findByRole('dialog')
 
     expect(within(dialog).getByLabelText('Rəy')).toHaveValue('Yaxşı')
-    expect(within(dialog).getByLabelText('İzləmə tarixi')).toHaveValue('2026-11-30')
+    expect(within(dialog).queryByLabelText('İzləmə tarixi')).not.toBeInTheDocument()
   })
 })
 
