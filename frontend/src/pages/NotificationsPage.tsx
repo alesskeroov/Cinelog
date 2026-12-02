@@ -18,14 +18,15 @@ export function NotificationsPage() {
   const markAllRead = useMarkAllRead()
   const items = list.data?.pages.flatMap(p => p.items) ?? []
 
-  // Səhifə açılıb siyahı gələndə bir dəfə hamısını oxunmuş et
+  // Təzə siyahı gələndə (keşdən yox) bir dəfə hamısını oxunmuş et
   const marked = useRef(false)
   const { mutate: markAll } = markAllRead
+  const fresh = list.isSuccess && !list.isFetching
   useEffect(() => {
-    if (!list.isSuccess || marked.current) return
+    if (!fresh || marked.current) return
     marked.current = true
     markAll()
-  }, [list.isSuccess, markAll])
+  }, [fresh, markAll])
 
   return (
     <section className="mx-auto max-w-2xl">

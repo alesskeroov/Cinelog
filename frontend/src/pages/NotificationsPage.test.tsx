@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { NotificationDto } from '@/api/types'
@@ -50,6 +51,30 @@ describe('NotificationsPage', () => {
 
     await screen.findByText(/səni izləməyə başladı/)
     await waitFor(() => expect(api.readAllCalls()).toBe(1))
+  })
+
+  it('on return, marks read only after the fresh list arrived', async () => {
+    const events: string[] = []
+    let items = [notification()]
+    server.use(
+      http.get('/api/notifications', async () => {
+        const snapshot = items
+        await new Promise(r => setTimeout(r, 50))   // yavaş şəbəkə: köhnə keş əvvəl göstərilir
+        events.push(`list:${snapshot.length}`)
+        return HttpResponse.json({ items: snapshot, page: 1, hasMore: false })
+      }),
+      http.post('/api/notifications/read-all', () => { events.push('read-all'); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/notifications', { loggedIn: true })
+    const user = userEvent.setup()
+    await waitFor(() => expect(events).toEqual(['list:1', 'read-all']))
+
+    await user.click(screen.getAllByRole('link', { name: 'Lent' })[0])
+    items = [notification({ id: 'n2', actor: { userName: 'kamal', displayName: 'Kamal', avatarUrl: null, isFollowing: false } }), ...items]
+    await user.click(screen.getAllByRole('link', { name: 'Bildirişlər' })[0])
+
+    expect(await screen.findByText('Kamal')).toBeInTheDocument()
+    await waitFor(() => expect(events).toEqual(['list:1', 'read-all', 'list:2', 'read-all']))
   })
 
   it('shows empty state', async () => {

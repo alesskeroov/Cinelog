@@ -10,6 +10,9 @@ export function useNotifications() {
     queryFn: ({ pageParam, signal }) => apiFetch(`/api/notifications?page=${pageParam}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+    // Səhifə hər açılanda təzə siyahı: köhnə keşə baxıb "hamısını oxu" etsək, yeni bildiriş görünmədən oxunmuş olardı
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 }
 

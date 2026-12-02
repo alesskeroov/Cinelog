@@ -21,7 +21,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       .build()
 
     connection.on('messageReceived', (message: MessageDto) => applyIncomingMessage(client, message))
-    connection.on('countsChanged', () => void client.invalidateQueries({ queryKey: ['counts'] }))
+    connection.on('countsChanged', () => {
+      void client.invalidateQueries({ queryKey: ['counts'] })
+      void client.invalidateQueries({ queryKey: ['notifications'] })   // bildiriş səhifəsi açıqdırsa, siyahı da yenilənsin
+    })
     // Bağlantı kəsilib bərpa olundu: arada nəyisə buraxmış ola bilərik
     connection.onreconnected(() => void client.invalidateQueries({ queryKey: ['conversations'] }))
 
