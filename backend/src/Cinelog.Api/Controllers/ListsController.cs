@@ -1,3 +1,4 @@
+using Cinelog.Application.Common;
 using Cinelog.Application.Features.Lists;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,37 @@ namespace Cinelog.Api.Controllers;
 [Route("api/lists")]
 public sealed class ListsController(ListService lists) : ControllerBase
 {
+    /// <summary>Bütün açıq siyahılar, yenilər yuxarıda, 30-luq səhifələrlə (qonaq da baxa bilər).</summary>
+    [HttpGet]
+    [ProducesResponseType<PagedResult<ListSummaryDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<ListSummaryDto>> Browse([FromQuery] int page = 1, CancellationToken ct = default) =>
+        lists.BrowseAsync(page, ct);
+
+    /// <summary>Filmi siyahının sonuna əlavə et. Artıq varsa da 204.</summary>
+    [HttpPost("{id:guid}/items")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddItem(Guid id, AddListItemRequest request, CancellationToken ct)
+    {
+        await lists.AddItemAsync(id, request.TitleId, ct);
+        return NoContent();
+    }
+
+    /// <summary>Filmi siyahıdan çıxar. Yoxdursa da 204.</summary>
+    [HttpDelete("{id:guid}/items/{titleId:guid}")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveItem(Guid id, Guid titleId, CancellationToken ct)
+    {
+        await lists.RemoveItemAsync(id, titleId, ct);
+        return NoContent();
+    }
+
     /// <summary>Siyahı və filmləri sırası ilə. Gizli siyahını yalnız sahibi görür (başqasına 404).</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ListDetailsDto>(StatusCodes.Status200OK)]

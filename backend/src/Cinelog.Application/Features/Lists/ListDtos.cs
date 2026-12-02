@@ -15,3 +15,13 @@ public sealed record ListItemDto(int Position, TitleRefDto Title, string? Note);
 public sealed record ListDetailsDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner, bool IsMine,
     int Version, IReadOnlyList<ListItemDto> Items, DateTime CreatedAt, DateTime UpdatedAt);
+
+/// <summary>Siyahı kartı: ad, müəllif, film sayı və kollaj üçün ilk 4 poster.</summary>
+public sealed record ListSummaryDto(
+    Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner,
+    int FilmCount, IReadOnlyList<string> PreviewPosters, DateTime UpdatedAt);
+
+public sealed record AddListItemRequest(Guid TitleId);
+
+/// <summary>"Siyahıya əlavə et" dialoqu üçün: öz siyahım və bu film orada varmı.</summary>
+public sealed record MyListOptionDto(Guid Id, string Name, bool IsPublic, int FilmCount, bool ContainsTitle);

@@ -80,6 +80,85 @@ public sealed class ListService(
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Ümumi səhifə: bütün açıq siyahılar, yenilər yuxarıda. "Kəşfdə göstər" ayarı burada rol oynamır.</summary>
+    public async Task<PagedResult<ListSummaryDto>> BrowseAsync(int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var query = db.UserLists.AsNoTracking().Where(l => l.IsPublic);
+        if (currentUser.Id is { } me)
+            query = query.Where(l => !db.Blocks.Any(b =>
+                (b.BlockerId == me && b.BlockedId == l.OwnerId) || (b.BlockerId == l.OwnerId && b.BlockedId == me)));
+
+        return await PageAsync(query.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id), page, ct);
+    }
+
+    /// <summary>Profil tabı: sahibi hamısını, başqası yalnız açıqları görür. Blok → 404.</summary>
+    public async Task<PagedResult<ListSummaryDto>> GetUserListsAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var ownerId = await db.Users.Where(u => u.UserName == userName).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException(UserNotFound);
+        var me = currentUser.Id;
+        if (me is { } m && m != ownerId && await db.IsBlockedAsync(m, ownerId, ct))
+            throw new NotFoundException(UserNotFound);
+
+        var query = db.UserLists.AsNoTracking().Where(l => l.OwnerId == ownerId);
+        if (me != ownerId) query = query.Where(l => l.IsPublic);
+
+        return await PageAsync(query.OrderByDescending(l => l.UpdatedAt).ThenByDescending(l => l.Id), page, ct);
+    }
+
+    /// <summary>Öz siyahılarım (hamısı). titleId verilibsə, hər birində o filmin olub-olmadığı.</summary>
+    public async Task<IReadOnlyList<MyListOptionDto>> GetMineAsync(Guid? titleId, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        return await db.UserLists.AsNoTracking()
+            .Where(l => l.OwnerId == me)
+            .OrderByDescending(l => l.UpdatedAt).ThenByDescending(l => l.Id)
+            .Select(l => new MyListOptionDto(l.Id, l.Name, l.IsPublic, l.Items.Count,
+                titleId != null && l.Items.Any(i => i.TitleId == titleId)))
+            .ToListAsync(ct);
+    }
+
+    /// <summary>Filmi sona əlavə et (film səhifəsindən). Artıq varsa heç nə dəyişmir.</summary>
+    public async Task AddItemAsync(Guid id, Guid titleId, CancellationToken ct)
+    {
+        var list = await FindOwnAsync(id, ct);
+        await EnsureTitlesExistAsync([new ListItemInput(titleId, null)], ct);
+        if (list.AddItem(titleId, Now)) await SaveAsync(ct);
+    }
+
+    /// <summary>Filmi çıxar. Yoxdursa heç nə dəyişmir.</summary>
+    public async Task RemoveItemAsync(Guid id, Guid titleId, CancellationToken ct)
+    {
+        var list = await FindOwnAsync(id, ct);
+        if (list.RemoveItem(titleId, Now)) await SaveAsync(ct);
+    }
+
+    private const string UserNotFound = "İstifadəçi tapılmadı.";
+    private const int PageSize = 30;
+    private const int DescriptionPreviewLength = 200;
+    private const int PreviewPosterCount = 4;
+
+    private static async Task<PagedResult<ListSummaryDto>> PageAsync(IQueryable<UserList> ordered, int page, CancellationToken ct)
+    {
+        // Bir əlavə sətir oxuyuruq: varsa, "daha çox" var (ayrıca COUNT sorğusu lazım olmur)
+        var rows = await ordered
+            .Skip((page - 1) * PageSize).Take(PageSize + 1)
+            .Select(l => new ListSummaryDto(
+                l.Id, l.Name,
+                l.Description == null || l.Description.Length <= DescriptionPreviewLength
+                    ? l.Description : l.Description.Substring(0, DescriptionPreviewLength) + "…",
+                l.IsPublic,
+                new UserSummaryDto(l.Owner.UserName, l.Owner.DisplayName, l.Owner.AvatarUrl),
+                l.Items.Count,
+                l.Items.OrderBy(i => i.Position).Where(i => i.Title.PosterPath != null)
+                    .Take(PreviewPosterCount).Select(i => i.Title.PosterPath!).ToList(),
+                l.UpdatedAt))
+            .ToListAsync(ct);
+        return new PagedResult<ListSummaryDto>(rows.Take(PageSize).ToList(), page, rows.Count > PageSize);
+    }
+
     /// <summary>Daxil olmuş istifadəçinin öz siyahısı (elementləri ilə, izlənən). Başqasınınkı → 404.</summary>
     private async Task<UserList> FindOwnAsync(Guid id, CancellationToken ct)
     {

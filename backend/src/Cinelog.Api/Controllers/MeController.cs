@@ -1,5 +1,6 @@
 using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Moderation;
+using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,8 +10,14 @@ namespace Cinelog.Api.Controllers;
 [ApiController]
 [Route("api/me")]
 [Authorize]
-public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation) : ControllerBase
+public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation, ListService lists) : ControllerBase
 {
+    /// <summary>Öz siyahılarım. titleId verilibsə, hər birində o filmin olub-olmadığı ("Siyahıya əlavə et" dialoqu).</summary>
+    [HttpGet("lists")]
+    [ProducesResponseType<IReadOnlyList<MyListOptionDto>>(StatusCodes.Status200OK)]
+    public Task<IReadOnlyList<MyListOptionDto>> MyLists([FromQuery] Guid? titleId, CancellationToken ct) =>
+        lists.GetMineAsync(titleId, ct);
+
     /// <summary>"Ən sevdiyim 4 film" — siyahını tam əvəz edir, sıra saxlanılır.</summary>
     [HttpPut("favorites")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
