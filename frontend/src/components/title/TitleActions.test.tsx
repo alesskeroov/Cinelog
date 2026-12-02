@@ -27,6 +27,19 @@ describe('TitleActions', () => {
     await waitFor(() => expect(body).toEqual({ titleId: 't1', watchedOn: null, rating: null, review: null, containsSpoilers: false, isRewatch: false }))
   })
 
+  it('toggles watchlist from the actions panel', async () => {
+    let method = ''
+    server.use(
+      http.get('/api/titles/t1', () => HttpResponse.json(title)),
+      http.put('/api/me/watchlist/t1', ({ request }) => { method = request.method; return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/titles/t1', { loggedIn: true })
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'İzləyəcəyəm', pressed: false }))
+
+    await waitFor(() => expect(method).toBe('PUT'))
+  })
+
   it('quick rating updates the latest log and keeps its review', async () => {
     let body: unknown
     server.use(

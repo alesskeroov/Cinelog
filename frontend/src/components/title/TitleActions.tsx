@@ -1,9 +1,11 @@
-import { Check, Eye, LogIn, NotebookPen, Share2 } from 'lucide-react'
+import { Check, Clock, Eye, ListPlus, LogIn, NotebookPen, Share2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useCreateLog, useUpdateLog } from '@/api/logs'
 import type { MyLogDto } from '@/api/types'
+import { useToggleWatchlist, useWatchlistStatus } from '@/api/watchlist'
+import { AddToListDialog } from '@/components/lists/AddToListDialog'
 import { StarRating } from '@/components/StarRating'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +28,11 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
   const create = useCreateLog()
   const update = useUpdateLog()
   const [copied, setCopied] = useState(false)
+  const [listsOpen, setListsOpen] = useState(false)
+  // Qonaq üçün sorğu getmir (logs === null)
+  const watchlistStatus = useWatchlistStatus(titleId, logs !== null)
+  const toggleWatchlist = useToggleWatchlist(titleId)
+  const inWatchlist = watchlistStatus.data?.inWatchlist ?? false
 
   const share = async () => {
     try {
@@ -69,13 +76,17 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
 
   return (
     <Panel>
-      <div className="grid grid-cols-3 py-2">
+      <div className="grid grid-cols-4 py-2">
         <IconAction active={watched} disabled={watched || pending} onClick={markWatched}
           label={t(watched ? 'title.actions.watched' : 'title.actions.watch')}
           icon={<Eye className={cn('size-7', watched && 'fill-brand/20')} />} />
         <IconAction active={reviewed} disabled={pending} onClick={() => onOpenLog(latest)}
           label={t(reviewed ? 'title.actions.reviewed' : 'title.actions.review')}
           icon={<NotebookPen className="size-7" />} />
+        <IconAction active={inWatchlist} disabled={toggleWatchlist.isPending || !watchlistStatus.isSuccess}
+          onClick={() => toggleWatchlist.mutate(!inWatchlist)}
+          label={t(inWatchlist ? 'title.actions.watchlistRemove' : 'title.actions.watchlistAdd')}
+          icon={<Clock className={cn('size-7', inWatchlist && 'fill-brand/20')} />} />
         <IconAction active={copied} onClick={share}
           label={t(copied ? 'title.actions.copied' : 'title.actions.share')}
           icon={copied ? <Check className="size-7" /> : <Share2 className="size-7" />} />
@@ -89,6 +100,11 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
       <button type="button" onClick={() => onOpenLog()} className={row}>
         {t(watched ? 'title.actions.logAgain' : 'title.actions.logFirst')}
       </button>
+
+      <button type="button" onClick={() => setListsOpen(true)} className={cn(row, 'gap-2')}>
+        <ListPlus className="size-4" />{t('title.actions.addToList')}
+      </button>
+      <AddToListDialog titleId={titleId} open={listsOpen} onOpenChange={setListsOpen} />
     </Panel>
   )
 }

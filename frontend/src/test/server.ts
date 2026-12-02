@@ -19,4 +19,6 @@ export const server = setupServer(
   http.get('/api/titles/now-playing', () => HttpResponse.json([])),
   http.get('/api/titles/discover', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/logs/me', () => HttpResponse.json([])),
+  http.get('/api/me/watchlist/:titleId', () => HttpResponse.json({ inWatchlist: false })),
+  http.get('/api/me/lists', () => HttpResponse.json([])),
 )
