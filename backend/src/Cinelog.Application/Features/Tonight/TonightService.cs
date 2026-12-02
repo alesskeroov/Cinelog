@@ -1,4 +1,5 @@
 using Cinelog.Application.Abstractions;
+using Cinelog.Application.Features.Matching;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 using FluentValidation;
@@ -10,7 +11,8 @@ namespace Cinelog.Application.Features.Tonight;
 /// "Bu gün nə izləyim?" çarxının namizədləri. Pillələr ardıcıl yoxlanır, filtrə uyğun ən azı
 /// <see cref="TonightRules.MinItems"/> film tapan ilk pillə qaytarılır. Qalibi brauzer seçir.
 /// </summary>
-public sealed class TonightService(IAppDbContext db, ICurrentUser currentUser, IValidator<TonightRequest> validator)
+public sealed class TonightService(
+    IAppDbContext db, ICurrentUser currentUser, IValidator<TonightRequest> validator, MatchService matches)
 {
     public async Task<TonightDto> GetAsync(TonightRequest request, CancellationToken ct)
     {
@@ -19,6 +21,9 @@ public sealed class TonightService(IAppDbContext db, ICurrentUser currentUser, I
 
         var watchlist = await FromWatchlistAsync(me, request, ct);
         if (watchlist.Count >= TonightRules.MinItems) return new TonightDto(TonightSources.Watchlist, watchlist);
+
+        var loved = await FromMatchesAsync(me, request, ct);
+        if (loved.Count >= TonightRules.MinItems) return new TonightDto(TonightSources.Matches, loved);
 
         return new TonightDto(TonightSources.None, []);
     }
@@ -33,6 +38,54 @@ public sealed class TonightService(IAppDbContext db, ICurrentUser currentUser, I
             .Select(t => new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
                 t.ReleaseYear, t.PosterPath, t.GenreIds, null, null))
             .ToListAsync(ct);
+    }
+
+    /// <summary>
+    /// Pillə 2: ən uyğun istifadəçilərin (bloklananlar xaric) 4★+ verdiyi, mənim qeyd etmədiyim filmlər.
+    /// Ən çox bəyəniləndən başlayaraq ilk 30-dan təsadüfi 12 — hər dəfə eyni çarx çıxmasın.
+    /// </summary>
+    private async Task<List<TonightCandidateDto>> FromMatchesAsync(Guid me, TonightRequest request, CancellationToken ct)
+    {
+        var all = await matches.GetCachedMatchesAsync(me, ct);
+        if (all.Count == 0) return [];
+
+        var ids = all.Select(m => m.UserId).ToList();
+        var blocked = await db.Blocks.AsNoTracking()
+            .Where(b => (b.BlockerId == me && ids.Contains(b.BlockedId)) || (b.BlockedId == me && ids.Contains(b.BlockerId)))
+            .Select(b => b.BlockerId == me ? b.BlockedId : b.BlockerId)
+            .ToListAsync(ct);
+        var percents = all.Where(m => !blocked.Contains(m.UserId)).Take(TonightRules.MatchUsers)
+            .ToDictionary(m => m.UserId, m => m.Percent);
+        if (percents.Count == 0) return [];
+
+        var users = percents.Keys.ToList();
+        var myTitles = db.LogEntries.Where(l => l.UserId == me).Select(l => l.TitleId);
+        // SQL-də yalnız (film, istifadəçi) cütləri: 20 nəfərin 4★-ları — yaddaşda qruplaşdırmaq üçün kiçikdir
+        var pairs = await (
+                from l in db.LogEntries.AsNoTracking()
+                join t in ApplyFilters(db.Titles.AsNoTracking(), request) on l.TitleId equals t.Id
+                where users.Contains(l.UserId) && l.Rating >= TonightRules.LikedRating && !myTitles.Contains(l.TitleId)
+                select new { l.TitleId, l.UserId })
+            .Distinct()
+            .ToListAsync(ct);
+
+        var ranked = pairs
+            .GroupBy(p => p.TitleId)
+            .Select(g => (TitleId: g.Key, Count: g.Count(), Percent: g.Max(p => percents[p.UserId])))
+            .OrderByDescending(x => x.Count).ThenByDescending(x => x.Percent)
+            .Take(TonightRules.MatchPool)
+            .ToArray();
+        Random.Shared.Shuffle(ranked);
+        var picked = ranked.Take(TonightRules.MaxItems).ToList();
+
+        var pickedIds = picked.Select(p => p.TitleId).ToList();
+        var titles = await db.Titles.AsNoTracking().Where(t => pickedIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct);
+        return picked.Where(p => titles.ContainsKey(p.TitleId)).Select(p =>
+        {
+            var t = titles[p.TitleId];
+            return new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
+                t.ReleaseYear, t.PosterPath, t.GenreIds, p.Percent, p.Count);
+        }).ToList();
     }
 
     /// <summary>Bazadakı başlıqlara növ/janr/onillik filtri (pillə 1 və 2 eyni qaydanı işlədir).</summary>

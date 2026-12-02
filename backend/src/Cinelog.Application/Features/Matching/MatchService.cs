@@ -18,12 +18,7 @@ public sealed class MatchService(IAppDbContext db, IMatchingQueries queries, ICu
         page = Math.Max(1, page);
         var me = currentUser.RequiredId;
 
-        // Ağır SQL 5 dəqiqədə bir dəfə; öz reytinqin dəyişəndə LogService açarı silir
-        var all = await cache.GetOrCreateAsync(MatchCacheKeys.For(me), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = CacheDuration;
-            return await queries.FindMatchesAsync(me, MatchingRules.MinSharedTitles, CachedTop, ct);
-        }) ?? [];
+        var all = await GetCachedMatchesAsync(me, ct);
 
         var rows = all.Skip((page - 1) * PageSize).Take(PageSize).ToList();
         var ids = rows.Select(r => r.UserId).ToList();
@@ -46,6 +41,14 @@ public sealed class MatchService(IAppDbContext db, IMatchingQueries queries, ICu
 
         return new PagedResult<MatchDto>(items, page, all.Count > page * PageSize);
     }
+
+    /// <summary>Ən uyğun istifadəçilər (ən yaxşısı birinci). Ağır SQL 5 dəqiqədə bir dəfə; öz reytinqin dəyişəndə LogService açarı silir.</summary>
+    public async Task<IReadOnlyList<MatchRow>> GetCachedMatchesAsync(Guid me, CancellationToken ct) =>
+        await cache.GetOrCreateAsync(MatchCacheKeys.For(me), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = CacheDuration;
+            return await queries.FindMatchesAsync(me, MatchingRules.MinSharedTitles, CachedTop, ct);
+        }) ?? [];
 
     internal static TitleRefDto ToTitleRef(SharedTitleRow s) =>
         new(s.TitleId, s.TmdbId, Enum.Parse<MediaType>(s.MediaType), s.Name, s.PosterPath, s.ReleaseYear);

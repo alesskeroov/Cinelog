@@ -103,6 +103,81 @@ public sealed class TonightTests(CinelogApiFactory api)
         Assert.Equal(HttpStatusCode.BadRequest, (await a.Client.GetAsync($"/api/me/tonight{query}")).StatusCode);
     }
 
+    // ---- Pillə 2: uyğun insanların sevdikləri ----
+
+    [Fact]
+    public async Task Matches_source_when_watchlist_empty()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var (x, y) = ((await api.NewTitleAsync()).Id, (await api.NewTitleAsync()).Id);
+        await b.RateAsync(x, 5);
+        await b.RateAsync(y, 4.5m);
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("matches", result.Source);
+        Assert.Equal(new[] { x, y }.Order(), result.Items.Select(i => i.TitleId!.Value).Order());
+        Assert.All(result.Items, i => { Assert.Equal(100, i.MatchPercent); Assert.Equal(1, i.LikedByCount); });
+    }
+
+    [Fact]
+    public async Task Matches_ignore_low_ratings()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var liked = await api.NewTitlesAsync(2);
+        foreach (var t in liked) await b.RateAsync(t, 4);
+        var meh = (await api.NewTitleAsync()).Id;
+        await b.RateAsync(meh, 3.5m);
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("matches", result.Source);
+        Assert.DoesNotContain(result.Items, i => i.TitleId == meh);
+    }
+
+    [Fact]
+    public async Task Matches_exclude_titles_i_logged()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var titles = await api.NewTitlesAsync(3);
+        foreach (var t in titles) await b.RateAsync(t, 5);
+        await a.RateAsync(titles[0], 2);
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("matches", result.Source);
+        Assert.Equal(titles.Skip(1).Order(), result.Items.Select(i => i.TitleId!.Value).Order());
+    }
+
+    [Fact]
+    public async Task Matches_ignore_blocked_users()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        foreach (var t in await api.NewTitlesAsync(2)) await b.RateAsync(t, 5);
+        Assert.Equal("matches", (await TonightAsync(a)).Source);   // uyğunluq keşi B ilə doldu
+        // Blok keşi silmir — köhnə keşdə B olsa da, onun filmləri çıxmamalıdır
+        (await a.Client.PostAsync($"/api/users/{b.UserName}/block", null)).EnsureSuccessStatusCode();
+
+        Assert.NotEqual("matches", (await TonightAsync(a)).Source);
+    }
+
+    [Fact]
+    public async Task Matches_count_how_many_matches_liked_it()
+    {
+        var (a, b, c) = (await api.NewUserAsync(), await api.NewUserAsync(), await api.NewUserAsync());
+        foreach (var t in await api.NewTitlesAsync(5)) { await a.RateAsync(t, 4); await b.RateAsync(t, 4); await c.RateAsync(t, 4); }
+        var (x, y) = ((await api.NewTitleAsync()).Id, (await api.NewTitleAsync()).Id);
+        await b.RateAsync(x, 5);
+        await c.RateAsync(x, 5);
+        await b.RateAsync(y, 5);
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("matches", result.Source);
+        Assert.Equal(2, result.Items.Single(i => i.TitleId == x).LikedByCount);
+        Assert.Equal(1, result.Items.Single(i => i.TitleId == y).LikedByCount);
+    }
+
     [Fact]
     public async Task Requires_auth() =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().GetAsync("/api/me/tonight")).StatusCode);
