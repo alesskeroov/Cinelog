@@ -24,6 +24,15 @@ public sealed class UserListTests
         Assert.Empty(list.Items);
     }
 
+    [Fact]
+    public void Create_with_items_starts_at_version_1()
+    {
+        var list = UserList.Create(Owner, "Top", null, true, Now, Items(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.Equal(1, list.Version);
+        Assert.Equal(2, list.Items.Count);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

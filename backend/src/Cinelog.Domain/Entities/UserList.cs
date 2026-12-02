@@ -29,11 +29,13 @@ public sealed class UserList : Entity
 
     public IReadOnlyList<UserListItem> Items => _items;
 
-    public static UserList Create(Guid ownerId, string name, string? description, bool isPublic, DateTime now)
+    public static UserList Create(Guid ownerId, string name, string? description, bool isPublic, DateTime now,
+        IReadOnlyList<(Guid TitleId, string? Note)>? items = null)
     {
         var list = new UserList { OwnerId = ownerId, CreatedAt = now };
         list.SetMeta(name, description, isPublic, now);
-        list.Version = 1;
+        if (items is not null) list.ReplaceItems(items, now);
+        list.Version = 1;   // yeni siyahı həmişə 1-ci versiyadır
         return list;
     }
 
