@@ -32,6 +32,12 @@ public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFol
 /// <summary>Profildəki "Rəylər" tabı.</summary>
 public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);
 
+/// <summary>Ayarlardakı "Bloklananlar" siyahısı.</summary>
+public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
+
+/// <summary>Yeni profil şəklinin ünvanı.</summary>
+public sealed record AvatarDto(string? AvatarUrl);
+
 public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);

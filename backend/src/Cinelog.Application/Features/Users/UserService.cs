@@ -19,7 +19,8 @@ public sealed class UserService(
     TimeProvider time,
     IValidator<SetFavoritesRequest> favoritesValidator,
     IValidator<ChangePasswordRequest> passwordValidator,
-    IPasswordHasher passwordHasher)
+    IPasswordHasher passwordHasher,
+    IFileStorage storage)
 {
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
@@ -198,6 +199,49 @@ public sealed class UserService(
             throw new ValidationException([new ValidationFailure("currentPassword", "Hazırkı parol səhvdir.")]);
         user.ChangePasswordHash(passwordHasher.Hash(user, request.NewPassword));
         await db.SaveChangesAsync(ct);
+    }
+
+    public const long AvatarMaxBytes = 1024 * 1024;
+
+    /// <summary>
+    /// Profil şəkli. Brauzerin dediyi tipə yox, faylın ilk baytlarına baxırıq (JPEG/PNG/WebP) —
+    /// şəkil adı altında başqa fayl yükləmək olmasın. Köhnə şəkil silinir.
+    /// </summary>
+    public async Task<AvatarDto> SetAvatarAsync(Stream content, long length, CancellationToken ct)
+    {
+        if (length is <= 0 or > AvatarMaxBytes)
+            throw new ValidationException([new ValidationFailure("file", "Şəkil 1 MB-dan böyük ola bilməz.")]);
+
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, ct);
+        var extension = DetectImage(buffer.GetBuffer().AsSpan(0, (int)buffer.Length))
+            ?? throw new ValidationException([new ValidationFailure("file", "Yalnız JPG, PNG və ya WebP şəkil yükləmək olar.")]);
+
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        buffer.Position = 0;
+        var url = await storage.SaveAsync(buffer, "avatars", extension, ct);
+        var old = user.AvatarUrl;
+        user.SetAvatar(url);
+        await db.SaveChangesAsync(ct);
+        await storage.DeleteAsync(old, ct);
+        return new AvatarDto(url);
+    }
+
+    public async Task RemoveAvatarAsync(CancellationToken ct)
+    {
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        var old = user.AvatarUrl;
+        user.SetAvatar(null);
+        await db.SaveChangesAsync(ct);
+        await storage.DeleteAsync(old, ct);
+    }
+
+    private static string? DetectImage(ReadOnlySpan<byte> b)
+    {
+        if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return "jpg";
+        if (b.Length >= 8 && b[..8].SequenceEqual((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return "png";
+        if (b.Length >= 12 && b[..4].SequenceEqual("RIFF"u8) && b[8..12].SequenceEqual("WEBP"u8)) return "webp";
+        return null;
     }
 
     /// <summary>Profil mövcuddur və baxan şəxslə blok yoxdur.</summary>

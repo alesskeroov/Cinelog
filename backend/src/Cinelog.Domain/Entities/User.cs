@@ -74,6 +74,8 @@ public sealed class User : Entity
 
     public void ChangePasswordHash(string passwordHash) => PasswordHash = passwordHash;
 
+    public void SetAvatar(string? url) => AvatarUrl = url;
+
     public void PromoteToAdmin() => Role = UserRole.Admin;
 
     public void SetDiscoverable(bool value) => IsDiscoverable = value;

@@ -33,6 +33,9 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
     /// <summary>Real TMDB-nin yerinə işləyən saxta klient (bütün testlər üçün bir nüsxə).</summary>
     public FakeTmdbClient Tmdb { get; } = new();
 
+    /// <summary>Testlərdə yüklənən fayllar üçün müvəqqəti qovluq.</summary>
+    public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "cinelog-tests", Guid.NewGuid().ToString("N"));
+
     public static string NewUserName() => $"u{Guid.NewGuid():N}"[..20];
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -44,6 +47,7 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");   // testlər çoxlu qeydiyyat edir
         builder.UseSetting("RateLimiting:TitlesPermitLimit", "10000");
         builder.UseSetting("RateLimiting:MessagesPermitLimit", "10000");
+        builder.UseSetting("Storage:Root", StorageRoot);   // yüklənən şəkillər müvəqqəti qovluğa
 
         builder.ConfigureTestServices(services =>
         {

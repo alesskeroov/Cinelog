@@ -1,4 +1,5 @@
 using Cinelog.Application.Features.Conversations;
+using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ namespace Cinelog.Api.Controllers;
 [ApiController]
 [Route("api/me")]
 [Authorize]
-public sealed class MeController(UserService users, ConversationService conversations) : ControllerBase
+public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation) : ControllerBase
 {
     /// <summary>"Ən sevdiyim 4 film" — siyahını tam əvəz edir, sıra saxlanılır.</summary>
     [HttpPut("favorites")]
@@ -39,6 +40,29 @@ public sealed class MeController(UserService users, ConversationService conversa
         await users.ChangePasswordAsync(request, ct);
         return NoContent();
     }
+
+    /// <summary>Profil şəkli yüklə (JPG/PNG/WebP, ≤ 1 MB). Brauzer onu əvvəlcədən kvadrat kəsib kiçildir.</summary>
+    [HttpPost("avatar")]
+    [RequestSizeLimit(2 * 1024 * 1024)]
+    [ProducesResponseType<AvatarDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<AvatarDto> UploadAvatar(IFormFile file, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        return await users.SetAvatarAsync(stream, file.Length, ct);
+    }
+
+    [HttpDelete("avatar")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RemoveAvatar(CancellationToken ct)
+    {
+        await users.RemoveAvatarAsync(ct);
+        return NoContent();
+    }
+
+    /// <summary>Bloklananlar.</summary>
+    [HttpGet("blocks")]
+    public Task<IReadOnlyList<BlockedUserDto>> Blocks(CancellationToken ct) => moderation.ListBlocksAsync(ct);
 
     /// <summary>Menyu sayğacları: mənə gələn sorğular və oxunmamış mesajlar.</summary>
     [HttpGet("counts")]

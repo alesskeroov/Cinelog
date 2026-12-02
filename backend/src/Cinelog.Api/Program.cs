@@ -10,6 +10,9 @@ using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure;
 using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Persistence;
+using Cinelog.Infrastructure.Storage;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -28,6 +31,9 @@ builder.Host.UseSerilog((context, logger) => logger
 // Qatların servisləri
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+// Nisbi storage yolu Api layihəsinin qovluğuna görədir (dotnet run hansı qovluqdan işə salınmasından asılı olmasın)
+builder.Services.PostConfigure<StorageOptions>(o =>
+    o.Root = Path.IsPathRooted(o.Root) ? o.Root : Path.Combine(builder.Environment.ContentRootPath, o.Root));
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -111,6 +117,16 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();               // /openapi/v1.json
     app.MapScalarApiReference();    // /scalar/v1 — API-ni brauzerdə sınamaq üçün
 }
+
+// Yüklənmiş şəkillər: /uploads/... (yalnız bu qovluq, kataloq siyahısı bağlıdır)
+var storage = app.Services.GetRequiredService<IOptions<StorageOptions>>().Value;
+Directory.CreateDirectory(storage.Root);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(storage.Root),
+    RequestPath = storage.PublicPath,
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff",
+});
 
 app.UseCors(FrontendCorsPolicy);
 app.UseRateLimiter();

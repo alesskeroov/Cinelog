@@ -1,5 +1,7 @@
 using Cinelog.Application.Abstractions;
+using Cinelog.Application.Common;
 using Cinelog.Application.Common.Exceptions;
+using Cinelog.Application.Features.Users;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +32,18 @@ public sealed class ModerationService(IAppDbContext db, ICurrentUser currentUser
         var me = currentUser.RequiredId;
         var target = await FindAsync(userName, ct);
         await db.Blocks.Where(b => b.BlockerId == me && b.BlockedId == target).ExecuteDeleteAsync(ct);
+    }
+
+    /// <summary>Mənim blokladıqlarım (yenidən köhnəyə).</summary>
+    public async Task<IReadOnlyList<BlockedUserDto>> ListBlocksAsync(CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        return await db.Blocks.AsNoTracking()
+            .Where(b => b.BlockerId == me)
+            .OrderByDescending(b => b.CreatedAt)
+            .Join(db.Users, b => b.BlockedId, u => u.Id,
+                (b, u) => new BlockedUserDto(new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), b.CreatedAt))
+            .ToListAsync(ct);
     }
 
     public async Task ReportAsync(CreateReportRequest request, CancellationToken ct)
