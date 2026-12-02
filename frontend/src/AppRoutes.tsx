@@ -14,8 +14,10 @@ import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
 import { ProfileFilms } from '@/pages/profile/ProfileFilms'
 import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
+import { ProfileLists } from '@/pages/profile/ProfileLists'
 import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
+import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
@@ -43,6 +45,8 @@ export function AppRoutes() {
           <Route index element={<ProfileOverview />} />
           <Route path="films" element={<ProfileFilms />} />
           <Route path="reviews" element={<ProfileReviews />} />
+          <Route path="lists" element={<ProfileLists />} />
+          <Route path="watchlist" element={<ProfileWatchlist />} />
           <Route path="followers" element={<ProfileFollowList kind="followers" />} />
           <Route path="following" element={<ProfileFollowList kind="following" />} />
         </Route>
