@@ -301,6 +301,18 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("conversation_id");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<DateTime?>("EditedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("edited_at");
+
                     b.Property<bool>("IsHidden")
                         .HasColumnType("boolean")
                         .HasColumnName("is_hidden");
@@ -313,14 +325,21 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("sent_at");
 
+                    b.Property<Guid?>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+
                     b.HasKey("Id")
                         .HasName("pk_messages");
 
                     b.HasIndex("SenderId")
                         .HasDatabaseName("ix_messages_sender_id");
 
-                    b.HasIndex("ConversationId", "SentAt")
-                        .HasDatabaseName("ix_messages_conversation_id_sent_at");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_messages_title_id");
+
+                    b.HasIndex("ConversationId", "SentAt", "Id")
+                        .HasDatabaseName("ix_messages_conversation_id_sent_at_id");
 
                     b.ToTable("messages", (string)null);
                 });
@@ -943,6 +962,14 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_messages_users_sender_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.Title", "Title")
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_messages_titles_title_id");
+
+                    b.Navigation("Title");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.Notification", b =>

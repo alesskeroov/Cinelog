@@ -30,9 +30,12 @@ internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.Property(m => m.Body).HasMaxLength(Message.BodyMaxLength).IsRequired();
         builder.HasOne<Conversation>().WithMany().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.Cascade);
+        // Film bazadan silinsə, mesaj qalır (kartsız)
+        builder.HasOne(m => m.Title).WithMany().HasForeignKey(m => m.TitleId).OnDelete(DeleteBehavior.SetNull);
+        builder.Ignore(m => m.IsDeleted);
 
-        // Söhbətin tarixçəsi: yenidən köhnəyə
-        builder.HasIndex(m => new { m.ConversationId, m.SentAt });
+        // Söhbətin tarixçəsi: yenidən köhnəyə; Id eyni anda göndərilənləri ayırır (səhifələmə kursoru)
+        builder.HasIndex(m => new { m.ConversationId, m.SentAt, m.Id });
     }
 }
 

@@ -101,7 +101,7 @@ public sealed class ConversationService(
         if (accepted)
             await notifications.UpsertAsync(conversation.InitiatorId, me, NotificationType.RequestAccepted, conversation.Id, ct);
 
-        var message = Message.Create(conversation.Id, me, body, outcome == SendOutcome.Hidden, Now);
+        var message = Message.Create(conversation.Id, me, body, null, outcome == SendOutcome.Hidden, Now);
         db.Messages.Add(message);
         await MarkReadCoreAsync(conversation.Id, me, ct);   // öz mesajım oxunmuş sayılır
         await db.SaveChangesAsync(ct);

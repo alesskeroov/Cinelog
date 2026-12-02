@@ -85,13 +85,13 @@ public sealed class ConversationTests
     [InlineData("")]
     [InlineData("   ")]
     public void Empty_message_throws(string body)
-        => Assert.Throws<DomainException>(() => Message.Create(Guid.NewGuid(), _a, body, false, Now));
+        => Assert.Throws<DomainException>(() => Message.Create(Guid.NewGuid(), _a, body, null, false, Now));
 
     [Fact]
     public void Message_is_trimmed_and_limited()
     {
-        Assert.Equal("Salam", Message.Create(Guid.NewGuid(), _a, "  Salam  ", false, Now).Body);
-        Assert.Throws<DomainException>(() => Message.Create(Guid.NewGuid(), _a, new string('x', 2001), false, Now));
+        Assert.Equal("Salam", Message.Create(Guid.NewGuid(), _a, "  Salam  ", null, false, Now).Body);
+        Assert.Throws<DomainException>(() => Message.Create(Guid.NewGuid(), _a, new string('x', 2001), null, false, Now));
     }
 
     [Fact]
