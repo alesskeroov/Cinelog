@@ -42,6 +42,41 @@ describe('ListEditorPage', () => {
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/lists/l1'))
   })
 
+  it('keeps unsaved edits when the list is refetched in the background', async () => {
+    let body: { items: { titleId: string }[]; version: number } | undefined
+    let gets = 0
+    server.use(
+      http.get('/api/lists/l1', () => HttpResponse.json(++gets === 1 ? detail : { ...detail, version: 4 })),
+      http.put('/api/lists/l1', async ({ request }) => { body = await request.json() as typeof body; return HttpResponse.json(detail) }),
+    )
+    renderApp('/lists/l1/edit', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await user.click((await screen.findAllByRole('button', { name: 'Aşağı' }))[0])
+    // Şəbəkə qayıdanda TanStack Query sorğunu yeniləyir (refetchOnReconnect)
+    window.dispatchEvent(new Event('offline'))
+    window.dispatchEvent(new Event('online'))
+    await waitFor(() => expect(gets).toBeGreaterThan(1))
+    await user.click(screen.getByRole('button', { name: 'Yadda saxla' }))
+
+    await waitFor(() => expect(body).toBeDefined())
+    expect(body!.items.map(i => i.titleId)).toEqual(['t2', 't1'])
+    expect(body!.version).toBe(3)
+  })
+
+  it('asks before leaving through an in-app link with unsaved edits', async () => {
+    openEditor()
+    const user = userEvent.setup()
+
+    await user.click((await screen.findAllByRole('button', { name: 'Aşağı' }))[0])
+    await user.click(screen.getAllByRole('link', { name: 'Siyahılar' })[0])
+
+    expect(await screen.findByText('Dəyişikliklər saxlanmasın?')).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/lists/l1/edit')
+    await user.click(screen.getByRole('button', { name: 'Çıx' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/lists$/))
+  })
+
   it('shows reload prompt on 409', async () => {
     server.use(http.put('/api/lists/l1', () =>
       HttpResponse.json({ status: 409, detail: 'Siyahı başqa yerdə dəyişib.' }, { status: 409 })))

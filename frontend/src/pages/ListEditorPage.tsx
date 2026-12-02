@@ -37,11 +37,20 @@ export function ListEditorPage() {
 function EditExisting({ id }: { id: string }) {
   const { t } = useTranslation()
   const list = useList(id)
-  if (list.isError) return <ErrorState message={errorMessage(list.error, t)} />
-  if (!list.data) return null
-  if (!list.data.isMine) return <ErrorState message={t('lists.notFound')} />
-  // key: yenidən yükləyəndə (yeni versiya) forma sıfırdan qurulur
-  return <Editor key={list.data.version} id={id} initial={fromList(list.data)} onReload={() => void list.refetch()} />
+  // Redaktor siyahının bir "şəklini" götürür. Arxa fonda yenilənən sorğu (şəbəkə qayıdanda, invalidasiya)
+  // formanı sıfırlamamalıdır — yoxsa saxlanmamış dəyişikliklər səssizcə itər. Yalnız "Yenidən yüklə" yeniləyir.
+  const [snapshot, setSnapshot] = useState<{ data: ListDetailsDto; round: number } | null>(null)
+  if (list.data && snapshot?.data.id !== list.data.id)
+    setSnapshot({ data: list.data, round: (snapshot?.round ?? 0) + 1 })   // render zamanı ilkin dəyər (effect lazım deyil)
+
+  const reload = () => void list.refetch().then(r => {
+    if (r.data) setSnapshot(prev => ({ data: r.data!, round: (prev?.round ?? 0) + 1 }))
+  })
+
+  if (list.isError && !snapshot) return <ErrorState message={errorMessage(list.error, t)} />
+  if (!snapshot) return null
+  if (!snapshot.data.isMine) return <ErrorState message={t('lists.notFound')} />
+  return <Editor key={`${id}:${snapshot.round}`} id={id} initial={fromList(snapshot.data)} onReload={reload} />
 }
 
 function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReload?: () => void }) {
@@ -53,6 +62,7 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
   const [dirty, setDirty] = useState(false)
   const [nameError, setNameError] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaveTo, setLeaveTo] = useState<string | null>(null)
   const saving = create.isPending || update.isPending
   const error = create.error ?? update.error
   const conflict = update.error?.status === 409
@@ -63,6 +73,25 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
     const warn = (e: BeforeUnloadEvent) => e.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  // Tətbiq daxilindəki linklər (menyu və s.): BrowserRouter-də useBlocker yoxdur, ona görə klikləri
+  // capture fazasında tuturuq — React Router-in Link-i defaultPrevented görüb keçidi etmir.
+  useEffect(() => {
+    if (!dirty) return
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const anchor = (e.target as Element | null)?.closest('a')
+      if (!anchor || anchor.target === '_blank' || !anchor.href) return
+      const url = new URL(anchor.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      e.preventDefault()
+      e.stopPropagation()
+      setLeaveTo(url.pathname + url.search + url.hash)
+      setConfirmLeave(true)
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
   }, [dirty])
 
   const change = (patch: Partial<Form>) => { setForm(f => ({ ...f, ...patch })); setDirty(true) }
@@ -80,7 +109,8 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
     rows.some(r => r.title.id === title.id) || rows.length >= MAX_ITEMS ? rows : [...rows, { title, note: '' }])
 
   const back = () => navigate(id ? `/lists/${id}` : '/lists')
-  const cancel = () => (dirty ? setConfirmLeave(true) : back())
+  const cancel = () => { setLeaveTo(null); if (dirty) setConfirmLeave(true); else back() }
+  const leave = () => { setDirty(false); if (leaveTo) navigate(leaveTo); else back() }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -144,7 +174,7 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
 
       <ConfirmDialog open={confirmLeave} onOpenChange={setConfirmLeave}
         title={t('lists.editor.discardTitle')} description={t('lists.editor.discardBody')}
-        confirmLabel={t('lists.editor.discard')} onConfirm={back} />
+        confirmLabel={t('lists.editor.discard')} onConfirm={leave} />
     </form>
   )
 }
