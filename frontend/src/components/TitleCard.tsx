@@ -11,7 +11,7 @@ export function TitleCard({ item, onOpen, busy }: Props) {
   return (
     <button type="button" onClick={onOpen} disabled={busy}
       className="group flex flex-col gap-2 text-left disabled:opacity-60">
-      <Poster path={item.posterPath} name={item.name} className="transition-transform group-hover:scale-[1.02]" />
+      <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType={item.mediaType} className="transition-transform group-hover:scale-[1.02]" />
       <span className="line-clamp-2 text-sm font-medium">{item.name}</span>
       <span className="text-xs text-muted-foreground">
         {busy ? t('search.opening') : [item.releaseYear, type].filter(Boolean).join(' · ')}

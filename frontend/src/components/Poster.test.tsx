@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Poster } from './Poster'
+import { Poster, paletteIndex } from './Poster'
 
 describe('Poster', () => {
   it('shows image with alt text', () => {
@@ -14,10 +14,25 @@ describe('Poster', () => {
     expect(screen.getByRole('img', { name: long })).toHaveClass('size-full')
   })
 
-  it('shows initial placeholder when there is no poster', () => {
-    const { container } = render(<Poster path={null} name="naruto" />)
+  it('shows name and year placeholder when there is no poster', () => {
+    const { container } = render(<Poster path={null} name="Night shift" year={2024} mediaType="TvShow" />)
     expect(container.querySelector('img')).toBeNull()                  // şəkil yüklənmir
-    expect(screen.getByText('N')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'naruto' })).toBeInTheDocument()   // ekran oxuyucu adı eşidir
+    expect(container.querySelector('[data-title="Night shift"]')).not.toBeNull()   // ad CSS ilə çəkilir
+    expect(container.querySelector('[data-year="2024"]')).not.toBeNull()
+    expect(screen.queryByText('Night shift')).toBeNull()               // DOM-da təkrar mətn yoxdur
+    expect(screen.getByRole('img', { name: 'Night shift' })).toBeInTheDocument()   // ekran oxuyucu adı eşidir
+  })
+
+  it('falls back to placeholder when the image fails to load', () => {
+    const { container } = render(<Poster path="/broken.jpg" name="Naruto" />)
+    fireEvent.error(container.querySelector('img')!)
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByRole('img', { name: 'Naruto' })).toBeInTheDocument()
+  })
+
+  it('picks the same color for the same name', () => {
+    expect(paletteIndex('Night shift')).toBe(paletteIndex('Night shift'))
+    const indexes = new Set(['Inception', 'Naruto', 'Night shift', 'Dune', 'Up', 'Heat'].map(paletteIndex))
+    expect(indexes.size).toBeGreaterThan(1)                           // hamısı eyni rəngə düşmür
   })
 })

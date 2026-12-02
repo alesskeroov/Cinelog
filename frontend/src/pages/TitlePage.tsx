@@ -45,7 +45,7 @@ export function TitlePage() {
       </div>
 
       <div className="relative -mt-24 flex flex-col gap-6 md:-mt-32 md:flex-row md:items-end">
-        <Poster path={data.posterPath} name={data.name} className="w-32 shrink-0 shadow-xl md:w-48" />
+        <Poster path={data.posterPath} name={data.name} year={data.releaseYear} mediaType={data.mediaType} className="w-32 shrink-0 shadow-xl md:w-48" />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold break-words md:text-3xl">{data.name}</h1>
           {data.originalName && data.originalName !== data.name && (
