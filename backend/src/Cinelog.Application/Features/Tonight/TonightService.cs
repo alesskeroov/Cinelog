@@ -1,9 +1,11 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Application.Features.Matching;
+using Cinelog.Application.Features.Titles;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Cinelog.Application.Features.Tonight;
 
@@ -12,7 +14,8 @@ namespace Cinelog.Application.Features.Tonight;
 /// <see cref="TonightRules.MinItems"/> film tapan ilk pillə qaytarılır. Qalibi brauzer seçir.
 /// </summary>
 public sealed class TonightService(
-    IAppDbContext db, ICurrentUser currentUser, IValidator<TonightRequest> validator, MatchService matches)
+    IAppDbContext db, ICurrentUser currentUser, IValidator<TonightRequest> validator, MatchService matches,
+    TitleService titles, ILogger<TonightService> logger)
 {
     public async Task<TonightDto> GetAsync(TonightRequest request, CancellationToken ct)
     {
@@ -25,7 +28,10 @@ public sealed class TonightService(
         var loved = await FromMatchesAsync(me, request, ct);
         if (loved.Count >= TonightRules.MinItems) return new TonightDto(TonightSources.Matches, loved);
 
-        return new TonightDto(TonightSources.None, []);
+        var popular = await FromPopularAsync(me, request, ct);
+        return popular.Count >= TonightRules.MinItems
+            ? new TonightDto(TonightSources.Popular, popular)
+            : new TonightDto(TonightSources.None, popular);
     }
 
     /// <summary>Pillə 1: öz watchlist-im, təsadüfi sıra ilə.</summary>
@@ -87,6 +93,47 @@ public sealed class TonightService(
                 t.ReleaseYear, t.PosterPath, t.GenreIds, p.Percent, p.Count);
         }).ToList();
     }
+
+    /// <summary>
+    /// Pillə 3: TMDB populyar (Kəşf et-dəki kimi, 1 saat keşli). Filmlər bazada olmaya bilər — TitleId boşdur.
+    /// TMDB anime növünü bilmir: anime = serial + Animation janrı (16), istifadəçinin janrı nəzərə alınmır.
+    /// </summary>
+    private async Task<List<TonightCandidateDto>> FromPopularAsync(Guid me, TonightRequest r, CancellationToken ct)
+    {
+        var (mediaType, genre) = r.Type switch
+        {
+            TonightType.Tv => (MediaType.TvShow, r.Genre),
+            TonightType.Anime => (MediaType.TvShow, (int?)AnimationGenreId),
+            _ => (MediaType.Movie, r.Genre),
+        };
+
+        IReadOnlyList<TitleSummaryDto> page;
+        try
+        {
+            page = (await titles.DiscoverAsync(new DiscoverTitlesRequest(
+                mediaType, genre, Year: null, r.Decade, MinRating: null, TmdbDiscoverSort.Popular, Page: 1), ct)).Items;
+        }
+        catch (TmdbUnavailableException ex)
+        {
+            // Son pillədir: TMDB çökübsə, səhifə 500 yox, "film tapılmadı" göstərsin
+            logger.LogWarning(ex, "Tonight: TMDB populyar siyahısı alınmadı");
+            return [];
+        }
+
+        var logged = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == me && l.Title.MediaType == mediaType && l.Title.TmdbId != null)
+            .Select(l => l.Title.TmdbId!.Value)
+            .ToListAsync(ct);
+
+        var fresh = page.Where(t => !logged.Contains(t.TmdbId)).ToArray();
+        Random.Shared.Shuffle(fresh);
+        return fresh.Take(TonightRules.MaxItems)
+            .Select(t => new TonightCandidateDto(null, t.TmdbId, t.MediaType, r.Type == TonightType.Anime, t.Name,
+                t.ReleaseYear, t.PosterPath, []))
+            .ToList();
+    }
+
+    private const int AnimationGenreId = 16;
 
     /// <summary>Bazadakı başlıqlara növ/janr/onillik filtri (pillə 1 və 2 eyni qaydanı işlədir).</summary>
     private static IQueryable<Title> ApplyFilters(IQueryable<Title> query, TonightRequest r)

@@ -178,6 +178,77 @@ public sealed class TonightTests(CinelogApiFactory api)
         Assert.Equal(1, result.Items.Single(i => i.TitleId == y).LikedByCount);
     }
 
+    // ---- Pillə 3: populyar (FakeTmdbClient.DiscoverAsync TmdbId > 900_000 olanların ilk 3-nü qaytarır) ----
+
+    private async Task LogPopularMovieAsync(TestUser user, int tmdbId)
+    {
+        var title = await api.CreateClient().GetFromJsonAsync<Cinelog.Application.Features.Titles.TitleDto>(
+            $"/api/titles/tmdb/movie/{tmdbId}", CinelogApiFactory.Json);
+        await user.RateAsync(title!.Id, 3);
+    }
+
+    [Fact]
+    public async Task Popular_source_for_brand_new_user()
+    {
+        var a = await api.NewUserAsync();
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("popular", result.Source);
+        Assert.True(result.Items.Count >= 2);
+        Assert.All(result.Items, i => { Assert.Null(i.TitleId); Assert.True(i.TmdbId > 900_000); });
+    }
+
+    [Fact]
+    public async Task Popular_passes_filters_to_tmdb()
+    {
+        var a = await api.NewUserAsync();
+
+        await TonightAsync(a, "?type=anime&decade=2000");
+
+        Assert.Contains(api.Tmdb.DiscoverQueries,
+            q => q.MediaType == Cinelog.Domain.Enums.MediaType.TvShow && q.GenreId == 16 && q.Decade == 2000);
+    }
+
+    [Fact]
+    public async Task Popular_excludes_titles_i_logged()
+    {
+        var a = await api.NewUserAsync();
+        var before = await TonightAsync(a);
+        var logged = before.Items[0].TmdbId!.Value;
+        await LogPopularMovieAsync(a, logged);
+
+        var after = await TonightAsync(a);
+
+        Assert.Equal("popular", after.Source);
+        Assert.DoesNotContain(after.Items, i => i.TmdbId == logged);
+    }
+
+    [Fact]
+    public async Task None_when_nothing_matches()
+    {
+        var a = await api.NewUserAsync();
+        var popular = (await TonightAsync(a)).Items.Select(i => i.TmdbId!.Value).ToList();
+        foreach (var id in popular.Skip(1)) await LogPopularMovieAsync(a, id);
+
+        var result = await TonightAsync(a);
+
+        Assert.Equal("none", result.Source);
+    }
+
+    [Fact]
+    public async Task Tmdb_down_returns_none_not_500()
+    {
+        var a = await api.NewUserAsync();
+        api.Tmdb.ThrowUnavailable = true;
+        try
+        {
+            // Discover keşinə düşməmiş unikal filtr — TMDB həqiqətən çağırılsın
+            Assert.Equal("none", (await TonightAsync(a, "?type=tv&decade=1880")).Source);
+        }
+        finally { api.Tmdb.ThrowUnavailable = false; }
+    }
+
     [Fact]
     public async Task Requires_auth() =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().GetAsync("/api/me/tonight")).StatusCode);
