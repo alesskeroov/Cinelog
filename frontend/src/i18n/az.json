@@ -319,7 +319,30 @@
     "start": "Mesaj yaz",
     "startTitle": "{{name}} ilə tanış ol",
     "startHint": "İlk mesaj sorğu kimi gedəcək. Cavab gələnə qədər 3 mesaj yaza bilərsən.",
-    "startPlaceholder": "Salam! ..."
+    "startPlaceholder": "Salam! ...",
+    "online": "onlayn",
+    "typing": "yazır…",
+    "match": "{{percent}}% uyğun",
+    "shared": "Ortaq:",
+    "today": "Bu gün",
+    "yesterday": "Dünən",
+    "unread": "{{count}} oxunmamış mesaj",
+    "status": {
+      "sent": "Göndərildi",
+      "delivered": "Çatdı",
+      "seen": "Görüldü"
+    },
+    "deleted": "Bu mesaj silindi",
+    "edited": "redaktə olunub",
+    "editing": "Redaktə edilir",
+    "cancelEdit": "Redaktəni ləğv et",
+    "actions": "Mesaj seçimləri",
+    "edit": "Redaktə et",
+    "delete": "Sil",
+    "deleteTitle": "Mesaj silinsin?",
+    "deleteText": "Mesaj hər iki tərəf üçün silinəcək. Bunu geri qaytarmaq olmaz.",
+    "newMessages": "Yeni mesaj",
+    "film": "Film"
   },
   "moderation": {
     "more": "Daha çox",

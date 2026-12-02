@@ -21,4 +21,5 @@ export const server = setupServer(
   http.get('/api/logs/me', () => HttpResponse.json([])),
   http.get('/api/me/watchlist/:titleId', () => HttpResponse.json({ inWatchlist: false })),
   http.get('/api/me/lists', () => HttpResponse.json([])),
+  http.get('/api/conversations/:id/match', () => HttpResponse.json({ percent: null, sharedCount: 0, titles: [] })),
 )

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { useConversations, useCounts, type Box } from '@/api/conversations'
@@ -45,10 +46,17 @@ export function ConversationList() {
   )
 }
 
+/** Önizləmə: silinmiş → "Bu mesaj silindi"; film → "🎬 Ad" (mətn varsa yanında). */
+function previewText(m: NonNullable<ConversationDto['lastMessage']>, t: TFunction): string {
+  if (m.isDeleted) return t('messages.deleted')
+  if (m.titleName) return m.body ? `🎬 ${m.titleName} · ${m.body}` : `🎬 ${m.titleName}`
+  return m.body
+}
+
 function Item({ conversation: c }: { conversation: ConversationDto }) {
   const { t } = useTranslation()
   const waiting = c.status === 'Request' && c.isInitiator
-  const preview = c.lastMessage ? `${c.lastMessage.isMine ? t('messages.you') : ''}${c.lastMessage.body}` : ''
+  const preview = c.lastMessage ? `${c.lastMessage.isMine ? t('messages.you') : ''}${previewText(c.lastMessage, t)}` : ''
 
   return (
     <NavLink to={`/messages/${c.id}`} className={({ isActive }) => cn(

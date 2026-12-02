@@ -39,8 +39,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void client.invalidateQueries({ queryKey: ['conversations'] })
     })
 
-    setConnection(hub)
-    void hub.start().catch(() => { /* server əlçatan deyil: səhifə adi sorğularla işləməyə davam edir */ })
+    void hub.start()
+      .then(() => setConnection(hub))   // "yazıram" yalnız qoşulduqdan sonra göndərilə bilər
+      .catch(() => { /* server əlçatan deyil: səhifə adi sorğularla işləməyə davam edir */ })
     return () => {
       setConnection(null)
       resetChatEvents()
