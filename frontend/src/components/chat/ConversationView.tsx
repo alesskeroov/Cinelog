@@ -23,7 +23,8 @@ export function ConversationView({ id }: { id: string }) {
   const [text, setText] = useState('')
   const bottom = useRef<HTMLDivElement>(null)
 
-  const count = messages.data?.length ?? 0
+  const list = messages.data?.pages.flat()
+  const count = list?.length ?? 0
   const markReadNow = markRead.mutate
   // Açılanda və yeni mesaj gələndə: oxunmuş say və aşağı sürüşdür
   useEffect(() => {
@@ -44,7 +45,7 @@ export function ConversationView({ id }: { id: string }) {
     e?.preventDefault()
     const body = text.trim()
     if (!body || send.isPending || locked) return
-    send.mutate(body, { onSuccess: () => setText('') })
+    send.mutate({ body }, { onSuccess: () => setText('') })
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -68,7 +69,7 @@ export function ConversationView({ id }: { id: string }) {
       <div className="flex-1 overflow-y-auto px-3 py-4">
         {messages.isError && <ErrorState message={errorMessage(messages.error, t)} />}
         <ul className="flex flex-col gap-2">
-          {messages.data?.map(m => (
+          {list?.map(m => (
             <li key={m.id} className={cn('flex', m.isMine ? 'justify-end' : 'justify-start')}>
               <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line break-words',
                 m.isMine ? 'rounded-br-md bg-brand text-brand-foreground' : 'rounded-bl-md bg-card')}>

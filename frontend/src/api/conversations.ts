@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/auth/useAuth'
 import { apiFetch, type ApiError } from './client'
-import type { ConversationDto, CountsDto, MessageDto } from './types'
+import {
+  appendMessage, asDeleted, mapMessages, messagesKey, PAGE_SIZE, updateConversationMessages,
+  type MessageCursor, type MessagePages,
+} from './messageCache'
+import type { ConversationDto, ConversationMatchDto, CountsDto, MessageDto } from './types'
 
 export type Box = 'inbox' | 'requests'
-export const messagesKey = (id: string) => ['conversations', id, 'messages'] as const
+export { messagesKey }
 
 export function useConversations(box: Box) {
   return useQuery<ConversationDto[], ApiError>({
@@ -20,10 +24,31 @@ export function useConversation(id: string) {
   })
 }
 
+/**
+ * Mesajlar səhifə-səhifə: ilk səhifə ən son 50 mesajdır, fetchPreviousPage daha köhnələri gətirir.
+ * Səhifələr köhnədən yeniyə düzülür — `data.pages.flat()` ekrandakı sıradır.
+ */
 export function useMessages(id: string) {
-  return useQuery<MessageDto[], ApiError>({
+  return useInfiniteQuery<MessageDto[], ApiError, MessagePages, ReturnType<typeof messagesKey>, MessageCursor>({
     queryKey: messagesKey(id),
-    queryFn: ({ signal }) => apiFetch(`/api/conversations/${id}/messages`, { signal }),
+    initialPageParam: null,
+    queryFn: ({ pageParam, signal }) => {
+      const query = pageParam
+        ? `?before=${encodeURIComponent(pageParam.before)}&beforeId=${pageParam.beforeId}` : ''
+      return apiFetch(`/api/conversations/${id}/messages${query}`, { signal })
+    },
+    // Tam səhifə gəlibsə, daha köhnələri ola bilər: kursor ən köhnə mesajdır
+    getPreviousPageParam: first => first.length < PAGE_SIZE ? undefined : { before: first[0].sentAt, beforeId: first[0].id },
+    getNextPageParam: () => undefined,
+  })
+}
+
+/** Başlıq: uyğunluq faizi və ortaq filmlər. */
+export function useConversationMatch(id: string) {
+  return useQuery<ConversationMatchDto, ApiError>({
+    queryKey: ['conversations', id, 'match'],
+    queryFn: ({ signal }) => apiFetch(`/api/conversations/${id}/match`, { signal }),
+    staleTime: 5 * 60_000,
   })
 }
 
@@ -51,22 +76,48 @@ function useRefreshChat() {
   ])
 }
 
+export type SendInput = { body?: string; titleId?: string }
+
 export function useSendMessage(id: string) {
   const client = useQueryClient()
   const refresh = useRefreshChat()
-  return useMutation<MessageDto, ApiError, string>({
-    mutationFn: body => apiFetch(`/api/conversations/${id}/messages`, { method: 'POST', json: { body } }),
+  return useMutation<MessageDto, ApiError, SendInput>({
+    mutationFn: input => apiFetch(`/api/conversations/${id}/messages`, { method: 'POST', json: input }),
     onSuccess: message => {
-      client.setQueryData<MessageDto[]>(messagesKey(id), old =>
-        old?.some(m => m.id === message.id) ? old : [...(old ?? []), message])
+      updateConversationMessages(client, id, data => appendMessage(data, message))
       void refresh()
+    },
+  })
+}
+
+/** Öz mesajını redaktə et (15 dəqiqə ərzində). */
+export function useEditMessage(id: string) {
+  const client = useQueryClient()
+  return useMutation<MessageDto, ApiError, { messageId: string; body: string }>({
+    mutationFn: ({ messageId, body }) =>
+      apiFetch(`/api/conversations/${id}/messages/${messageId}`, { method: 'PATCH', json: { body } }),
+    onSuccess: message => {
+      updateConversationMessages(client, id, data => mapMessages(data, m => m.id === message.id ? message : m))
+      void client.invalidateQueries({ queryKey: ['conversations', 'list'] })
+    },
+  })
+}
+
+/** Öz mesajını hamı üçün sil. */
+export function useDeleteMessage(id: string) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, string>({
+    mutationFn: messageId => apiFetch(`/api/conversations/${id}/messages/${messageId}`, { method: 'DELETE' }),
+    onSuccess: (_, messageId) => {
+      updateConversationMessages(client, id, data => mapMessages(data, m => m.id === messageId ? asDeleted(m) : m))
+      void client.invalidateQueries({ queryKey: ['conversations', 'list'] })
     },
   })
 }
 
 export function useStartConversation() {
   const refresh = useRefreshChat()
-  return useMutation<ConversationDto, ApiError, { userName: string; body: string }>({
+  return useMutation<ConversationDto, ApiError, { userName: string; body?: string; titleId?: string }>({
     mutationFn: body => apiFetch('/api/conversations', { method: 'POST', json: body }),
     onSuccess: () => void refresh(),
   })

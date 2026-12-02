@@ -1,36 +1,52 @@
-import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
+import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getAccessToken } from '@/api/client'
 import type { MessageDto } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
-import { applyIncomingMessage } from './applyIncoming'
+import { applyIncomingMessage, applyMessageUpdated, applyMessagesDelivered, applyMessagesRead } from './applyIncoming'
+import { ChatConnectionContext } from './chatConnection'
+import { resetChatEvents, setOnline, setTyping } from './chatEvents'
 
-/** Daxil olmuş istifadəçi üçün SignalR bağlantısı: yeni mesajlar və sayğac dərhal yenilənir. */
+/** Daxil olmuş istifadəçi üçün SignalR bağlantısı: mesajlar, ✓ işarələri, "yazır…", onlayn və sayğac dərhal yenilənir. */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const client = useQueryClient()
+  const [connection, setConnection] = useState<HubConnection | null>(null)
 
   useEffect(() => {
     if (status !== 'authenticated') return
 
-    const connection = new HubConnectionBuilder()
+    const hub = new HubConnectionBuilder()
       .withUrl('/hubs/chat', { accessTokenFactory: () => getAccessToken() ?? '' })
       .withAutomaticReconnect()
       .configureLogging(LogLevel.Warning)
       .build()
 
-    connection.on('messageReceived', (message: MessageDto) => applyIncomingMessage(client, message))
-    connection.on('countsChanged', () => {
+    hub.on('messageReceived', (message: MessageDto) => applyIncomingMessage(client, message))
+    hub.on('messageUpdated', (message: MessageDto) => applyMessageUpdated(client, message))
+    hub.on('messagesRead', (conversationId: string, readAt: string) => applyMessagesRead(client, conversationId, readAt))
+    hub.on('messagesDelivered', (conversationId: string, at: string) => applyMessagesDelivered(client, conversationId, at))
+    hub.on('typing', (conversationId: string) => setTyping(conversationId))
+    hub.on('presenceChanged', (userName: string, online: boolean) => setOnline(userName, online))
+    hub.on('countsChanged', () => {
       void client.invalidateQueries({ queryKey: ['counts'] })
       void client.invalidateQueries({ queryKey: ['notifications'] })   // bildiriş səhifəsi açıqdırsa, siyahı da yenilənsin
     })
     // Bağlantı kəsilib bərpa olundu: arada nəyisə buraxmış ola bilərik
-    connection.onreconnected(() => void client.invalidateQueries({ queryKey: ['conversations'] }))
+    hub.onreconnected(() => {
+      resetChatEvents()
+      void client.invalidateQueries({ queryKey: ['conversations'] })
+    })
 
-    void connection.start().catch(() => { /* server əlçatan deyil: səhifə adi sorğularla işləməyə davam edir */ })
-    return () => void connection.stop()
+    setConnection(hub)
+    void hub.start().catch(() => { /* server əlçatan deyil: səhifə adi sorğularla işləməyə davam edir */ })
+    return () => {
+      setConnection(null)
+      resetChatEvents()
+      void hub.stop()
+    }
   }, [status, user?.id, client])
 
-  return children
+  return <ChatConnectionContext.Provider value={connection}>{children}</ChatConnectionContext.Provider>
 }

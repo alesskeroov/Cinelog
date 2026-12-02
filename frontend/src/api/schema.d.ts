@@ -420,6 +420,7 @@ export interface paths {
             parameters: {
                 query?: {
                     before?: string;
+                    beforeId?: string;
                 };
                 header?: never;
                 path: {
@@ -506,6 +507,155 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{id}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    messageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    messageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EditMessageRequest"];
+                    "text/json": components["schemas"]["EditMessageRequest"];
+                    "application/*+json": components["schemas"]["EditMessageRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MessageDto"];
+                        "application/json": components["schemas"]["MessageDto"];
+                        "text/json": components["schemas"]["MessageDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/conversations/{id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConversationMatchDto"];
+                        "application/json": components["schemas"]["ConversationMatchDto"];
+                        "text/json": components["schemas"]["ConversationMatchDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2957,6 +3107,16 @@ export interface components {
             unread: number;
             /** Format: int32 */
             requestMessagesLeft: null | number;
+            otherOnline: boolean;
+            /** Format: date-time */
+            myLastReadAt: null | string;
+        };
+        ConversationMatchDto: {
+            /** Format: int32 */
+            percent: null | number;
+            /** Format: int32 */
+            sharedCount: number;
+            titles: components["schemas"]["TitleRefDto"][];
         };
         /** @enum {unknown} */
         ConversationStatus: "Request" | "Active";
@@ -2998,6 +3158,9 @@ export interface components {
             name: string;
             role: null | string;
             profilePath: null | string;
+        };
+        EditMessageRequest: {
+            body: string;
         };
         FeedItemDto: {
             /** Format: uuid */
@@ -3124,12 +3287,31 @@ export interface components {
             /** Format: date-time */
             sentAt: string;
             isMine: boolean;
+            /** Format: date-time */
+            editedAt: null | string;
+            isDeleted: boolean;
+            status: null | string;
+            title: null | components["schemas"]["MessageTitleDto"];
         };
         MessagePreviewDto: {
             body: string;
             isMine: boolean;
             /** Format: date-time */
             sentAt: string;
+            isDeleted: boolean;
+            titleName: null | string;
+        };
+        MessageTitleDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            year: null | number;
+            posterPath: null | string;
+            backdropPath: null | string;
+            mediaType: components["schemas"]["MediaType"];
+            /** Format: double */
+            senderRating: null | number;
         };
         MyListOptionDto: {
             /** Format: uuid */
@@ -3315,7 +3497,9 @@ export interface components {
             createdAt: string;
         };
         SendMessageRequest: {
-            body: string;
+            body: null | string;
+            /** Format: uuid */
+            titleId?: null | string;
         };
         SetFavoritesRequest: {
             titleIds: string[];
@@ -3329,7 +3513,9 @@ export interface components {
         };
         StartConversationRequest: {
             userName: string;
-            body: string;
+            body: null | string;
+            /** Format: uuid */
+            titleId?: null | string;
         };
         TitleDetailsDto: {
             imdbId: null | string;
