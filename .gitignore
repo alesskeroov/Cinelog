@@ -501,3 +501,6 @@ out/
 
 # Yüklənən fayllar (profil şəkilləri) — lokal
 uploads/
+
+# Brainstorm mockups
+.superpowers/
