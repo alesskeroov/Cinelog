@@ -26,6 +26,7 @@ function useInvalidateMyLogs() {
     client.invalidateQueries({ queryKey: MY_LOGS }),
     client.invalidateQueries({ queryKey: ['matches'] }),
     client.invalidateQueries({ queryKey: ['profile'] }),
+    client.invalidateQueries({ queryKey: ['watchlist'] }),   // qeyd olunan film backend-də watchlist-dən çıxır
     client.invalidateQueries({ predicate: q => q.queryKey[0] === 'titles' && (q.queryKey[2] === 'reviews' || q.queryKey[2] === 'stats') }),
   ])
 }
