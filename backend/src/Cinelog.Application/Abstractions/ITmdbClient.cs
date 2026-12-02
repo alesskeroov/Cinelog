@@ -25,7 +25,8 @@ public sealed record TmdbPage(IReadOnlyList<TmdbSearchItem> Items, int Page, int
 /// <summary>Bir başlığın tam məlumatı (bazaya yazmaq üçün).</summary>
 public sealed record TmdbTitleDetails(
     int TmdbId, MediaType MediaType, string Name, string? OriginalName, string? Overview,
-    int? ReleaseYear, string? PosterPath, string? BackdropPath, string? OriginalLanguage, bool IsAnime);
+    int? ReleaseYear, string? PosterPath, string? BackdropPath, string? OriginalLanguage, bool IsAnime,
+    IReadOnlyList<int>? GenreIds = null);
 
 /// <summary>TMDB janrı. Id ilə gəlir ki, frontend adı Azərbaycan dilinə çevirə bilsin.</summary>
 public sealed record TmdbGenre(int Id, string Name);

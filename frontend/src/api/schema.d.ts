@@ -1215,6 +1215,56 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/me/appearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAppearanceRequest"];
+                    "text/json": components["schemas"]["UpdateAppearanceRequest"];
+                    "application/*+json": components["schemas"]["UpdateAppearanceRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports": {
         parameters: {
             query?: never;
@@ -2309,6 +2359,8 @@ export interface components {
              * @default 0
              */
             followers: number;
+            look?: null | components["schemas"]["ProfileLookDto"];
+            favorites?: null | components["schemas"]["TitleRefDto"][];
         };
         /** @enum {unknown} */
         MediaType: "Movie" | "TvShow";
@@ -2425,6 +2477,14 @@ export interface components {
              * @default 0
              */
             thisYearCount: number;
+            look?: null | components["schemas"]["ProfileLookDto"];
+        };
+        ProfileLookDto: {
+            bannerPath: null | string;
+            /** Format: uuid */
+            bannerTitleId: null | string;
+            accentColor: null | string;
+            topGenreIds: number[];
         };
         ProfileMatchDto: {
             /** Format: int32 */
@@ -2514,6 +2574,7 @@ export interface components {
             posterPath: null | string;
             /** Format: int32 */
             releaseYear: null | number;
+            backdropPath?: null | string;
         };
         TitleStatsDto: {
             /** Format: double */
@@ -2534,6 +2595,11 @@ export interface components {
             posterPath: null | string;
             /** Format: double */
             tmdbRating?: null | number;
+        };
+        UpdateAppearanceRequest: {
+            /** Format: uuid */
+            bannerTitleId: null | string;
+            accentColor: null | string;
         };
         UpdateLogRequest: {
             /** Format: date */
@@ -2589,6 +2655,8 @@ export interface components {
              * @default 0
              */
             followers: number;
+            look?: null | components["schemas"]["ProfileLookDto"];
+            favorites?: null | components["schemas"]["TitleRefDto"][];
         };
         UserSummaryDto: {
             userName: string;

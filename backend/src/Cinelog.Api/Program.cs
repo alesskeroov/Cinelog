@@ -38,6 +38,10 @@ builder.Services.PostConfigure<StorageOptions>(o =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+// Köhnə başlıqların janrlarını bir dəfə doldurur. Testlərdə yox: orada baza host açıldıqdan SONRA yaradılır.
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<Cinelog.Api.Background.GenreBackfillService>();
+
 // Real vaxt söhbət: SignalR. İstifadəçi JWT "sub" ilə tanınır; xəbərdarlıqları Application IChatNotifier ilə göndərir.
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<Microsoft.AspNetCore.SignalR.IUserIdProvider, SubClaimUserIdProvider>();

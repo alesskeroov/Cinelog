@@ -10,6 +10,8 @@ import { ErrorState } from '@/components/ErrorState'
 import { MessageButton } from '@/components/MessageButton'
 import { UserActionsMenu } from '@/components/UserActionsMenu'
 import { Button } from '@/components/ui/button'
+import { ProfileBanner } from '@/components/ProfileBanner'
+import { accentColor } from '@/lib/accent'
 import { cn } from '@/lib/utils'
 
 /** /profile → /u/{mənim adım} (köhnə linklər və qonaq üçün giriş). */
@@ -58,15 +60,35 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
   const { status } = useAuth()
   const base = `/u/${p.userName}`
   const linkLabel = p.link?.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const color = accentColor(p.look?.accentColor)
+  const genres = p.look?.topGenreIds ?? []
 
   return (
-    <header className="flex flex-col gap-6 lg:flex-row lg:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-5">
-        <Avatar name={p.displayName} src={p.avatarUrl} size="lg" className="size-24 text-4xl" />
-        <div className="min-w-0">
+    <header className="flex flex-col gap-6">
+      {/* Banner: seçilmiş film kadrı və ya profil rəngi; avatar onun üstünə çıxır */}
+      <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)"
+        className="-mx-4 -mt-6 h-36 md:-mx-8 md:-mt-10 md:h-56 md:rounded-b-2xl" />
+      {/* Yalnız avatar bannerin üstünə çıxır; ad və statistika bannerin altından başlayır (pt = avatarın çıxdığı qədər) */}
+      <div className="relative -mt-16 flex flex-col gap-6 md:-mt-20 lg:flex-row lg:items-start">
+      <div className="flex min-w-0 flex-1 items-start gap-5">
+        {/* Halqa profil rəngindədir */}
+        <span className="shrink-0 rounded-full p-0.5" style={{ background: color }}>
+          <Avatar name={p.displayName} src={p.avatarUrl} size="lg" className="size-24 border-4 border-background text-4xl md:size-28" />
+        </span>
+        <div className="min-w-0 pt-16 md:pt-20">
           <h1 className="text-2xl font-semibold break-words">{p.displayName}</h1>
           <p className="text-sm text-muted-foreground">@{p.userName}</p>
           {p.bio && <p className="mt-1 max-w-md text-sm whitespace-pre-line break-words">{p.bio}</p>}
+          {genres.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t('discover.topGenres')}>
+              {genres.map(id => (
+                <li key={id} className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  style={{ background: `color-mix(in oklab, ${color} 16%, transparent)`, color }}>
+                  {t(`title.genres.${id}`, { defaultValue: String(id) })}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {p.isMe && (
               <Button asChild variant="secondary" size="sm" className="min-h-9 text-xs font-semibold tracking-wide uppercase">
@@ -90,11 +112,12 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
         </div>
       </div>
 
-      <div className="flex divide-x divide-border self-start lg:self-center">
+      <div className="flex divide-x divide-border self-start lg:pt-20">
         <Stat value={p.ratedCount} label={t('profile.stats.films')} to={`${base}/films`} />
         <Stat value={p.thisYearCount ?? 0} label={t('profile.stats.thisYear')} />
         <Stat value={p.following} label={t('profile.stats.following')} to={`${base}/following`} />
         <Stat value={p.followers} label={t('profile.stats.followers')} to={`${base}/followers`} />
+      </div>
       </div>
     </header>
   )

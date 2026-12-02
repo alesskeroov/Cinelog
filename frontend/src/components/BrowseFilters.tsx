@@ -86,7 +86,9 @@ export function Select({ label, value, onChange, children }: {
       active ? 'ring-brand/60' : 'ring-border hover:ring-foreground/30')}>
       <span className="pointer-events-none pl-3 text-xs tracking-wider text-muted-foreground uppercase">{label}</span>
       <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}
+        // Açılan siyahının rəngi seçilmiş vəziyyətdən asılı olmasın: hər seçim həmişə kartın rəngində
         className={cn('min-h-9 cursor-pointer appearance-none bg-transparent py-1 pr-8 pl-2 text-sm outline-none',
+          '[&_optgroup]:bg-card [&_optgroup]:text-muted-foreground [&_option]:bg-card [&_option]:text-foreground',
           active ? 'text-foreground' : 'text-muted-foreground')}>
         {children}
       </select>

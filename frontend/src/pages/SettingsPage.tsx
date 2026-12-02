@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
+import { ProfileLookSection } from './settings/ProfileLookSection'
 
 const BIO_MAX = 300
 
@@ -30,6 +31,7 @@ export function SettingsPage() {
       <h1 className="text-2xl font-semibold">{t('settings.title')}</h1>
       {profile.isError && <ErrorState message={errorMessage(profile.error, t)} />}
       {profile.data && <AvatarSection profile={profile.data} />}
+      {profile.data && <ProfileLookSection key={profile.data.look?.bannerTitleId ?? 'none'} profile={profile.data} />}
       {profile.data && <ProfileForm key={profile.data.userName} profile={profile.data} />}
       {profile.data && <PrivacySection profile={profile.data} />}
       <Card title={t('settings.appearance')}><ThemeToggle withLabel /></Card>

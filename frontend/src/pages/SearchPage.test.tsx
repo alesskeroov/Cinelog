@@ -92,9 +92,10 @@ describe('SearchPage', () => {
     renderApp('/search')
     await typeQuery('naruto')
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: /Naruto/ }))
+    // 400 ms debounce + sorğu + idxal: yüklü maşında standart 1 san. gözləmə çatmır (qeyri-sabit test idi)
+    await userEvent.setup().click(await screen.findByRole('button', { name: /Naruto/ }, { timeout: 3000 }))
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/titles/title-1'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/titles/title-1'), { timeout: 3000 })
     expect(imported).toBe('tv/46260')
   })
 

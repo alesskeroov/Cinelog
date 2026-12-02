@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -88,6 +88,18 @@ export function useUserReviews(userName: string) {
       apiFetch(`/api/users/${encodeURIComponent(userName)}/reviews?page=${pageParam}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+  })
+}
+
+/** Banner və profil rəngi. Kartlar da dəyişir, ona görə uyğunluqlar da yenilənir. */
+export function useUpdateAppearance(myUserName: string) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, UpdateAppearanceRequest>({
+    mutationFn: body => apiFetch('/api/me/appearance', { method: 'PUT', json: body }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+      client.invalidateQueries({ queryKey: ['matches'] }),
+    ]),
   })
 }
 

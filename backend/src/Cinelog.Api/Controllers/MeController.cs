@@ -76,4 +76,14 @@ public sealed class MeController(UserService users, ConversationService conversa
         await users.UpdateSettingsAsync(request, ct);
         return NoContent();
     }
+
+    /// <summary>Profil görünüşü: banner filmi və profil rəngi.</summary>
+    [HttpPut("appearance")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateAppearance(UpdateAppearanceRequest request, CancellationToken ct)
+    {
+        await users.UpdateAppearanceAsync(request, ct);
+        return NoContent();
+    }
 }

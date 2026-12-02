@@ -12,7 +12,7 @@ public sealed record ProfileDto(
     IReadOnlyList<TitleRefDto> Favorites,
     bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
     bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
-    string? Link = null, int ThisYearCount = 0);
+    string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);
@@ -30,7 +30,8 @@ public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? R
 
 /// <summary>İstifadəçi axtarışının nəticəsi. Percent: ortaq film 5-dən azdırsa null.</summary>
 public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount,
-    string? Bio = null, int RatedCount = 0, int Followers = 0);
+    string? Bio = null, int RatedCount = 0, int Followers = 0,
+    ProfileLookDto? Look = null, IReadOnlyList<TitleRefDto>? Favorites = null);
 
 /// <summary>İzləyici / izlənilən siyahısındakı istifadəçi. IsFollowing: baxan şəxs onu izləyirmi (qonaq və özü üçün null).</summary>
 public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing);
@@ -51,3 +52,6 @@ public sealed record ChangePasswordRequest(string CurrentPassword, string NewPas
 public sealed record SetFavoritesRequest(IReadOnlyList<Guid> TitleIds);
 
 public sealed record UpdateSettingsRequest(bool IsDiscoverable);
+
+/// <summary>Banner filmi (qeyd etdiyin filmlərdən biri; null = banner yoxdur) və profil rəngi (null = standart).</summary>
+public sealed record UpdateAppearanceRequest(Guid? BannerTitleId, string? AccentColor);

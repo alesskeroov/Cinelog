@@ -21,6 +21,10 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
 
         builder.Property(u => u.IsDiscoverable).HasDefaultValue(true);
+        builder.Property(u => u.AccentColor).HasMaxLength(20);
+
+        // Banner filmi silinərsə banner sadəcə boşalır
+        builder.HasOne(u => u.BannerTitle).WithMany().HasForeignKey(u => u.BannerTitleId).OnDelete(DeleteBehavior.SetNull);
 
         builder.HasIndex(u => u.UserName).IsUnique();
         builder.HasIndex(u => u.Email).IsUnique();

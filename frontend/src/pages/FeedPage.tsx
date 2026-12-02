@@ -14,6 +14,7 @@ import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 /** Daxil olmuş istifadəçinin ana səhifəsi: izlədiklərinin fəaliyyəti + yanda uyğunluqlar və populyarlar. */
 export function FeedPage() {
@@ -96,20 +97,39 @@ function TopMatches() {
       <div className="flex flex-col gap-3">
         {top.map(m => (
           <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
-            bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} />
+            bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
         ))}
       </div>
     </section>
   )
 }
 
-/** Səhifənin başında üfüqi sıra: hazırda kinoteatrlarda olan filmlər. */
+/**
+ * Səhifənin başında soldan sağa fasiləsiz sürüşən sıra: hazırda kinoteatrlarda olan filmlər.
+ * Sonsuz dövr üçün siyahı iki dəfə çəkilir (ikinci nüsxə ekran oxuyucudan və Tab-dan gizlidir).
+ * Siçan üzərinə gələndə və ya klaviatura ilə fokusda dayanır; "hərəkəti azalt" ayarında adi sürüşən siyahıdır.
+ */
 function NewReleases() {
   const { t } = useTranslation()
   const nowPlaying = useNowPlaying()
   const { open, busyId } = useOpenTmdbTitle()
-  const items = (nowPlaying.data ?? []).slice(0, 12)
+  const items = (nowPlaying.data ?? []).slice(0, 16)
   if (items.length === 0) return null
+
+  const list = (copy: boolean) => (
+    <ul aria-hidden={copy || undefined} className={cn('flex shrink-0 gap-3 pr-3', copy && 'motion-reduce:hidden')}>
+      {items.map(item => (
+        <li key={item.tmdbId} className="w-28 shrink-0 sm:w-32">
+          <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId} tabIndex={copy ? -1 : undefined}
+            className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
+            <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
+              className="transition-transform group-hover:scale-[1.03]" />
+            <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
     <section aria-labelledby="new-releases" className="min-w-0 lg:col-span-2">
@@ -117,18 +137,13 @@ function NewReleases() {
         <h2 id="new-releases" className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.newReleases')}</h2>
         <span className="text-xs text-muted-foreground">{t('feed.newReleasesHint')}</span>
       </div>
-      <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
-        {items.map(item => (
-          <li key={item.tmdbId} className="w-28 shrink-0 snap-start sm:w-32">
-            <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId}
-              className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
-              <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
-                className="transition-transform group-hover:scale-[1.03]" />
-              <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* Kənarlarda yumşaq solma: posterlər birdən kəsilmir */}
+      <div className="group/marquee overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] motion-reduce:overflow-x-auto">
+        <div className="flex w-max animate-marquee-reverse [animation-duration:60s] group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]">
+          {list(false)}
+          {list(true)}
+        </div>
+      </div>
     </section>
   )
 }

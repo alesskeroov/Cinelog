@@ -18,6 +18,8 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
         builder.Property(t => t.PosterPath).HasMaxLength(300);
         builder.Property(t => t.BackdropPath).HasMaxLength(300);
         builder.Property(t => t.OriginalLanguage).HasMaxLength(10);
+        // int[] → PostgreSQL integer[]; köhnə sətirlər boş massiv alır
+        builder.Property(t => t.GenreIds).HasDefaultValueSql("'{}'::integer[]");
 
         // Eyni TMDB başlığı bazada iki dəfə olmasın.
         // TMDB-də film və serialın Id-ləri ayrı-ayrıdır, ona görə açar (TmdbId, MediaType)-dir.

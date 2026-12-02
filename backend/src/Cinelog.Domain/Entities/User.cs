@@ -24,6 +24,17 @@ public sealed class User : Entity
     public UserRole Role { get; private set; } = UserRole.User;
     /// <summary>"Kəşfdə görün": false olanda uyğunluq siyahılarında görünmür (profil linklə açılır).</summary>
     public bool IsDiscoverable { get; private set; } = true;
+
+    /// <summary>Profil banneri: istifadəçinin qeyd etdiyi filmlərdən birinin geniş kadrı (TMDB backdrop). Boş = rəngli fon.</summary>
+    public Guid? BannerTitleId { get; private set; }
+    public Title? BannerTitle { get; private set; }
+
+    /// <summary>Profil rəngi: <see cref="AccentColors"/> siyahısından biri. Boş = standart (teal).</summary>
+    public string? AccentColor { get; private set; }
+
+    /// <summary>İcazə verilən profil rəngləri. Frontend hər açara öz çalarlarını verir.</summary>
+    public static readonly IReadOnlySet<string> AccentColors =
+        new HashSet<string> { "teal", "violet", "rose", "amber", "sky", "emerald", "orange", "slate" };
     public DateTime CreatedAt { get; private set; }
 
     public static User Create(string userName, string email, string passwordHash, DateTime createdAt)
@@ -79,4 +90,14 @@ public sealed class User : Entity
     public void PromoteToAdmin() => Role = UserRole.Admin;
 
     public void SetDiscoverable(bool value) => IsDiscoverable = value;
+
+    /// <summary>Banner filmi və profil rəngi. Filmin istifadəçiyə aid olmasını Application qatı yoxlayır.</summary>
+    public void SetAppearance(Guid? bannerTitleId, string? accentColor)
+    {
+        accentColor = string.IsNullOrWhiteSpace(accentColor) ? null : accentColor.Trim().ToLowerInvariant();
+        if (accentColor is not null && !AccentColors.Contains(accentColor))
+            throw new DomainException("Belə profil rəngi yoxdur.");
+        BannerTitleId = bannerTitleId;
+        AccentColor = accentColor;
+    }
 }

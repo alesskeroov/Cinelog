@@ -133,7 +133,7 @@ public sealed class TitleService(
         var title = Title.FromTmdb(
             details.TmdbId, details.MediaType, details.Name, details.OriginalName, details.Overview,
             details.ReleaseYear, details.PosterPath, details.BackdropPath, details.OriginalLanguage,
-            details.IsAnime, Now);
+            details.IsAnime, Now, details.GenreIds);
         db.Titles.Add(title);
 
         try
@@ -150,6 +150,30 @@ public sealed class TitleService(
             if (winner is null) throw;   // başqa səbəbdən xəta — gizlətmirik
             return TitleDto.From(winner);
         }
+    }
+
+    /// <summary>
+    /// Janrı olmayan köhnə başlıqları TMDB-dən doldurur (janr sahəsi sonradan əlavə olunub).
+    /// <paramref name="after"/>: kursor — bu Id-dən sonrakı başlıqlar; TMDB-də janrı olmayan başlıq
+    /// boş qalır, kursor sayəsində eyni işlətmədə ikinci dəfə soruşulmur. Qaytarır: son baxılan Id (bitibsə null).
+    /// </summary>
+    public async Task<Guid?> BackfillGenresAsync(Guid? after, int batchSize, CancellationToken ct)
+    {
+        var batch = await db.Titles
+            .Where(t => t.TmdbId != null && t.GenreIds.Length == 0)
+            .Where(t => after == null || t.Id.CompareTo(after.Value) > 0)
+            .OrderBy(t => t.Id)
+            .Take(batchSize)
+            .ToListAsync(ct);
+        if (batch.Count == 0) return null;
+
+        foreach (var title in batch)
+        {
+            var details = await tmdb.GetDetailsAsync(title.TmdbId!.Value, title.MediaType, ct);
+            if (details?.GenreIds is { Count: > 0 } genres) title.SetGenres(genres);
+        }
+        await db.SaveChangesAsync(ct);
+        return batch[^1].Id;
     }
 
     /// <summary>

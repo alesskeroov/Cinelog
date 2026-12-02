@@ -119,6 +119,8 @@
 
 .dark {
     /* H · Minimal qaranlıq */
+    /* Brauzerin öz elementləri (select menyusu, scrollbar) də qaranlıq çəkilsin */
+    color-scheme: dark;
     --background: #0e0e10;
     --foreground: #f2f2f2;
     --card: #18181b;

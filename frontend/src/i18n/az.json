@@ -65,7 +65,9 @@
     "fewSharedShort": "Az ortaq film",
     "statShared": "ortaq",
     "statFilms": "film",
-    "statFollowers": "izləyici"
+    "statFollowers": "izləyici",
+    "topGenres": "Sevimli janrlar",
+    "favorites": "Sevimli filmlər"
   },
   "profile": {
     "title": "Profil",
@@ -347,7 +349,27 @@
     "avatarBusy": "Yüklənir...",
     "blocks": "Bloklananlar",
     "blocksEmpty": "Bloklanmış istifadəçi yoxdur.",
-    "unblock": "Blokdan çıxar"
+    "unblock": "Blokdan çıxar",
+    "save": "Yadda saxla",
+    "look": {
+      "title": "Profil görünüşü",
+      "hint": "Banner üçün qeyd etdiyin filmlərdən birinin kadrını, profilin üçün rəng seç. Kəşfdə kartın belə görünəcək.",
+      "color": "Profil rəngi",
+      "defaultColor": "Standart",
+      "banner": "Banner",
+      "noBanner": "Bannersiz",
+      "noFilms": "Banner seçmək üçün əvvəlcə bir neçə film qeyd et.",
+      "colors": {
+        "teal": "Firuzəyi",
+        "violet": "Bənövşəyi",
+        "rose": "Qızılgül",
+        "amber": "Kəhrəba",
+        "sky": "Səma",
+        "emerald": "Zümrüd",
+        "orange": "Narıncı",
+        "slate": "Boz"
+      }
+    }
   },
   "userMenu": {
     "open": "Hesab menyusu",

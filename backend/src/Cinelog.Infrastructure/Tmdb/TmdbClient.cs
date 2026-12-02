@@ -54,7 +54,8 @@ public sealed class TmdbClient : ITmdbClient
             OriginalName: details.OriginalTitle ?? details.OriginalName,
             details.Overview,
             ReleaseYear: YearOf(details.ReleaseDate ?? details.FirstAirDate),
-            details.PosterPath, details.BackdropPath, details.OriginalLanguage, isAnime);
+            details.PosterPath, details.BackdropPath, details.OriginalLanguage, isAnime,
+            GenreIds: details.Genres?.Select(g => g.Id).ToList());
     }
 
     public async Task<IReadOnlyList<TmdbSearchItem>> GetPopularAsync(MediaType mediaType, CancellationToken ct)

@@ -82,9 +82,15 @@ public sealed class UserService(
                     && (pair.Percent ?? 0) >= ConversationService.MinRequestPercent);
         }
 
+        var bannerPath = user.BannerTitleId is { } bannerId
+            ? await db.Titles.Where(t => t.Id == bannerId).Select(t => t.BackdropPath).FirstOrDefaultAsync(ct)
+            : null;
+        var topGenres = (await PersonStats.LoadTopGenresAsync(db, [user.Id], ct)).GetValueOrDefault(user.Id) ?? [];
+        var look = new ProfileLookDto(bannerPath, user.BannerTitleId, user.AccentColor, topGenres);
+
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
-            user.Link, thisYear);
+            user.Link, thisYear, look);
     }
 
     /// <summary>
@@ -117,7 +123,7 @@ public sealed class UserService(
             var s = stats.GetValueOrDefault(user.Id);
             results.Add(new UserSearchResultDto(user.Summary,
                 pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null, pair.SharedCount,
-                s?.Bio, s?.RatedCount ?? 0, s?.Followers ?? 0));
+                s?.Bio, s?.RatedCount ?? 0, s?.Followers ?? 0, s?.Look, s?.Favorites));
         }
         return results;
     }
@@ -156,7 +162,8 @@ public sealed class UserService(
         var rows = await ordered
             .Skip((page - 1) * RatingsPageSize).Take(RatingsPageSize + 1)   // +1: növbəti səhifə varmı?
             .Select(l => new RatedTitleDto(
-                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear,
+                    l.Title.BackdropPath),
                 l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt))
             .ToListAsync(ct);
 
@@ -316,6 +323,25 @@ public sealed class UserService(
         var me = currentUser.RequiredId;
         var user = await db.Users.FirstAsync(u => u.Id == me, ct);
         user.SetDiscoverable(request.IsDiscoverable);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Profil görünüşü. Banner yalnız istifadəçinin özünün qeyd etdiyi və geniş kadrı (backdrop) olan filmdən ola bilər:
+    /// beləcə banner həm zövqü göstərir, həm də kənar/uyğunsuz şəkil seçmək mümkün olmur.
+    /// </summary>
+    public async Task UpdateAppearanceAsync(UpdateAppearanceRequest request, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        if (request.BannerTitleId is { } titleId)
+        {
+            var ok = await db.LogEntries.AnyAsync(l => l.UserId == me && l.TitleId == titleId && l.Title.BackdropPath != null, ct);
+            if (!ok)
+                throw new ValidationException([new ValidationFailure("bannerTitleId", "Banner üçün qeyd etdiyin və kadrı olan filmi seç.")]);
+        }
+
+        var user = await db.Users.FirstAsync(u => u.Id == me, ct);
+        user.SetAppearance(request.BannerTitleId, request.AccentColor);
         await db.SaveChangesAsync(ct);
     }
 

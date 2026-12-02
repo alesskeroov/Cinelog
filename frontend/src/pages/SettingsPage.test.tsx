@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { profile } from '@/test/fixtures/profile'
+import { profile, rated, titleRef } from '@/test/fixtures/profile'
 import { renderApp } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -92,5 +92,26 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Ayarlar' }))
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/settings'))
+  })
+
+  it('picks a banner film and an accent color', async () => {
+    let body: unknown
+    serveMe()
+    server.use(
+      http.get('/api/users/aysel/ratings', () => HttpResponse.json({
+        items: [{ ...rated(1), title: { ...titleRef(1, 'Dune'), backdropPath: '/dune.jpg' } }, rated(2)],   // 2-nin kadrı yoxdur
+        page: 1, hasMore: false,
+      })),
+      http.put('/api/me/appearance', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Dune' }))
+    expect(screen.queryByRole('button', { name: 'Film 2' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Bənövşəyi' }))
+    await user.click(screen.getByRole('button', { name: 'Yadda saxla' }))
+
+    await waitFor(() => expect(body).toEqual({ bannerTitleId: 't1', accentColor: 'violet' }))
   })
 })

@@ -482,6 +482,13 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.PrimitiveCollection<int[]>("GenreIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("genre_ids")
+                        .HasDefaultValueSql("'{}'::integer[]");
+
                     b.Property<bool>("IsAnime")
                         .HasColumnType("boolean")
                         .HasColumnName("is_anime");
@@ -560,10 +567,19 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AccentColor")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("accent_color");
+
                     b.Property<string>("AvatarUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("avatar_url");
+
+                    b.Property<Guid?>("BannerTitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("banner_title_id");
 
                     b.Property<string>("Bio")
                         .HasMaxLength(300)
@@ -616,6 +632,9 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_users");
+
+                    b.HasIndex("BannerTitleId")
+                        .HasDatabaseName("ix_users_banner_title_id");
 
                     b.HasIndex("Email")
                         .IsUnique()
@@ -839,6 +858,17 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.Navigation("Cinema");
 
                     b.Navigation("Title");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.User", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.Title", "BannerTitle")
+                        .WithMany()
+                        .HasForeignKey("BannerTitleId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_users_titles_banner_title_id");
+
+                    b.Navigation("BannerTitle");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.WatchlistItem", b =>

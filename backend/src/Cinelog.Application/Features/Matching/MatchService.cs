@@ -36,9 +36,12 @@ public sealed class MatchService(IAppDbContext db, IMatchingQueries queries, ICu
 
         var items = rows
             .Where(r => users.ContainsKey(r.UserId))
-            .Select(r => new MatchDto(users[r.UserId], r.Percent, r.SharedCount, shared[r.UserId].Select(ToTitleRef).ToList(),
-                stats.GetValueOrDefault(r.UserId)?.Bio, stats.GetValueOrDefault(r.UserId)?.RatedCount ?? 0,
-                stats.GetValueOrDefault(r.UserId)?.Followers ?? 0))
+            .Select(r =>
+            {
+                var s = stats.GetValueOrDefault(r.UserId);
+                return new MatchDto(users[r.UserId], r.Percent, r.SharedCount, shared[r.UserId].Select(ToTitleRef).ToList(),
+                    s?.Bio, s?.RatedCount ?? 0, s?.Followers ?? 0, s?.Look, s?.Favorites);
+            })
             .ToList();
 
         return new PagedResult<MatchDto>(items, page, all.Count > page * PageSize);

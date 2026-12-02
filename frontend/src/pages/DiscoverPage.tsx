@@ -51,7 +51,7 @@ function SearchResults({ query }: { query: string }) {
       <div className={GRID}>
         {search.data?.map(r => (
           <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount}
-            bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} />
+            bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} look={r.look} favorites={r.favorites} />
         ))}
       </div>
     </>
@@ -80,7 +80,7 @@ function Matches() {
           <div className={GRID}>
             {items.map(m => (
               <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
-                bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} />
+                bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
             ))}
           </div>
           {matches.hasNextPage && (

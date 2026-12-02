@@ -39,8 +39,8 @@ public sealed class FakeTmdbClient : ITmdbClient
         return details;
     }
 
-    public TmdbTitleDetails AddMovie(string name, int? tmdbId = null) =>
-        Add(new TmdbTitleDetails(tmdbId ?? NewTmdbId(), MediaType.Movie, name, name, "Overview", 2010, "/p.jpg", "/b.jpg", "en", false));
+    public TmdbTitleDetails AddMovie(string name, int? tmdbId = null, int[]? genres = null) =>
+        Add(new TmdbTitleDetails(tmdbId ?? NewTmdbId(), MediaType.Movie, name, name, "Overview", 2010, "/p.jpg", "/b.jpg", "en", false, genres));
 
     public int DetailsCalls(int tmdbId, MediaType mediaType) => _detailsCalls.GetValueOrDefault((tmdbId, mediaType));
 
