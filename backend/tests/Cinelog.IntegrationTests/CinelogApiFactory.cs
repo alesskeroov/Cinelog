@@ -33,6 +33,9 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
     /// <summary>Real TMDB-nin yerinə işləyən saxta klient (bütün testlər üçün bir nüsxə).</summary>
     public FakeTmdbClient Tmdb { get; } = new();
 
+    /// <summary>OMDb-nin yerinə: IMDb Id → reytinq.</summary>
+    public FakeImdbRatingClient Imdb { get; } = new();
+
     /// <summary>Testlərdə yüklənən fayllar üçün müvəqqəti qovluq.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "cinelog-tests", Guid.NewGuid().ToString("N"));
 
@@ -53,6 +56,8 @@ public sealed class CinelogApiFactory : WebApplicationFactory<Program>, IAsyncLi
         {
             services.RemoveAll<ITmdbClient>();
             services.AddSingleton<ITmdbClient>(Tmdb);
+            services.RemoveAll<IImdbRatingClient>();
+            services.AddSingleton<IImdbRatingClient>(Imdb);
         });
     }
 

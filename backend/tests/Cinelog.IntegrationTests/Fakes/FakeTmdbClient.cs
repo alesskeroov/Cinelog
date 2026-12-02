@@ -13,6 +13,8 @@ public sealed class FakeTmdbClient : ITmdbClient
 {
     private readonly ConcurrentDictionary<(int, MediaType), TmdbTitleDetails> _titles = new();
     private readonly ConcurrentDictionary<(int, MediaType), int> _detailsCalls = new();
+    private readonly ConcurrentDictionary<(int, MediaType), TmdbTitleExtras> _extras = new();
+    private readonly ConcurrentDictionary<(int, MediaType), int> _extrasCalls = new();
 
     public FakeTmdbClient()
     {
@@ -70,6 +72,18 @@ public sealed class FakeTmdbClient : ITmdbClient
             .Select(ToItem)
             .ToList();
         return Task.FromResult(results);
+    }
+
+    /// <summary>Başlığa janr/aktyor və s. verir. Verilməyibsə GetExtrasAsync null qaytarır (TMDB 404).</summary>
+    public void SetExtras(int tmdbId, MediaType mediaType, TmdbTitleExtras extras) => _extras[(tmdbId, mediaType)] = extras;
+
+    public int ExtrasCalls(int tmdbId, MediaType mediaType) => _extrasCalls.GetValueOrDefault((tmdbId, mediaType));
+
+    public Task<TmdbTitleExtras?> GetExtrasAsync(int tmdbId, MediaType mediaType, CancellationToken ct)
+    {
+        ThrowIfDown();
+        _extrasCalls.AddOrUpdate((tmdbId, mediaType), 1, (_, n) => n + 1);
+        return Task.FromResult(_extras.GetValueOrDefault((tmdbId, mediaType)));
     }
 
     private void ThrowIfDown()

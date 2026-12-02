@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { toRouteMediaType, type ApiMediaType } from '@/lib/mediaType'
 import { apiFetch, type ApiError } from './client'
-import type { TitleDto, TitleSummaryDto } from './types'
+import type { TitleDetailsDto, TitleDto, TitleStatsDto, TitleSummaryDto } from './types'
 
 export const MIN_SEARCH_LENGTH = 2
 
@@ -20,6 +20,24 @@ export function useTitle(id: string) {
   return useQuery<TitleDto, ApiError>({
     queryKey: ['titles', id],
     queryFn: ({ signal }) => apiFetch(`/api/titles/${encodeURIComponent(id)}`, { signal }),
+  })
+}
+
+/** Janr, rejissor, aktyorlar, IMDb reytinqi. Backend 24 saat saxlayır, burada da uzun müddət təzə sayılır. */
+export function useTitleDetails(id: string) {
+  return useQuery<TitleDetailsDto, ApiError>({
+    queryKey: ['titles', id, 'details'],
+    queryFn: ({ signal }) => apiFetch(`/api/titles/${encodeURIComponent(id)}/details`, { signal, auth: false }),
+    staleTime: 60 * 60_000,
+    retry: 1,
+  })
+}
+
+/** Cinelog statistikası. Qeyd dəyişəndə useInvalidateMyLogs onu yeniləyir. */
+export function useTitleStats(id: string) {
+  return useQuery<TitleStatsDto, ApiError>({
+    queryKey: ['titles', id, 'stats'],
+    queryFn: ({ signal }) => apiFetch(`/api/titles/${encodeURIComponent(id)}/stats`, { signal, auth: false }),
   })
 }
 

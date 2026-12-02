@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Cinelog.Application.Abstractions;
 using Cinelog.Domain.Enums;
 using Microsoft.Extensions.Options;
@@ -62,6 +63,69 @@ public sealed class TmdbClient : ITmdbClient
         return (page!.Results ?? []).Select(r => ToSearchItem(r, mediaType)).ToList();   // burada media_type gəlmir
     }
 
+    public async Task<TmdbTitleExtras?> GetExtrasAsync(int tmdbId, MediaType mediaType, CancellationToken ct)
+    {
+        // append_to_response: aktyorlar və xarici Id-lər eyni cavabın içində gəlir (3 sorğu yox, 1)
+        var url = $"{PathOf(mediaType)}/{tmdbId}?language={Language}&append_to_response=credits,external_ids";
+        var d = await GetAsync<ExtrasResponse>(url, ct, nullOn404: true);
+        if (d is null) return null;
+
+        var credits = d.Credits ?? new CreditsResponse(null, null);
+        var crew = credits.Crew ?? [];
+
+        // Film: rejissor heyətdən (job = Director); serial: yaradıcılar (created_by)
+        var directors = mediaType == MediaType.Movie
+            ? crew.Where(c => c.Job == "Director").Select(c => ToCredit(c, c.Job))
+            : (d.CreatedBy ?? []).Select(c => new TmdbCredit(c.Id, c.Name ?? string.Empty, "Creator", c.ProfilePath));
+
+        var cast = (credits.Cast ?? [])
+            .OrderBy(c => c.Order ?? int.MaxValue)
+            .Take(MaxCast)
+            .Select(c => ToCredit(c, c.Character));
+
+        // Heyətdən yalnız əsas vəzifələr, eyni adam eyni vəzifədə iki dəfə görünməsin
+        var keyCrew = crew
+            .Where(c => c.Job is not null && KeyCrewJobs.Contains(c.Job))
+            .OrderBy(c => Array.IndexOf(KeyCrewJobs, c.Job))
+            .DistinctBy(c => (c.Id, c.Job))
+            .Take(MaxCrew)
+            .Select(c => ToCredit(c, c.Job));
+
+        // Film: runtime; serial: bir epizodun tipik müddəti (episode_run_time siyahısının ilki)
+        int? episodeRuntime = d.EpisodeRunTime?.FirstOrDefault(m => m > 0);   // heç biri yoxdursa 0
+        var runtime = d.Runtime > 0 ? d.Runtime : episodeRuntime > 0 ? episodeRuntime : null;
+
+        // Dillər: əvvəl orijinal dil, sonra danışılan digər dillər
+        var languages = new[] { d.OriginalLanguage }
+            .Concat((d.SpokenLanguages ?? []).Select(l => l.Iso6391))
+            .Where(code => !string.IsNullOrEmpty(code) && code != "xx")   // "xx" = dil yoxdur
+            .Select(code => code!)
+            .Distinct()
+            .ToList();
+
+        return new TmdbTitleExtras(
+            ImdbId: NullIfEmpty(d.ImdbId) ?? NullIfEmpty(d.ExternalIds?.ImdbId),
+            RuntimeMinutes: runtime,
+            Genres: (d.Genres ?? []).Select(g => new TmdbGenre(g.Id, g.Name ?? string.Empty)).ToList(),
+            CountryCodes: (d.ProductionCountries ?? []).Select(c => c.Iso31661).OfType<string>().Distinct().ToList(),
+            LanguageCodes: languages,
+            Directors: directors.ToList(),
+            Cast: cast.ToList(),
+            Crew: keyCrew.ToList());
+    }
+
+    private const int MaxCast = 15;
+    private const int MaxCrew = 12;
+
+    /// <summary>Göstərilən heyət vəzifələri, bu sıra ilə.</summary>
+    private static readonly string[] KeyCrewJobs =
+        ["Director", "Screenplay", "Writer", "Novel", "Producer", "Original Music Composer", "Director of Photography", "Editor"];
+
+    private static TmdbCredit ToCredit(Person p, string? role) =>
+        new(p.Id, p.Name ?? string.Empty, NullIfEmpty(role), p.ProfilePath);
+
+    private static string? NullIfEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
+
     /// <summary>Sorğunu göndərir; xətaları vahid TmdbUnavailableException-a çevirir.</summary>
     private async Task<T?> GetAsync<T>(string url, CancellationToken ct, bool nullOn404 = false) where T : class
     {
@@ -117,4 +181,21 @@ public sealed class TmdbClient : ITmdbClient
         string? OriginalLanguage, List<Genre>? Genres);
 
     private sealed record Genre(int Id, string? Name);
+
+    private sealed record ExtrasResponse(
+        string? ImdbId, int? Runtime, List<int>? EpisodeRunTime, string? OriginalLanguage,
+        List<Genre>? Genres, List<Country>? ProductionCountries, List<SpokenLanguage>? SpokenLanguages,
+        List<Person>? CreatedBy, CreditsResponse? Credits, ExternalIdsResponse? ExternalIds);
+
+    // "iso_3166_1" snake_case qaydası ilə avtomatik uyğunlaşmır, ona görə adı açıq yazırıq
+    private sealed record Country([property: JsonPropertyName("iso_3166_1")] string? Iso31661);
+
+    private sealed record SpokenLanguage([property: JsonPropertyName("iso_639_1")] string? Iso6391);
+
+    private sealed record CreditsResponse(List<Person>? Cast, List<Person>? Crew);
+
+    /// <summary>Aktyor (character, order) və ya heyət üzvü (job) — eyni forma.</summary>
+    private sealed record Person(int Id, string? Name, string? ProfilePath, string? Character, int? Order, string? Job);
+
+    private sealed record ExternalIdsResponse(string? ImdbId);
 }

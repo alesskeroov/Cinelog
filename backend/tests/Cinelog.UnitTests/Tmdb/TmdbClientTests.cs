@@ -112,4 +112,60 @@ public sealed class TmdbClientTests
         Assert.Equal("secret-token", request.Headers.Authorization?.Parameter);
         Assert.Equal("https://api.themoviedb.org/3/movie/popular", request.RequestUri!.GetLeftPart(UriPartial.Path));
     }
+
+    [Fact]
+    public async Task Extras_for_movie_map_director_cast_and_codes()
+    {
+        var handler = StubHttpMessageHandler.Json("""
+            { "id": 693134, "imdb_id": "tt15239678", "runtime": 166, "original_language": "en",
+              "genres": [ { "id": 878, "name": "Science Fiction" } ],
+              "production_countries": [ { "iso_3166_1": "US", "name": "United States of America" } ],
+              "spoken_languages": [ { "iso_639_1": "en" }, { "iso_639_1": "xx" } ],
+              "credits": {
+                "cast": [
+                  { "id": 2, "name": "Zendaya", "character": "Chani", "order": 1 },
+                  { "id": 1, "name": "Timothée Chalamet", "character": "Paul", "order": 0, "profile_path": "/t.jpg" } ],
+                "crew": [
+                  { "id": 9, "name": "Hans Zimmer", "job": "Original Music Composer" },
+                  { "id": 7, "name": "Denis Villeneuve", "job": "Director" },
+                  { "id": 7, "name": "Denis Villeneuve", "job": "Screenplay" },
+                  { "id": 8, "name": "Someone", "job": "Catering" } ] } }
+            """);
+
+        var extras = (await CreateClient(handler).GetExtrasAsync(693134, MediaType.Movie, CancellationToken.None))!;
+
+        Assert.Contains("append_to_response=credits,external_ids", handler.Requests.Single().RequestUri!.Query);
+        Assert.Equal("tt15239678", extras.ImdbId);
+        Assert.Equal(166, extras.RuntimeMinutes);
+        Assert.Equal(["US"], extras.CountryCodes);
+        Assert.Equal(["en"], extras.LanguageCodes);                                  // "xx" atılır, təkrar yoxdur
+        Assert.Equal("Denis Villeneuve", Assert.Single(extras.Directors).Name);
+        Assert.Equal(["Timothée Chalamet", "Zendaya"], extras.Cast.Select(c => c.Name));   // order-ə görə
+        Assert.Equal(["Director", "Screenplay", "Original Music Composer"], extras.Crew.Select(c => c.Role));
+    }
+
+    [Fact]
+    public async Task Extras_for_tv_use_creators_episode_runtime_and_external_ids()
+    {
+        var handler = StubHttpMessageHandler.Json("""
+            { "id": 1, "episode_run_time": [0, 24], "original_language": "ja",
+              "created_by": [ { "id": 5, "name": "Creator One" } ],
+              "external_ids": { "imdb_id": "tt0988824" } }
+            """);
+
+        var extras = (await CreateClient(handler).GetExtrasAsync(1, MediaType.TvShow, CancellationToken.None))!;
+
+        Assert.Equal("tt0988824", extras.ImdbId);
+        Assert.Equal(24, extras.RuntimeMinutes);
+        Assert.Equal(("Creator One", "Creator"), (extras.Directors.Single().Name, extras.Directors.Single().Role));
+        Assert.Empty(extras.Cast);
+    }
+
+    [Fact]
+    public async Task Extras_return_null_on_404()
+    {
+        var handler = StubHttpMessageHandler.Json("{}", HttpStatusCode.NotFound);
+
+        Assert.Null(await CreateClient(handler).GetExtrasAsync(1, MediaType.Movie, CancellationToken.None));
+    }
 }

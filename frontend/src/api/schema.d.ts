@@ -1424,6 +1424,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/titles/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TitleDetailsDto"];
+                        "application/json": components["schemas"]["TitleDetailsDto"];
+                        "text/json": components["schemas"]["TitleDetailsDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/titles/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TitleStatsDto"];
+                        "application/json": components["schemas"]["TitleStatsDto"];
+                        "text/json": components["schemas"]["TitleStatsDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/titles/{id}/reviews": {
         parameters: {
             query?: never;
@@ -2005,6 +2116,13 @@ export interface components {
             reason: components["schemas"]["ReportReason"];
             note: null | string;
         };
+        CreditDto: {
+            /** Format: int32 */
+            personId: number;
+            name: string;
+            role: null | string;
+            profilePath: null | string;
+        };
         FeedItemDto: {
             /** Format: uuid */
             logId: string;
@@ -2023,8 +2141,19 @@ export interface components {
             bio: null | string;
             isFollowing: null | boolean;
         };
+        GenreDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
         /** Format: binary */
         IFormFile: string;
+        ImdbRatingDto: {
+            /** Format: double */
+            rating: number;
+            /** Format: int32 */
+            votes: number;
+        };
         LogDto: {
             /** Format: uuid */
             id: string;
@@ -2226,6 +2355,18 @@ export interface components {
             userName: string;
             body: string;
         };
+        TitleDetailsDto: {
+            imdbId: null | string;
+            /** Format: int32 */
+            runtimeMinutes: null | number;
+            genres: components["schemas"]["GenreDto"][];
+            countryCodes: string[];
+            languageCodes: string[];
+            directors: components["schemas"]["CreditDto"][];
+            cast: components["schemas"]["CreditDto"][];
+            crew: components["schemas"]["CreditDto"][];
+            imdb: null | components["schemas"]["ImdbRatingDto"];
+        };
         TitleDto: {
             /** Format: uuid */
             id: string;
@@ -2251,6 +2392,15 @@ export interface components {
             posterPath: null | string;
             /** Format: int32 */
             releaseYear: null | number;
+        };
+        TitleStatsDto: {
+            /** Format: double */
+            averageRating: null | number;
+            /** Format: int32 */
+            ratingCount: number;
+            /** Format: int32 */
+            watchedCount: number;
+            distribution: number[];
         };
         TitleSummaryDto: {
             /** Format: int32 */

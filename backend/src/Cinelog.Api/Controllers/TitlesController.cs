@@ -33,6 +33,19 @@ public sealed class TitlesController(TitleService titles) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<TitleDto> Get(Guid id, CancellationToken ct) => titles.GetByIdAsync(id, ct);
 
+    /// <summary>Janr, rejissor, aktyorlar, müddət, ölkə, dil və IMDb reytinqi (24 saat cache).</summary>
+    [HttpGet("{id:guid}/details")]
+    [ProducesResponseType<TitleDetailsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public Task<TitleDetailsDto> Details(Guid id, CancellationToken ct) => titles.GetDetailsAsync(id, ct);
+
+    /// <summary>Cinelog statistikası: orta qiymət, qiymət sayı, izləyənlər, paylanma.</summary>
+    [HttpGet("{id:guid}/stats")]
+    [ProducesResponseType<TitleStatsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<TitleStatsDto> Stats(Guid id, CancellationToken ct) => titles.GetStatsAsync(id, ct);
+
     /// <summary>Başlığın rəyləri (spoiler bayrağı ilə), yenidən köhnəyə.</summary>
     [HttpGet("{id:guid}/reviews")]
     [ProducesResponseType<PagedResult<ReviewDto>>(StatusCodes.Status200OK)]

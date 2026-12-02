@@ -17,6 +17,7 @@ namespace Cinelog.Application.Features.Titles;
 public sealed class TitleService(
     IAppDbContext db,
     ITmdbClient tmdb,
+    IImdbRatingClient imdb,
     IMemoryCache cache,
     TimeProvider time,
     IValidator<SearchTitlesRequest> searchValidator,
@@ -26,6 +27,7 @@ public sealed class TitleService(
     private const int PopularShowCount = 8;
     private static readonly TimeSpan SearchCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan PopularCacheDuration = TimeSpan.FromHours(6);
+    private static readonly TimeSpan DetailsCacheDuration = TimeSpan.FromHours(24);
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -114,6 +116,72 @@ public sealed class TitleService(
             return TitleDto.From(winner);
         }
     }
+
+    /// <summary>
+    /// Film səhifəsinin TMDB + IMDb hissəsi (janr, rejissor, aktyorlar, IMDb reytinqi).
+    /// 24 saat cache-də saxlanır: həm TMDB, həm də OMDb-nin gündəlik limiti var.
+    /// TMDB çöksə 503 (TmdbUnavailableException), IMDb alınmasa sadəcə Imdb = null.
+    /// </summary>
+    public async Task<TitleDetailsDto> GetDetailsAsync(Guid id, CancellationToken ct)
+    {
+        var title = await db.Titles.AsNoTracking()
+            .Where(t => t.Id == id)
+            .Select(t => new { t.TmdbId, t.MediaType })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException("Başlıq tapılmadı.");
+
+        // Əl ilə əlavə olunmuş (TMDB-də olmayan) başlıq
+        if (title.TmdbId is not { } tmdbId) return TitleDetailsDto.Empty;
+
+        var result = await cache.GetOrCreateAsync($"titles:details:{title.MediaType}:{tmdbId}", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
+            var extras = await tmdb.GetExtrasAsync(tmdbId, title.MediaType, ct);
+            if (extras is null) return TitleDetailsDto.Empty;
+
+            var rating = extras.ImdbId is null ? null : await imdb.GetRatingAsync(extras.ImdbId, ct);
+            return new TitleDetailsDto(
+                extras.ImdbId,
+                extras.RuntimeMinutes,
+                extras.Genres.Select(g => new GenreDto(g.Id, g.Name)).ToList(),
+                extras.CountryCodes,
+                extras.LanguageCodes,
+                extras.Directors.Select(ToCreditDto).ToList(),
+                extras.Cast.Select(ToCreditDto).ToList(),
+                extras.Crew.Select(ToCreditDto).ToList(),
+                rating is null ? null : new ImdbRatingDto(rating.Rating, rating.Votes));
+        });
+        return result!;
+    }
+
+    /// <summary>
+    /// Cinelog daxili statistikası: orta qiymət, qiymət sayı, neçə nəfər izləyib, paylanma.
+    /// Cache-siz: yeni qeyd dərhal görünsün. Bir istifadəçinin bir neçə qeydi varsa (yenidən baxış),
+    /// yalnız ən son qiymətli qeydi sayılır ki, eyni adam ortalamaya iki dəfə düşməsin.
+    /// </summary>
+    public async Task<TitleStatsDto> GetStatsAsync(Guid id, CancellationToken ct)
+    {
+        if (!await db.Titles.AnyAsync(t => t.Id == id, ct))
+            throw new NotFoundException("Başlıq tapılmadı.");
+
+        var logs = db.LogEntries.AsNoTracking().Where(l => l.TitleId == id);
+        var watchedCount = await logs.Select(l => l.UserId).Distinct().CountAsync(ct);
+
+        // Hər istifadəçinin ən son qiyməti (bazada qruplaşdırılır, yaddaşa yalnız qiymətlər gəlir)
+        var ratings = await logs
+            .Where(l => l.Rating != null)
+            .GroupBy(l => l.UserId)
+            .Select(g => g.OrderByDescending(l => l.CreatedAt).Select(l => l.Rating!.Value).First())
+            .ToListAsync(ct);
+
+        var distribution = new int[10];
+        foreach (var r in ratings) distribution[(int)(r * 2) - 1]++;   // 0.5 → 0-cı xana, 5 → 9-cu
+
+        decimal? average = ratings.Count == 0 ? null : Math.Round(ratings.Average(), 1);
+        return new TitleStatsDto(average, ratings.Count, watchedCount, distribution);
+    }
+
+    private static CreditDto ToCreditDto(TmdbCredit c) => new(c.PersonId, c.Name, c.Role, c.ProfilePath);
 
     private Task<Title?> FindByTmdbIdAsync(MediaType mediaType, int tmdbId, CancellationToken ct) =>
         db.Titles.AsNoTracking().FirstOrDefaultAsync(t => t.TmdbId == tmdbId && t.MediaType == mediaType, ct);
