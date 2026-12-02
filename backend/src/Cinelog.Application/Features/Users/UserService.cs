@@ -4,6 +4,7 @@ using Cinelog.Application.Common.Exceptions;
 using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Matching;
 using Cinelog.Application.Features.Moderation;
+using Cinelog.Application.Features.Notifications;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 using FluentValidation;
@@ -20,7 +21,9 @@ public sealed class UserService(
     IValidator<SetFavoritesRequest> favoritesValidator,
     IValidator<ChangePasswordRequest> passwordValidator,
     IPasswordHasher passwordHasher,
-    IFileStorage storage)
+    IFileStorage storage,
+    NotificationService notifications,
+    IChatNotifier notifier)
 {
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
@@ -289,7 +292,9 @@ public sealed class UserService(
         if (await db.Follows.AnyAsync(f => f.FollowerId == me && f.FolloweeId == target.Id, ct)) return;
 
         db.Follows.Add(Follow.Create(me, target.Id, Now));   // özünü izləmək → DomainException → 400
+        await notifications.UpsertAsync(target.Id, me, NotificationType.NewFollower, null, ct);
         await db.SaveChangesAsync(ct);
+        await notifier.CountsChangedAsync(target.Id, ct);
     }
 
     public async Task UnfollowAsync(string userName, CancellationToken ct)

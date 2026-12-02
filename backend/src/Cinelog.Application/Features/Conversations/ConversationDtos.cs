@@ -16,4 +16,4 @@ public sealed record StartConversationRequest(string UserName, string Body);
 
 public sealed record SendMessageRequest(string Body);
 
-public sealed record CountsDto(int PendingRequests, int UnreadMessages);
+public sealed record CountsDto(int PendingRequests, int UnreadMessages, int UnreadNotifications);

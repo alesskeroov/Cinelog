@@ -3,6 +3,7 @@ using Cinelog.Application.Common;
 using Cinelog.Application.Common.Exceptions;
 using Cinelog.Application.Features.Matching;
 using Cinelog.Application.Features.Moderation;
+using Cinelog.Application.Features.Notifications;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ public sealed class ConversationService(
     IAppDbContext db,
     IMatchingQueries matching,
     IChatNotifier notifier,
+    NotificationService notifications,
     ICurrentUser currentUser,
     TimeProvider time)
 {
@@ -180,7 +182,7 @@ public sealed class ConversationService(
                 && m.SentAt > (db.ConversationReads.Where(r => r.ConversationId == c.Id && r.UserId == me)
                     .Select(r => (DateTime?)r.LastReadAt).FirstOrDefault() ?? DateTime.MinValue)))
             .CountAsync(ct);
-        return new CountsDto(pending, unread);
+        return new CountsDto(pending, unread, await notifications.CountUnreadAsync(me, ct));
     }
 
     // --- Köməkçilər ---

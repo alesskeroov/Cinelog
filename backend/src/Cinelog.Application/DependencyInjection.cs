@@ -1,3 +1,4 @@
+using Cinelog.Application.Features.Notifications;
 using Cinelog.Application.Features.Watchlist;
 using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Auth;
@@ -31,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<FeedService>();
         services.AddScoped<ListService>();
         services.AddScoped<WatchlistService>();
+        services.AddScoped<NotificationService>();
 
         services.AddMemoryCache();   // TMDB nəticələri üçün (tək server; çox server olanda Redis)
 
