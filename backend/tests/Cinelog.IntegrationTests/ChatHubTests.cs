@@ -40,6 +40,20 @@ public sealed class ChatHubTests(CinelogApiFactory api)
     }
 
     [Fact]
+    public async Task Follow_triggers_counts_changed()
+    {
+        var (a, b) = (await api.NewUserAsync(), await api.NewUserAsync());
+        var counts = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        await using var hub = Connect(b);
+        hub.On("countsChanged", () => counts.TrySetResult());
+        await hub.StartAsync();
+
+        await a.FollowAsync(b);
+        await counts.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
     public async Task Hub_requires_token()
     {
         await using var hub = new HubConnectionBuilder()

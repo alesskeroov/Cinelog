@@ -78,6 +78,53 @@ public sealed class NotificationsTests(CinelogApiFactory api)
         Assert.Empty(await ListAsync(c));
     }
 
+    /// <summary>a b-yə mesaj sorğusu göndərir (100% uyğunluq, qarşılıqlı izləmə yox). Söhbətin id-sini qaytarır.</summary>
+    private static async Task<Guid> RequestAsync(TestUser from, TestUser to)
+    {
+        var response = await from.Client.PostAsJsonAsync("/api/conversations", new { userName = to.UserName, body = "Salam" });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ConversationDto>(CinelogApiFactory.Json))!.Id;
+    }
+
+    private static async Task SendAsync(TestUser user, Guid conversationId, string body) =>
+        (await user.Client.PostAsJsonAsync($"/api/conversations/{conversationId}/messages", new { body })).EnsureSuccessStatusCode();
+
+    [Fact]
+    public async Task Reply_to_request_notifies_initiator()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var id = await RequestAsync(a, b);
+        await SendAsync(b, id, "Salam!");
+
+        var n = Assert.Single(await ListAsync(a));
+        Assert.Equal(("requestAccepted", b.UserName, (Guid?)id), (n.Type, n.Actor.UserName, n.ConversationId));
+        Assert.Equal(1, await UnreadAsync(a));
+    }
+
+    [Fact]
+    public async Task Initiator_messages_do_not_create_accepted()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var id = await RequestAsync(a, b);
+        await SendAsync(a, id, "Yenə salam");
+
+        Assert.DoesNotContain(await ListAsync(a), n => n.Type == "requestAccepted");
+        Assert.DoesNotContain(await ListAsync(b), n => n.Type == "requestAccepted");
+    }
+
+    [Fact]
+    public async Task Accepted_created_once()
+    {
+        var (a, b) = await api.MatchedPairAsync();
+        var id = await RequestAsync(a, b);
+        await SendAsync(b, id, "Bir");
+        await ReadAllAsync(a);
+        await SendAsync(b, id, "İki");
+
+        var n = Assert.Single(await ListAsync(a), x => x.Type == "requestAccepted");
+        Assert.True(n.IsRead);
+    }
+
     [Fact]
     public async Task Follow_back_reflected()
     {

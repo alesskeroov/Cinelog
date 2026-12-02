@@ -91,14 +91,21 @@ public sealed class ConversationService(
         var sentByMe = await db.Messages.CountAsync(m => m.ConversationId == conversation.Id && m.SenderId == me, ct);
         var mutual = await IsMutualFollowAsync(me, other, ct);
 
+        var wasRequest = conversation.Status == ConversationStatus.Request;
         var outcome = conversation.Send(me, sentByMe, mutual, Now);
         if (outcome == SendOutcome.LimitReached)
             throw new ConflictException($"Cavab gələnə qədər {Conversation.RequestMessageLimit} mesaj göndərə bilərsən.");
+
+        // Sorğunu alan cavab yazdı → sorğu qəbul edildi: göndərənə bildiriş
+        var accepted = wasRequest && conversation.Status == ConversationStatus.Active && me == conversation.RecipientId;
+        if (accepted)
+            await notifications.UpsertAsync(conversation.InitiatorId, me, NotificationType.RequestAccepted, conversation.Id, ct);
 
         var message = Message.Create(conversation.Id, me, body, outcome == SendOutcome.Hidden, Now);
         db.Messages.Add(message);
         await MarkReadCoreAsync(conversation.Id, me, ct);   // öz mesajım oxunmuş sayılır
         await db.SaveChangesAsync(ct);
+        if (accepted) await notifier.CountsChangedAsync(conversation.InitiatorId, ct);
 
         var meName = await db.Users.Where(u => u.Id == me).Select(u => u.UserName).FirstAsync(ct);
         if (outcome == SendOutcome.Visible)
