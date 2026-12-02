@@ -46,6 +46,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<Microsoft.AspNetCore.SignalR.IUserIdProvider, SubClaimUserIdProvider>();
 builder.Services.AddSingleton<IChatNotifier, SignalRChatNotifier>();
+builder.Services.AddSingleton<IPresenceTracker, Cinelog.Infrastructure.Realtime.InMemoryPresenceTracker>();
 
 // JSON qaydaları: enum-lar sətir kimi ("Movie", 1 yox), rəqəmlər yalnız rəqəm kimi ("4.5" sətri qəbul olunmur).
 // İki yerdə qurulur: controller-lər MVC parametrlərini, OpenAPI sxem generatoru isə HttpJsonOptions-ı oxuyur.

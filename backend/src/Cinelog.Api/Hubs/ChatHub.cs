@@ -11,7 +11,26 @@ namespace Cinelog.Api.Hubs;
 /// Klient hadisələri: messageReceived, messageUpdated, messagesRead, messagesDelivered, typing, presenceChanged, countsChanged.
 /// </summary>
 [Authorize]
-public sealed class ChatHub : Hub;
+public sealed class ChatHub(ChatPresenceService presence) : Hub
+{
+    private Guid UserId => Guid.Parse(Context.UserIdentifier!);
+
+    public override async Task OnConnectedAsync()
+    {
+        await presence.OnConnectedAsync(UserId, Context.ConnectionAborted);
+        await base.OnConnectedAsync();
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        // ConnectionAborted burada artıq ləğv olunub: oflayn xəbəri yenə də getməlidir
+        await presence.OnDisconnectedAsync(UserId, CancellationToken.None);
+        await base.OnDisconnectedAsync(exception);
+    }
+
+    /// <summary>Klient → server: "bu söhbətdə yazıram" (klient ən çox 3 saniyədə bir çağırır).</summary>
+    public Task Typing(Guid conversationId) => presence.TypingAsync(UserId, conversationId, Context.ConnectionAborted);
+}
 
 /// <summary>SignalR istifadəçini JWT-nin "sub" claim-i ilə tanısın (Clients.User(id) üçün).</summary>
 internal sealed class SubClaimUserIdProvider : IUserIdProvider

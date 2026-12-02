@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<MatchService>();
         services.AddScoped<UserService>();
         services.AddScoped<ConversationService>();
+        services.AddScoped<ChatPresenceService>();
         services.AddScoped<ModerationService>();
         services.AddScoped<FeedService>();
         services.AddScoped<ListService>();

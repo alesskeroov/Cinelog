@@ -19,6 +19,7 @@ public sealed class ConversationService(
     IMatchingQueries matching,
     IChatNotifier notifier,
     NotificationService notifications,
+    IPresenceTracker presence,
     ICurrentUser currentUser,
     TimeProvider time)
 {
@@ -105,6 +106,7 @@ public sealed class ConversationService(
             await notifications.UpsertAsync(conversation.InitiatorId, me, NotificationType.RequestAccepted, conversation.Id, ct);
 
         var message = Message.Create(conversation.Id, me, body, titleId, outcome == SendOutcome.Hidden, Now);
+        if (outcome == SendOutcome.Visible && presence.IsOnline(other)) message.MarkDelivered(Now);   // ✓✓ dərhal
         db.Messages.Add(message);
         await MarkReadCoreAsync(conversation.Id, me, ct);   // öz mesajım oxunmuş sayılır
         await db.SaveChangesAsync(ct);
@@ -276,6 +278,7 @@ public sealed class ConversationService(
         var rows = await query.Select(c => new
         {
             c.Id, c.Status, c.InitiatorId, c.LastMessageAt,
+            OtherId = c.UserLowId == me ? c.UserHighId : c.UserLowId,
             Other = db.Users.Where(u => u.Id == (c.UserLowId == me ? c.UserHighId : c.UserLowId))
                 .Select(u => new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl)).First(),
             Last = db.Messages.Where(m => m.ConversationId == c.Id && (!m.IsHidden || m.SenderId == me))
@@ -294,7 +297,7 @@ public sealed class ConversationService(
             r.Id, r.Other, r.Status, r.InitiatorId == me, r.Last, r.LastMessageAt, r.Unread,
             r.Status == ConversationStatus.Request && r.InitiatorId == me
                 ? Math.Max(0, Conversation.RequestMessageLimit - r.MineCount) : null,
-            OtherOnline: false, r.MyLastReadAt)).ToList();
+            OtherOnline: r.Status == ConversationStatus.Active && presence.IsOnline(r.OtherId), r.MyLastReadAt)).ToList();
     }
 
     private Task<MessageProjection.Row> LoadRowAsync(Guid messageId, CancellationToken ct) =>
