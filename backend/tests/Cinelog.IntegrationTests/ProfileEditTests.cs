@@ -62,7 +62,7 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
         await a.FollowAsync(b);
 
         var followers = await ListAsync(c.Client, a.UserName, "followers");
-        Assert.Equal([b.UserName, c.UserName], followers.Items.Select(f => f.User.UserName).Order());
+        Assert.Equal(new[] { b.UserName, c.UserName }.Order(), followers.Items.Select(f => f.User.UserName).Order());
         Assert.False(followers.Items.Single(f => f.User.UserName == b.UserName).IsFollowing);   // c → b izləmir
         Assert.Equal([b.UserName], (await ListAsync(c.Client, a.UserName, "following")).Items.Select(f => f.User.UserName));
     }
