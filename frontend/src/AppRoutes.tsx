@@ -6,6 +6,11 @@ import { LoginPage } from '@/pages/LoginPage'
 import { MessagesPage } from '@/pages/MessagesPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
+import { ProfileFilms } from '@/pages/profile/ProfileFilms'
+import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
+import { ProfileOverview } from '@/pages/profile/ProfileOverview'
+import { ProfileReviews } from '@/pages/profile/ProfileReviews'
+import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { TitlePage } from '@/pages/TitlePage'
@@ -23,7 +28,14 @@ export function AppRoutes() {
         <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
-        <Route path="u/:userName" element={<ProfilePage />} />
+        <Route path="u/:userName" element={<ProfilePage />}>
+          <Route index element={<ProfileOverview />} />
+          <Route path="films" element={<ProfileFilms />} />
+          <Route path="reviews" element={<ProfileReviews />} />
+          <Route path="followers" element={<ProfileFollowList kind="followers" />} />
+          <Route path="following" element={<ProfileFollowList kind="following" />} />
+        </Route>
+        <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

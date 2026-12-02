@@ -59,7 +59,12 @@
     "searchLabel": "İstifadəçi axtar",
     "searchPlaceholder": "Ad və ya istifadəçi adı...",
     "searchEmpty": "Bu adda istifadəçi tapılmadı.",
-    "fewShared": "Az ortaq film ({{count}})"
+    "fewShared": "Az ortaq film ({{count}})",
+    "badge": "{{value}}% uyğun",
+    "fewSharedShort": "Az ortaq film",
+    "statShared": "ortaq",
+    "statFilms": "film",
+    "statFollowers": "izləyici"
   },
   "profile": {
     "title": "Profil",
@@ -88,7 +93,28 @@
     "more": "Daha çox",
     "settings": "Ayarlar",
     "discoverable": "Kəşfdə görün",
-    "discoverableHint": "Söndürsən, uyğunluq siyahılarında görünməyəcəksən. Profilin linklə açıq qalır."
+    "discoverableHint": "Söndürsən, uyğunluq siyahılarında görünməyəcəksən. Profilin linklə açıq qalır.",
+    "edit": "Profili redaktə et",
+    "sections": "Profil bölmələri",
+    "tabs": {
+      "overview": "Profil",
+      "films": "Filmlər",
+      "reviews": "Rəylər",
+      "followers": "İzləyicilər",
+      "following": "İzlədikləri"
+    },
+    "stats": {
+      "films": "Film",
+      "thisYear": "Bu il",
+      "following": "İzlədikləri",
+      "followers": "İzləyicilər"
+    },
+    "recent": "Son qiymətləndirdikləri",
+    "recentMine": "Son qiymətləndirdiklərim",
+    "all": "Hamısı",
+    "reviewsEmpty": "Hələ rəy yazılmayıb.",
+    "followersEmpty": "Hələ izləyici yoxdur.",
+    "followingEmpty": "Hələ heç kimi izləmir."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -192,5 +218,29 @@
     "send": "Göndər",
     "cancel": "Ləğv et",
     "reported": "Şikayətin qəbul olundu. Təşəkkürlər."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "profile": "Profil",
+    "name": "Ad",
+    "bio": "Bio",
+    "bioHint": "{{count}} / 300",
+    "link": "Link",
+    "linkPlaceholder": "instagram.com/ad",
+    "saveProfile": "Profili yadda saxla",
+    "saved": "Yadda saxlanıldı.",
+    "privacy": "Gizlilik",
+    "appearance": "Görünüş",
+    "password": "Parol",
+    "currentPassword": "Hazırkı parol",
+    "newPassword": "Yeni parol",
+    "changePassword": "Parolu dəyiş",
+    "passwordChanged": "Parol dəyişdirildi.",
+    "account": "Hesab"
+  },
+  "userMenu": {
+    "open": "Hesab menyusu",
+    "profile": "Profilim",
+    "settings": "Ayarlar"
   }
 }

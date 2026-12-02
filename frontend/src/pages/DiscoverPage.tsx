@@ -49,7 +49,10 @@ function SearchResults({ query }: { query: string }) {
         <p className="mt-6 text-sm text-muted-foreground">{t('discover.searchEmpty')}</p>
       )}
       <div className={GRID}>
-        {search.data?.map(r => <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount} />)}
+        {search.data?.map(r => (
+          <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount}
+            bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} />
+        ))}
       </div>
     </>
   )
@@ -75,7 +78,10 @@ function Matches() {
           {matches.isError && <div className="mt-6"><ErrorState message={errorMessage(matches.error, t)} /></div>}
           {matches.isSuccess && items.length === 0 && <Notice text={t('discover.empty')} />}
           <div className={GRID}>
-            {items.map(m => <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount} />)}
+            {items.map(m => (
+              <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
+                bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} />
+            ))}
           </div>
           {matches.hasNextPage && (
             <Button variant="ghost" className="mt-4 min-h-11" disabled={matches.isFetchingNextPage}

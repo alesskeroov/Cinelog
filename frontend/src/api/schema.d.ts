@@ -892,6 +892,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProfileRequest"];
+                    "text/json": components["schemas"]["UpdateProfileRequest"];
+                    "application/*+json": components["schemas"]["UpdateProfileRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                    "text/json": components["schemas"]["ChangePasswordRequest"];
+                    "application/*+json": components["schemas"]["ChangePasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/counts": {
         parameters: {
             query?: never;
@@ -1519,6 +1619,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{userName}/followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfFollowUserDto"];
+                        "application/json": components["schemas"]["PagedResultOfFollowUserDto"];
+                        "text/json": components["schemas"]["PagedResultOfFollowUserDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfFollowUserDto"];
+                        "application/json": components["schemas"]["PagedResultOfFollowUserDto"];
+                        "text/json": components["schemas"]["PagedResultOfFollowUserDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfUserReviewDto"];
+                        "application/json": components["schemas"]["PagedResultOfUserReviewDto"];
+                        "text/json": components["schemas"]["PagedResultOfUserReviewDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{userName}/block": {
         parameters: {
             query?: never;
@@ -1583,6 +1806,10 @@ export interface components {
             accessTokenExpiresAt: string;
             user: components["schemas"]["UserDto"];
         };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
         ConversationDto: {
             /** Format: uuid */
             id: string;
@@ -1623,6 +1850,11 @@ export interface components {
             reason: components["schemas"]["ReportReason"];
             note: null | string;
         };
+        FollowUserDto: {
+            user: components["schemas"]["UserSummaryDto"];
+            bio: null | string;
+            isFollowing: null | boolean;
+        };
         LogDto: {
             /** Format: uuid */
             id: string;
@@ -1651,6 +1883,17 @@ export interface components {
             /** Format: int32 */
             sharedCount: number;
             shared: components["schemas"]["TitleRefDto"][];
+            bio?: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            ratedCount: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            followers: number;
         };
         /** @enum {unknown} */
         MediaType: "Movie" | "TvShow";
@@ -1691,6 +1934,12 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        PagedResultOfFollowUserDto: {
+            items: components["schemas"]["FollowUserDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
         PagedResultOfMatchDto: {
             items: components["schemas"]["MatchDto"][];
             /** Format: int32 */
@@ -1705,6 +1954,12 @@ export interface components {
         };
         PagedResultOfReviewDto: {
             items: components["schemas"]["ReviewDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfUserReviewDto: {
+            items: components["schemas"]["UserReviewDto"][];
             /** Format: int32 */
             page: number;
             hasMore: boolean;
@@ -1737,6 +1992,12 @@ export interface components {
             canMessage?: null | boolean;
             /** Format: uuid */
             conversationId?: null | string;
+            link?: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            thisYearCount: number;
         };
         ProfileMatchDto: {
             /** Format: int32 */
@@ -1833,6 +2094,11 @@ export interface components {
             containsSpoilers: boolean;
             isRewatch: boolean;
         };
+        UpdateProfileRequest: {
+            displayName: string;
+            bio: null | string;
+            link: null | string;
+        };
         UpdateSettingsRequest: {
             isDiscoverable: boolean;
         };
@@ -1845,12 +2111,34 @@ export interface components {
             avatarUrl: null | string;
             role: string;
         };
+        UserReviewDto: {
+            /** Format: uuid */
+            logId: string;
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            rating: null | number;
+            review: string;
+            containsSpoilers: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         UserSearchResultDto: {
             user: components["schemas"]["UserSummaryDto"];
             /** Format: int32 */
             percent: null | number;
             /** Format: int32 */
             sharedCount: number;
+            bio?: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            ratedCount: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            followers: number;
         };
         UserSummaryDto: {
             userName: string;

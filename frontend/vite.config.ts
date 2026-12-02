@@ -21,5 +21,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    testTimeout: 10_000,   // ilk (soyuq) işə salınmada dialoq testləri 5 san-dən uzun çəkə bilir
   },
 })

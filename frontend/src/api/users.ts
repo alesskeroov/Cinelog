@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { ProfileDto, RatedTitlePage, UserSearchResultDto } from './types'
+import type { ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -60,5 +60,39 @@ export function useUserSearch(query: string) {
     queryFn: ({ signal }) => apiFetch(`/api/users/search?q=${encodeURIComponent(q)}`, { signal }),
     enabled: q.length >= MIN_USER_SEARCH,
     staleTime: 30_000,
+  })
+}
+
+export function useFollowList(userName: string, kind: 'followers' | 'following') {
+  return useInfiniteQuery<FollowPage, ApiError>({
+    queryKey: [...profileKey(userName), kind],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/${kind}?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+  })
+}
+
+export function useUserReviews(userName: string) {
+  return useInfiniteQuery<UserReviewPage, ApiError>({
+    queryKey: [...profileKey(userName), 'reviews'],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/reviews?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+  })
+}
+
+export function useUpdateProfile(myUserName: string) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, UpdateProfileRequest>({
+    mutationFn: body => apiFetch('/api/me/profile', { method: 'PUT', json: body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+  })
+}
+
+export function useChangePassword() {
+  return useMutation<void, ApiError, ChangePasswordRequest>({
+    mutationFn: body => apiFetch('/api/me/password', { method: 'PUT', json: body }),
   })
 }

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { navItems } from './navItems'
 import { ThemeToggle } from './ThemeToggle'
+import { UserMenu } from './UserMenu'
 
 /** Kompüter (≥768px): solda sabit menyu. */
 export function Sidebar() {
@@ -36,18 +37,13 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto flex flex-col gap-2">
-        <ThemeToggle withLabel />
-        {status === 'authenticated' && user ? (
-          <div className="flex items-center gap-3 px-3 py-2 text-sm">
-            <span className="flex size-8 items-center justify-center rounded-full bg-accent font-medium">
-              {user.displayName.charAt(0).toUpperCase()}
-            </span>
-            <span className="truncate">{user.displayName}</span>
-          </div>
-        ) : (
-          <Link to="/login" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-card">
-            <LogIn className="size-5" />{t('nav.login')}
-          </Link>
+        {status === 'authenticated' && user ? <UserMenu user={user} /> : (
+          <>
+            <ThemeToggle withLabel />
+            <Link to="/login" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-card">
+              <LogIn className="size-5" />{t('nav.login')}
+            </Link>
+          </>
         )}
       </div>
     </aside>

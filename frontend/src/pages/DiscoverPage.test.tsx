@@ -21,14 +21,16 @@ function serve(logs: number, matches: unknown[]) {
 describe('DiscoverPage', () => {
   it('lists matches as cards linking to profiles', async () => {
     serve(6, [{ user: { userName: 'nigar', displayName: 'Nigar', avatarUrl: null }, percent: 87, sharedCount: 9,
-      shared: [titleRef(1), titleRef(2), titleRef(3)] }])
+      shared: [titleRef(1), titleRef(2), titleRef(3)], bio: 'Dram və klassika sevər', ratedCount: 124, followers: 12 }])
     renderApp('/', { loggedIn: true })
 
     const card = await screen.findByRole('link', { name: /Nigar/ })
     expect(card).toHaveAttribute('href', '/u/nigar')
-    expect(screen.getByText('87%')).toBeInTheDocument()
-    expect(screen.getByText('9 ortaq film')).toBeInTheDocument()
+    expect(within(card).getByText('87% uyğun')).toBeInTheDocument()
+    expect(within(card).getByText('Dram və klassika sevər')).toBeInTheDocument()
     expect(within(card).getByText('@nigar')).toBeInTheDocument()
+    for (const [value, label] of [['9', 'ortaq'], ['124', 'film'], ['12', 'izləyici']])
+      expect(within(card).getByText(value).parentElement).toHaveTextContent(`${value} ${label}`)
     expect(within(card).queryByRole('img')).not.toBeInTheDocument()   // Kəşf insanlar üçündür: film plakatı yoxdur
   })
 
@@ -65,8 +67,8 @@ describe('DiscoverPage', () => {
 
     const kamal = await screen.findByRole('link', { name: /Kamal/ })
     expect(kamal).toHaveAttribute('href', '/u/kamal_k')
-    expect(within(kamal).getByText('90%')).toBeInTheDocument()
-    expect(within(screen.getByRole('link', { name: /Kamran/ })).getByText('Az ortaq film (2)')).toBeInTheDocument()
+    expect(within(kamal).getByText('90% uyğun')).toBeInTheDocument()
+    expect(within(screen.getByRole('link', { name: /Kamran/ })).getByText('Az ortaq film')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Nigar/ })).not.toBeInTheDocument()
     expect(queries).toEqual(['kam'])
 
