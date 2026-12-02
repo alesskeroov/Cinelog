@@ -10,16 +10,48 @@ public sealed record ProfileDto(
     string UserName, string DisplayName, string? Bio, string? AvatarUrl,
     int RatedCount, int Followers, int Following,
     IReadOnlyList<TitleRefDto> Favorites,
-    bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match);
+    bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
+    bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
+    string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);
 
 public sealed record SharedTitleDto(TitleRefDto Title, decimal MyRating, decimal TheirRating);
 
+/// <summary>
+/// Profildəki filmlərin sıralaması (Letterboxd-dakı kimi):
+/// əlavə olunma tarixi (yeni/köhnə), istifadəçinin qiyməti (yüksək/aşağı), çıxış ili (yeni/köhnə), ad (A–Z).
+/// </summary>
+public enum RatingsSort { Recent, Oldest, RatingHigh, RatingLow, ReleaseNewest, ReleaseOldest, Name }
+
 /// <summary>Profildəki film: hər başlıq üçün son qeyd.</summary>
 public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt);
+
+/// <summary>İstifadəçi axtarışının nəticəsi. Percent: ortaq film 5-dən azdırsa null.</summary>
+public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount,
+    string? Bio = null, int RatedCount = 0, int Followers = 0,
+    ProfileLookDto? Look = null, IReadOnlyList<TitleRefDto>? Favorites = null);
+
+/// <summary>İzləyici / izlənilən siyahısındakı istifadəçi. IsFollowing: baxan şəxs onu izləyirmi (qonaq və özü üçün null).</summary>
+public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing);
+
+/// <summary>Profildəki "Rəylər" tabı.</summary>
+public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);
+
+/// <summary>Ayarlardakı "Bloklananlar" siyahısı.</summary>
+public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
+
+/// <summary>Yeni profil şəklinin ünvanı.</summary>
+public sealed record AvatarDto(string? AvatarUrl);
+
+public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link);
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record SetFavoritesRequest(IReadOnlyList<Guid> TitleIds);
 
 public sealed record UpdateSettingsRequest(bool IsDiscoverable);
+
+/// <summary>Banner filmi (qeyd etdiyin filmlərdən biri; null = banner yoxdur) və profil rəngi (null = standart).</summary>
+public sealed record UpdateAppearanceRequest(Guid? BannerTitleId, string? AccentColor);

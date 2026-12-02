@@ -1,41 +1,42 @@
-import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { ExternalLink, Eye, Star } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { useMyLogs } from '@/api/logs'
 import { errorMessage } from '@/api/problem'
-import { useTitle } from '@/api/titles'
+import { useTitle, useTitleDetails, useTitleStats } from '@/api/titles'
 import { useAuth } from '@/auth/useAuth'
-import type { MyLogDto } from '@/api/types'
+import type { MyLogDto, TitleDetailsDto, TitleDto } from '@/api/types'
 import { ErrorState } from '@/components/ErrorState'
 import { LogDialog } from '@/components/LogDialog'
 import { MyLogsList } from '@/components/MyLogsList'
 import { TitleReviews } from '@/components/TitleReviews'
 import { Poster } from '@/components/Poster'
-import { Button } from '@/components/ui/button'
+import { GenreChips, TitleCredits } from '@/components/title/TitleCredits'
+import { TitleActions } from '@/components/title/TitleActions'
+import { TitleRatings } from '@/components/title/TitleRatings'
+import { compactNumber } from '@/lib/displayNames'
 import { backdropUrl } from '@/lib/tmdbImage'
 
 export function TitlePage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
   const { status } = useAuth()
-  const navigate = useNavigate()
   const title = useTitle(id)
+  const details = useTitleDetails(id)
+  const stats = useTitleStats(id)
+  const authenticated = status === 'authenticated'
+  const myLogs = useMyLogs(id, authenticated)
   const [dialog, setDialog] = useState<{ open: boolean; existing?: MyLogDto }>({ open: false })
 
   if (title.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
   if (title.isError) return <ErrorState message={errorMessage(title.error, t)} />
 
   const data = title.data
+  const extra = details.data
   const backdrop = backdropUrl(data.backdropPath)
-  const type = t(data.mediaType === 'Movie' ? 'title.movie' : 'title.tvShow')
 
-  const onLog = () => {
-    if (status !== 'authenticated') {
-      navigate(`/login?next=${encodeURIComponent(`/titles/${id}`)}`)
-      return
-    }
-    setDialog({ open: true })
-  }
+  const openLog = (existing?: MyLogDto) => setDialog({ open: true, existing })
 
   return (
     <article>
@@ -44,28 +45,38 @@ export function TitlePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       </div>
 
-      <div className="relative -mt-24 flex flex-col gap-6 md:-mt-32 md:flex-row md:items-end">
-        <Poster path={data.posterPath} name={data.name} className="w-32 shrink-0 shadow-xl md:w-48" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold break-words md:text-3xl">{data.name}</h1>
-          {data.originalName && data.originalName !== data.name && (
-            <p className="mt-1 text-sm text-muted-foreground">{data.originalName}</p>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {data.releaseYear && <span>{data.releaseYear}</span>}
-            <span>·</span>
-            <span>{type}</span>
-            {data.isAnime && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand">{t('title.anime')}</span>}
-          </div>
+      {/*
+        Telefon: bir sütun (poster → başlıq → panel → bölmələr).
+        Planşet: poster | (başlıq, panel, bölmələr). Kompüter: poster | (başlıq, bölmələr) | panel — Letterboxd kimi.
+      */}
+      <div className="relative grid items-start gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8 xl:grid-cols-[12rem_minmax(0,1fr)_17rem]">
+        <aside className="-mt-24 w-32 md:row-span-3 md:-mt-32 md:w-auto">
+          <Poster path={data.posterPath} name={data.name} year={data.releaseYear} mediaType={data.mediaType}
+            className="w-full shadow-xl ring-1 ring-border" />
+          {stats.data && <PosterStats watched={stats.data.watchedCount} ratings={stats.data.ratingCount} />}
+        </aside>
+
+        <header className="min-w-0 md:col-start-2 md:pt-4">
+          <h1 className="text-2xl font-semibold break-words md:text-4xl">{data.name}</h1>
+          <MetaLine title={data} details={extra} />
+          {extra && extra.directors.length > 0 && <People title={data} details={extra} />}
+          {extra && extra.genres.length > 0 && <GenreChips genres={extra.genres} className="mt-3" />}
+          {data.overview && <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">{data.overview}</p>}
+          {extra && <ExternalLinks title={data} details={extra} />}
+          {details.isError && <p className="mt-4 text-sm text-muted-foreground">{t('title.detailsError')}</p>}
+        </header>
+
+        <div className="flex flex-col gap-6 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-4">
+          <TitleActions titleId={data.id} logs={authenticated ? (myLogs.data ?? []) : null} onOpenLog={openLog} />
+          <TitleRatings stats={stats.data} imdbId={extra?.imdbId} imdb={extra?.imdb} />
         </div>
-        <Button onClick={onLog} className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
-          <Plus />{t('title.log')}
-        </Button>
+
+        <div className="min-w-0 md:col-start-2 xl:row-start-2">
+          {extra && <TitleCredits title={data} details={extra} />}
+        </div>
       </div>
 
-      {data.overview && <p className="mt-8 max-w-2xl leading-relaxed text-muted-foreground">{data.overview}</p>}
-
-      {status === 'authenticated' && (
+      {authenticated && (
         <>
           <MyLogsList titleId={data.id} onEdit={log => setDialog({ open: true, existing: log })} />
           <LogDialog title={data} existing={dialog.existing} open={dialog.open}
@@ -75,5 +86,80 @@ export function TitlePage() {
 
       <TitleReviews titleId={data.id} />
     </article>
+  )
+}
+
+/** Posterin altında: neçə nəfər izləyib, neçə qiymət var. */
+function PosterStats({ watched, ratings }: { watched: number; ratings: number }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-3 flex justify-center gap-4 text-xs text-muted-foreground">
+      <span className="inline-flex items-center gap-1" title={t('title.ratings.watched', { count: watched })}>
+        <Eye className="size-3.5 text-brand" aria-hidden />{compactNumber(watched)}
+        <span className="sr-only">{t('title.ratings.watched', { count: watched })}</span>
+      </span>
+      <span className="inline-flex items-center gap-1" title={t('title.ratings.count', { count: ratings })}>
+        <Star className="size-3.5 text-brand" aria-hidden />{compactNumber(ratings)}
+        <span className="sr-only">{t('title.ratings.count', { count: ratings })}</span>
+      </span>
+    </div>
+  )
+}
+
+/** "2024 · Film · 166 dəq · Anime" — orijinal ad fərqlidirsə, əvvəldə. */
+function MetaLine({ title, details }: { title: TitleDto; details: TitleDetailsDto | undefined }) {
+  const { t } = useTranslation()
+  const parts = [
+    title.releaseYear ? String(title.releaseYear) : null,
+    t(title.mediaType === 'Movie' ? 'title.movie' : 'title.tvShow'),
+    details?.runtimeMinutes ? t('title.minutes', { count: details.runtimeMinutes }) : null,
+  ].filter((p): p is string => p !== null)
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+      {title.originalName && title.originalName !== title.name && <span>{title.originalName}</span>}
+      {parts.map((p, i) => (
+        <Fragment key={p}>
+          {(i > 0 || (title.originalName && title.originalName !== title.name)) && <span aria-hidden>·</span>}
+          <span>{p}</span>
+        </Fragment>
+      ))}
+      {title.isAnime && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand">{t('title.anime')}</span>}
+    </div>
+  )
+}
+
+/** Film: "Rejissor: X"; serial: "Yaradıcılar: X, Y". */
+function People({ title, details }: { title: TitleDto; details: TitleDetailsDto }) {
+  const { t } = useTranslation()
+  const many = details.directors.length > 1
+  const label = title.mediaType === 'Movie'
+    ? t(many ? 'title.directors' : 'title.director')
+    : t(many ? 'title.creators' : 'title.creator')
+  return (
+    <p className="mt-2 text-sm text-muted-foreground">
+      {label}: <span className="font-medium text-foreground">{details.directors.map(d => d.name).join(', ')}</span>
+    </p>
+  )
+}
+
+function ExternalLinks({ title, details }: { title: TitleDto; details: TitleDetailsDto }) {
+  const { t } = useTranslation()
+  const links = [
+    details.imdbId && { label: 'IMDb', href: `https://www.imdb.com/title/${details.imdbId}/` },
+    title.tmdbId && { label: 'TMDB', href: `https://www.themoviedb.org/${title.mediaType === 'Movie' ? 'movie' : 'tv'}/${title.tmdbId}` },
+  ].filter((l): l is { label: string; href: string } => Boolean(l))
+  if (links.length === 0) return null
+
+  return (
+    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+      <span>{t('title.moreAt')}</span>
+      {links.map(l => (
+        <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 ring-1 ring-border transition-colors hover:text-foreground">
+          {l.label}<ExternalLink className="size-3" />
+        </a>
+      ))}
+    </div>
   )
 }

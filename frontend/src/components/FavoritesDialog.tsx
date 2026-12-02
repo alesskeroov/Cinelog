@@ -45,7 +45,7 @@ export function FavoritesDialog({ userName, current, open, onOpenChange }: Props
             return (
               <button key={title.id} type="button" aria-pressed={chosen} onClick={() => toggle(title.id)}
                 disabled={!chosen && selected.length >= MAX} className="relative flex flex-col gap-1 text-left disabled:opacity-40">
-                <Poster path={title.posterPath} name={title.name} className={cn(chosen && 'ring-2 ring-brand')} />
+                <Poster path={title.posterPath} name={title.name} year={title.releaseYear} mediaType={title.mediaType} className={cn(chosen && 'ring-2 ring-brand')} />
                 {chosen && (
                   <span className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
                     {index + 1}

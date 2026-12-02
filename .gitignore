@@ -498,3 +498,9 @@ out/
 
 # Visual Studio şablonundakı "[Ll]ogs/" qaydası kod qovluğunu (Features/Logs) da gizlədirdi
 !**/Features/Logs/
+
+# Yüklənən fayllar (profil şəkilləri) — lokal
+uploads/
+
+# Brainstorm mockups
+.superpowers/

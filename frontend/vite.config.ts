@@ -12,11 +12,16 @@ export default defineConfig({
   server: {
     port: 5173,
     // Brauzer üçün frontend və API eyni mənbədir: refresh cookie və CORS problemsiz işləyir
-    proxy: { '/api': 'http://localhost:5080' },
+    proxy: {
+      '/api': 'http://localhost:5080',
+      '/hubs': { target: 'http://localhost:5080', ws: true },   // SignalR (WebSocket)
+      '/uploads': 'http://localhost:5080',                       // yüklənmiş profil şəkilləri
+    },
   },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    testTimeout: 10_000,   // ilk (soyuq) işə salınmada dialoq testləri 5 san-dən uzun çəkə bilir
   },
 })

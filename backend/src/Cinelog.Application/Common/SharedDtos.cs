@@ -6,4 +6,5 @@ namespace Cinelog.Application.Common;
 public sealed record UserSummaryDto(string UserName, string DisplayName, string? AvatarUrl);
 
 /// <summary>Bazadakı başlığa qısa istinad (plakat + ad).</summary>
-public sealed record TitleRefDto(Guid Id, int? TmdbId, MediaType MediaType, string Name, string? PosterPath, int? ReleaseYear);
+/// <remarks>BackdropPath yalnız lazım olan yerdə doldurulur (profil filmləri: banner seçimi).</remarks>
+public sealed record TitleRefDto(Guid Id, int? TmdbId, MediaType MediaType, string Name, string? PosterPath, int? ReleaseYear, string? BackdropPath = null);

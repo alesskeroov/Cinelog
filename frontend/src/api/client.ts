@@ -11,6 +11,11 @@ export function setAccessToken(token: string | null): void {
   accessToken = token
 }
 
+/** SignalR bağlantısı üçün (WebSocket başlıq göndərə bilmir — token query ilə gedir). */
+export function getAccessToken(): string | null {
+  return accessToken
+}
+
 const expiredHandlers = new Set<() => void>()
 
 /** Sessiya bərpa oluna bilmədikdə çağırılır (məs. AuthProvider istifadəçini çıxarır). */

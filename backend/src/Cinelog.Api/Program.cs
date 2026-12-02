@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cinelog.Api;
+using Cinelog.Api.Hubs;
 using Cinelog.Api.Infrastructure;
 using Cinelog.Api.Services;
 using Cinelog.Application;
@@ -9,6 +10,9 @@ using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure;
 using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Persistence;
+using Cinelog.Infrastructure.Storage;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -27,9 +31,22 @@ builder.Host.UseSerilog((context, logger) => logger
 // Qatların servisləri
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+// Nisbi storage yolu Api layihəsinin qovluğuna görədir (dotnet run hansı qovluqdan işə salınmasından asılı olmasın)
+builder.Services.PostConfigure<StorageOptions>(o =>
+    o.Root = Path.IsPathRooted(o.Root) ? o.Root : Path.Combine(builder.Environment.ContentRootPath, o.Root));
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+// Köhnə başlıqların janrlarını bir dəfə doldurur. Testlərdə yox: orada baza host açıldıqdan SONRA yaradılır.
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<Cinelog.Api.Background.GenreBackfillService>();
+
+// Real vaxt söhbət: SignalR. İstifadəçi JWT "sub" ilə tanınır; xəbərdarlıqları Application IChatNotifier ilə göndərir.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<Microsoft.AspNetCore.SignalR.IUserIdProvider, SubClaimUserIdProvider>();
+builder.Services.AddSingleton<IChatNotifier, SignalRChatNotifier>();
+builder.Services.AddSingleton<IPresenceTracker, Cinelog.Infrastructure.Realtime.InMemoryPresenceTracker>();
 
 // JSON qaydaları: enum-lar sətir kimi ("Movie", 1 yox), rəqəmlər yalnız rəqəm kimi ("4.5" sətri qəbul olunmur).
 // İki yerdə qurulur: controller-lər MVC parametrlərini, OpenAPI sxem generatoru isə HttpJsonOptions-ı oxuyur.
@@ -68,6 +85,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = JwtRegisteredClaimNames.UniqueName,
             RoleClaimType = System.Security.Claims.ClaimTypes.Role
         };
+        // WebSocket başlıq göndərə bilmir: SignalR tokeni ?access_token= ilə ötürür (yalnız /hubs üçün qəbul edirik)
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    context.Token = token;
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -95,12 +123,23 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();    // /scalar/v1 — API-ni brauzerdə sınamaq üçün
 }
 
+// Yüklənmiş şəkillər: /uploads/... (yalnız bu qovluq, kataloq siyahısı bağlıdır)
+var storage = app.Services.GetRequiredService<IOptions<StorageOptions>>().Value;
+Directory.CreateDirectory(storage.Root);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(storage.Root),
+    RequestPath = storage.PublicPath,
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff",
+});
+
 app.UseCors(FrontendCorsPolicy);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<ChatHub>("/hubs/chat");
 app.MapHealthChecks("/health");
 
 await app.RunAsync();

@@ -34,7 +34,7 @@ describe('LogDialog', () => {
     }))
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    await user.click(await screen.findByRole('button', { name: 'Tarix və rəylə qeyd et…' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: '4.5 ulduz' }))
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
@@ -55,7 +55,7 @@ describe('LogDialog', () => {
     }))
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    await user.click(await screen.findByRole('button', { name: 'Tarix və rəylə qeyd et…' }))
     const save = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yadda saxla' })
     await user.dblClick(save)
 
@@ -88,7 +88,7 @@ describe('LogDialog', () => {
       { status: 400, title: 'Məlumatlar düzgün deyil.', detail: 'İzləmə tarixi gələcəkdə ola bilməz.' }, { status: 400 })))
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    await user.click(await screen.findByRole('button', { name: 'Tarix və rəylə qeyd et…' }))
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yadda saxla' }))
 
     expect(await screen.findByText('İzləmə tarixi gələcəkdə ola bilməz.')).toBeInTheDocument()
@@ -100,7 +100,7 @@ describe('LogDialog compact layout', () => {
     setup()
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    await user.click(await screen.findByRole('button', { name: 'Tarix və rəylə qeyd et…' }))
     const dialog = await screen.findByRole('dialog')
 
     expect(within(dialog).getByText('Necə idi?')).toBeInTheDocument()
@@ -122,7 +122,7 @@ describe('LogDialog compact layout', () => {
     }))
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Qeyd et' }))
+    await user.click(await screen.findByRole('button', { name: 'Tarix və rəylə qeyd et…' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: '4 ulduz' }))
     const rewatch = within(dialog).getByRole('button', { name: 'Yenidən baxış' })

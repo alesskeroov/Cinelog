@@ -26,6 +26,9 @@ public sealed class Title : Entity
     public string? OriginalLanguage { get; private set; }
     public bool IsAzerbaijani { get; private set; }
     public bool IsAnime { get; private set; }
+
+    /// <summary>TMDB janr Id-ləri (PostgreSQL integer[]). İstifadəçinin sevdiyi janrları hesablamaq üçün.</summary>
+    public int[] GenreIds { get; private set; } = [];
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
@@ -33,9 +36,9 @@ public sealed class Title : Entity
     public static Title FromTmdb(
         int tmdbId, MediaType mediaType, string name, string? originalName, string? overview,
         int? releaseYear, string? posterPath, string? backdropPath, string? originalLanguage,
-        bool isAnime, DateTime now)
+        bool isAnime, DateTime now, IReadOnlyList<int>? genreIds = null)
     {
-        var title = new Title { TmdbId = tmdbId, MediaType = mediaType, CreatedAt = now };
+        var title = new Title { TmdbId = tmdbId, MediaType = mediaType, CreatedAt = now, GenreIds = genreIds?.Distinct().ToArray() ?? [] };
         title.UpdateDetails(name, originalName, overview, releaseYear, posterPath, backdropPath, originalLanguage, isAnime, now);
         title.IsAzerbaijani = originalLanguage == "az";
         return title;
@@ -75,6 +78,9 @@ public sealed class Title : Entity
         IsAnime = isAnime;
         UpdatedAt = now;
     }
+
+    /// <summary>Janrları yeniləyir (köhnə başlıqlar üçün sonradan doldurulur).</summary>
+    public void SetGenres(IEnumerable<int> genreIds) => GenreIds = genreIds.Distinct().ToArray();
 
     public void SetAzerbaijaniName(string? nameAz) => NameAz = string.IsNullOrWhiteSpace(nameAz) ? null : nameAz.Trim();
 

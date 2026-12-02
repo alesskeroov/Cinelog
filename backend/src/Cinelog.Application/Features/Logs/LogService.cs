@@ -56,6 +56,10 @@ public sealed class LogService(
             currentUser.RequiredId, request.TitleId, request.WatchedOn, request.Rating,
             request.Review, request.ContainsSpoilers, request.IsRewatch, Now);
         db.LogEntries.Add(entry);
+        // İzlədisə, "İzləyəcəyəm"də qalmasına ehtiyac yoxdur (Letterboxd kimi) — eyni SaveChanges-də
+        var watchlisted = await db.WatchlistItems
+            .FirstOrDefaultAsync(w => w.UserId == entry.UserId && w.TitleId == entry.TitleId, ct);
+        if (watchlisted is not null) db.WatchlistItems.Remove(watchlisted);
         await db.SaveChangesAsync(ct);
         InvalidateMatches();
 

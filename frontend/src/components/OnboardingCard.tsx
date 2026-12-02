@@ -22,7 +22,7 @@ export function OnboardingCard({ item, state, onRate, locked = false }: Props) {
     <div role="group" aria-label={item.name} aria-disabled={locked || undefined}
       className={cn('flex flex-col gap-2 transition-opacity', locked && 'pointer-events-none opacity-30 grayscale')}>
       <div className="relative">
-        <Poster path={item.posterPath} name={item.name}
+        <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType={item.mediaType}
           className={cn('transition-opacity', rated && 'ring-2 ring-brand', state.pending && 'opacity-60')} />
       </div>
       <p className="line-clamp-1 text-sm font-medium">{item.name}</p>

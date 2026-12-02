@@ -18,6 +18,14 @@ public interface IAppDbContext
     DbSet<Showtime> Showtimes { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<FavoriteTitle> FavoriteTitles { get; }
+    DbSet<Conversation> Conversations { get; }
+    DbSet<Message> Messages { get; }
+    DbSet<ConversationRead> ConversationReads { get; }
+    DbSet<Block> Blocks { get; }
+    DbSet<Report> Reports { get; }
+    DbSet<UserList> UserLists { get; }
+    DbSet<UserListItem> UserListItems { get; }
+    DbSet<Notification> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

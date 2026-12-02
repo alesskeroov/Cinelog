@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { ProfileDto, RatedTitlePage } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -11,14 +11,29 @@ export function useProfile(userName: string) {
   })
 }
 
-export function useUserRatings(userName: string, enabled = true) {
+/** Profil filmlərinin sıralaması (backend RatingsSort). */
+export const RATINGS_SORTS = ['recent', 'oldest', 'ratingHigh', 'ratingLow', 'releaseNewest', 'releaseOldest', 'name'] as const
+export type RatingsSort = (typeof RATINGS_SORTS)[number]
+
+export function useUserRatings(userName: string, enabled = true, sort: RatingsSort = 'recent') {
   return useInfiniteQuery<RatedTitlePage, ApiError>({
-    queryKey: [...profileKey(userName), 'ratings'],
+    // Açar 'ratings' ilə başlayır ki, qeyd dəyişəndə profileKey-in invalidasiyası bütün sıralamaları yeniləsin
+    queryKey: [...profileKey(userName), 'ratings', sort],
     queryFn: ({ pageParam, signal }) =>
-      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${pageParam}`, { signal }),
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${pageParam}&sort=${sort}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
     enabled,
+  })
+}
+
+/** Profilin "Filmlər" tabı üçün bir səhifə qiymət (səhifələmə). */
+export function useUserRatingsPage(userName: string, sort: RatingsSort, page: number) {
+  return useQuery<RatedTitlePage, ApiError>({
+    queryKey: [...profileKey(userName), 'ratings', sort, 'page', page],
+    queryFn: ({ signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${page}&sort=${sort}`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -27,7 +42,11 @@ export function useToggleFollow(userName: string) {
   const client = useQueryClient()
   return useMutation<void, ApiError, boolean>({
     mutationFn: follow => apiFetch(`/api/users/${encodeURIComponent(userName)}/follow`, { method: follow ? 'POST' : 'DELETE' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: ['profile'] }),
+      client.invalidateQueries({ queryKey: ['feed'] }),   // lent izlədiklərinə görədir
+      client.invalidateQueries({ queryKey: ['notifications'] }),   // "Geri izlə" düyməsi
+    ]),
   })
 }
 
@@ -47,5 +66,106 @@ export function useUpdateSettings(myUserName: string) {
       void client.invalidateQueries({ queryKey: profileKey(myUserName) })
       void client.invalidateQueries({ queryKey: ['matches'] })
     },
+  })
+}
+
+export const MIN_USER_SEARCH = 2
+
+/** Ad və ya istifadəçi adı ilə axtarış (ən azı 2 simvol). */
+export function useUserSearch(query: string) {
+  const q = query.trim()
+  return useQuery<UserSearchResultDto[], ApiError>({
+    queryKey: ['users', 'search', q.toLowerCase()],
+    queryFn: ({ signal }) => apiFetch(`/api/users/search?q=${encodeURIComponent(q)}`, { signal }),
+    enabled: q.length >= MIN_USER_SEARCH,
+    staleTime: 30_000,
+  })
+}
+
+export function useFollowList(userName: string, kind: 'followers' | 'following') {
+  return useInfiniteQuery<FollowPage, ApiError>({
+    queryKey: [...profileKey(userName), kind],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/${kind}?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+  })
+}
+
+export function useUserReviews(userName: string) {
+  return useInfiniteQuery<UserReviewPage, ApiError>({
+    queryKey: [...profileKey(userName), 'reviews'],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/reviews?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+  })
+}
+
+/** Banner və profil rəngi. Kartlar da dəyişir, ona görə uyğunluqlar da yenilənir. */
+export function useUpdateAppearance(myUserName: string) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, UpdateAppearanceRequest>({
+    mutationFn: body => apiFetch('/api/me/appearance', { method: 'PUT', json: body }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+      client.invalidateQueries({ queryKey: ['matches'] }),
+    ]),
+  })
+}
+
+export function useUpdateProfile(myUserName: string) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, UpdateProfileRequest>({
+    mutationFn: body => apiFetch('/api/me/profile', { method: 'PUT', json: body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+  })
+}
+
+export function useChangePassword() {
+  return useMutation<void, ApiError, ChangePasswordRequest>({
+    mutationFn: body => apiFetch('/api/me/password', { method: 'PUT', json: body }),
+  })
+}
+
+/** Profil şəkli (artıq kəsilib kiçildilmiş fayl). Uğurdan sonra profil və menyudakı istifadəçi yenilənir. */
+export function useUploadAvatar(myUserName: string, onChanged: () => Promise<void>) {
+  const client = useQueryClient()
+  return useMutation<AvatarDto, ApiError, Blob>({
+    mutationFn: blob => {
+      const form = new FormData()
+      form.append('file', new File([blob], `avatar.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type }))
+      return apiFetch('/api/me/avatar', { method: 'POST', body: form })
+    },
+    onSuccess: async () => {
+      await onChanged()
+      await client.invalidateQueries({ queryKey: profileKey(myUserName) })
+    },
+  })
+}
+
+export function useRemoveAvatar(myUserName: string, onChanged: () => Promise<void>) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, void>({
+    mutationFn: () => apiFetch('/api/me/avatar', { method: 'DELETE' }),
+    onSuccess: async () => {
+      await onChanged()
+      await client.invalidateQueries({ queryKey: profileKey(myUserName) })
+    },
+  })
+}
+
+export function useBlocks() {
+  return useQuery<BlockedUserDto[], ApiError>({
+    queryKey: ['blocks'],
+    queryFn: ({ signal }) => apiFetch('/api/me/blocks', { signal }),
+  })
+}
+
+export function useUnblock() {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, string>({
+    mutationFn: userName => apiFetch(`/api/users/${encodeURIComponent(userName)}/block`, { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries(),   // profillər, uyğunluqlar, söhbətlər yenidən görünə bilər
   })
 }

@@ -1,7 +1,9 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Infrastructure.Identity;
+using Cinelog.Infrastructure.Imdb;
 using Cinelog.Infrastructure.Matching;
 using Cinelog.Infrastructure.Persistence;
+using Cinelog.Infrastructure.Storage;
 using Cinelog.Infrastructure.Tmdb;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -29,6 +31,10 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IMatchingQueries, MatchingQueries>();
 
+        // Yüklənən fayllar (profil şəkli): hələlik serverin diski
+        services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+
         // "İndi saat neçədir?" — testlərdə saxta vaxt vermək üçün birbaşa DateTime.UtcNow yox, TimeProvider
         services.AddSingleton(TimeProvider.System);
 
@@ -47,6 +53,10 @@ public static class DependencyInjection
             .ValidateOnStart();
         // Typed HttpClient: IHttpClientFactory soket bağlantılarını özü idarə edir
         services.AddHttpClient<ITmdbClient, TmdbClient>(client => client.Timeout = TimeSpan.FromSeconds(10));
+
+        // IMDb reytinqi (OMDb): açar məcburi deyil (user-secrets: Omdb:ApiKey)
+        services.Configure<OmdbOptions>(configuration.GetSection(OmdbOptions.SectionName));
+        services.AddHttpClient<IImdbRatingClient, OmdbClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 
         return services;
     }

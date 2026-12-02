@@ -5,7 +5,7 @@ export const titleRef = (i: number, name = `Film ${i}`): TitleRefDto =>
 
 export const profile = (overrides: Partial<ProfileDto> = {}): ProfileDto => ({
   userName: 'nigar', displayName: 'Nigar', bio: null, avatarUrl: null, ratedCount: 12, followers: 3, following: 4,
-  favorites: [], isMe: false, isDiscoverable: null, isFollowing: false, match: null, ...overrides,
+  favorites: [], isMe: false, isDiscoverable: null, isFollowing: false, match: null, link: null, thisYearCount: 0, ...overrides,
 })
 
 export const rated = (i: number, rating = 4): RatedTitleDto =>

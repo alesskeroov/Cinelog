@@ -25,7 +25,7 @@ export function TitleReviews({ titleId }: { titleId: string }) {
         {items.map(r => (
           <li key={r.logId} className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-2 flex items-center gap-3">
-              <Avatar name={r.user.displayName} size="sm" />
+              <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="sm" />
               <Link to={`/u/${r.user.userName}`} className="font-medium hover:underline">{r.user.displayName}</Link>
               {user?.userName.toLowerCase() === r.user.userName.toLowerCase() && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>

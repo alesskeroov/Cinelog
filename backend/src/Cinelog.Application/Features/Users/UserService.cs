@@ -1,8 +1,12 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common;
 using Cinelog.Application.Common.Exceptions;
+using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Matching;
+using Cinelog.Application.Features.Moderation;
+using Cinelog.Application.Features.Notifications;
 using Cinelog.Domain.Entities;
+using Cinelog.Domain.Enums;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +18,21 @@ public sealed class UserService(
     IMatchingQueries matching,
     ICurrentUser currentUser,
     TimeProvider time,
-    IValidator<SetFavoritesRequest> favoritesValidator)
+    IValidator<SetFavoritesRequest> favoritesValidator,
+    IValidator<ChangePasswordRequest> passwordValidator,
+    IPasswordHasher passwordHasher,
+    IFileStorage storage,
+    NotificationService notifications,
+    IChatNotifier notifier)
 {
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
     private const string UserNotFound = "İstifadəçi tapılmadı.";
+    private const int SearchMinLength = 2;
+    private const int SearchMaxLength = 50;
+    private const int SearchLimit = 20;
+    private const int FollowPageSize = 30;
+    private const int ReviewsPageSize = 20;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -27,9 +41,15 @@ public sealed class UserService(
         var user = await FindUserAsync(userName, ct);
         var me = currentUser.Id;
         var isMe = me == user.Id;
+        if (me is { } m && !isMe && await db.IsBlockedAsync(m, user.Id, ct))
+            throw new NotFoundException(UserNotFound);   // blok: bir-birini heç yerdə görmürlər
 
         var ratedCount = await db.LogEntries
             .Where(l => l.UserId == user.Id && l.Rating != null)
+            .Select(l => l.TitleId).Distinct().CountAsync(ct);
+        var yearStart = new DateTime(Now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var thisYear = await db.LogEntries
+            .Where(l => l.UserId == user.Id && l.Rating != null && l.CreatedAt >= yearStart)
             .Select(l => l.TitleId).Distinct().CountAsync(ct);
         var followers = await db.Follows.CountAsync(f => f.FolloweeId == user.Id, ct);
         var following = await db.Follows.CountAsync(f => f.FollowerId == user.Id, ct);
@@ -38,40 +58,229 @@ public sealed class UserService(
             .Select(f => new TitleRefDto(f.Title.Id, f.Title.TmdbId, f.Title.MediaType, f.Title.Name, f.Title.PosterPath, f.Title.ReleaseYear))
             .ToListAsync(ct);
 
-        bool? isFollowing = null;
+        bool? isFollowing = null, followsYou = null, canMessage = null;
+        Guid? conversationId = null;
         ProfileMatchDto? match = null;
         if (me is { } viewer && !isMe)
         {
             isFollowing = await db.Follows.AnyAsync(f => f.FollowerId == viewer && f.FolloweeId == user.Id, ct);
+            followsYou = await db.Follows.AnyAsync(f => f.FollowerId == user.Id && f.FolloweeId == viewer, ct);
             var pair = await matching.GetPairAsync(viewer, user.Id, ct);
             var shared = await matching.GetSharedTitlesAsync(viewer, [user.Id], SharedOnProfile, ct);
             match = new ProfileMatchDto(
                 pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null,
                 pair.SharedCount,
                 shared.Select(s => new SharedTitleDto(MatchService.ToTitleRef(s), s.MyRating, s.TheirRating)).ToList());
+
+            // "Mesaj yaz": mövcud söhbət (mənə görünən), qarşılıqlı izləmə və ya sorğu şərtləri
+            var (low, high) = viewer.CompareTo(user.Id) < 0 ? (viewer, user.Id) : (user.Id, viewer);
+            conversationId = await db.Conversations
+                .Where(c => c.UserLowId == low && c.UserHighId == high)
+                .Where(c => !(c.Status == ConversationStatus.Request && c.DeclinedAt != null && c.InitiatorId != viewer))
+                .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
+            var viewerDiscoverable = await db.Users.Where(u => u.Id == viewer).Select(u => u.IsDiscoverable).FirstAsync(ct);
+            canMessage = conversationId is not null
+                || (isFollowing == true && followsYou == true)
+                || (viewerDiscoverable && user.IsDiscoverable && pair.SharedCount >= MatchingRules.MinSharedTitles
+                    && (pair.Percent ?? 0) >= ConversationService.MinRequestPercent);
         }
 
+        var bannerPath = user.BannerTitleId is { } bannerId
+            ? await db.Titles.Where(t => t.Id == bannerId).Select(t => t.BackdropPath).FirstOrDefaultAsync(ct)
+            : null;
+        var topGenres = (await PersonStats.LoadTopGenresAsync(db, [user.Id], ct)).GetValueOrDefault(user.Id) ?? [];
+        var look = new ProfileLookDto(bannerPath, user.BannerTitleId, user.AccentColor, topGenres);
+
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
-            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match);
+            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
+            user.Link, thisYear, look);
     }
 
-    /// <summary>Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), yenidən köhnəyə.</summary>
-    public async Task<PagedResult<RatedTitleDto>> GetRatingsAsync(string userName, int page, CancellationToken ct)
+    /// <summary>
+    /// Ad və ya istifadəçi adı ilə axtarış (böyük/kiçik hərf fərqi yoxdur).
+    /// Özün, gizli ("Kəşfdə görün" söndürülüb) və bloklu istifadəçilər çıxmır. Tam uyğun ad birinci gəlir.
+    /// </summary>
+    public async Task<IReadOnlyList<UserSearchResultDto>> SearchAsync(string? query, CancellationToken ct)
+    {
+        var term = (query ?? string.Empty).Trim();
+        if (term.Length is < SearchMinLength or > SearchMaxLength)
+            throw new ValidationException([new ValidationFailure("q", $"Axtarış {SearchMinLength}–{SearchMaxLength} simvol olmalıdır.")]);
+
+        var me = currentUser.RequiredId;
+        var lower = term.ToLowerInvariant();
+        var users = await db.Users.AsNoTracking()
+            .Where(u => u.Id != me && u.IsDiscoverable)
+            .Where(u => u.UserName.ToLower().Contains(lower) || u.DisplayName.ToLower().Contains(lower))
+            .Where(u => !db.Blocks.Any(b => (b.BlockerId == me && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == me)))
+            .OrderBy(u => u.UserName.ToLower() == lower ? 0 : u.UserName.ToLower().StartsWith(lower) ? 1 : 2)
+            .ThenBy(u => u.UserName)
+            .Take(SearchLimit)
+            .Select(u => new { u.Id, Summary = new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl) })
+            .ToListAsync(ct);
+
+        var stats = await PersonStats.LoadAsync(db, users.Select(u => u.Id).ToList(), ct);
+        var results = new List<UserSearchResultDto>(users.Count);
+        foreach (var user in users)   // ən çox 20 nəfər: hər biri üçün kiçik bir SQL
+        {
+            var pair = await matching.GetPairAsync(me, user.Id, ct);
+            var s = stats.GetValueOrDefault(user.Id);
+            results.Add(new UserSearchResultDto(user.Summary,
+                pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null, pair.SharedCount,
+                s?.Bio, s?.RatedCount ?? 0, s?.Followers ?? 0, s?.Look, s?.Favorites));
+        }
+        return results;
+    }
+
+    /// <summary>
+    /// Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), seçilmiş sıralama ilə.
+    /// Hər sıralamanın sonunda CreatedAt və Id var ki, bərabər dəyərlərdə səhifələr arasında sıra dəyişməsin.
+    /// </summary>
+    public async Task<PagedResult<RatedTitleDto>> GetRatingsAsync(string userName, int page, RatingsSort sort, CancellationToken ct)
     {
         page = Math.Max(1, page);
         var user = await FindUserAsync(userName, ct);
+        if (currentUser.Id is { } me && me != user.Id && await db.IsBlockedAsync(me, user.Id, ct))
+            throw new NotFoundException(UserNotFound);
 
-        var rows = await db.LogEntries.AsNoTracking()
+        var latest = db.LogEntries.AsNoTracking()
             .Where(l => l.UserId == user.Id)
-            .Where(l => !db.LogEntries.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId && x.CreatedAt > l.CreatedAt))
-            .OrderByDescending(l => l.CreatedAt)
+            .Where(l => !db.LogEntries.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId && x.CreatedAt > l.CreatedAt));
+
+        // Qiymətsiz / ili bilinməyən filmlər həmişə sonda (null-lar ayrıca sıralanır)
+        var ordered = sort switch
+        {
+            RatingsSort.Oldest => latest.OrderBy(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.RatingHigh => latest.OrderBy(l => l.Rating == null).ThenByDescending(l => l.Rating)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.RatingLow => latest.OrderBy(l => l.Rating == null).ThenBy(l => l.Rating)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.ReleaseNewest => latest.OrderBy(l => l.Title.ReleaseYear == null).ThenByDescending(l => l.Title.ReleaseYear)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.ReleaseOldest => latest.OrderBy(l => l.Title.ReleaseYear == null).ThenBy(l => l.Title.ReleaseYear)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.Name => latest.OrderBy(l => l.Title.Name).ThenBy(l => l.Id),
+            _ => latest.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id),
+        };
+
+        var rows = await ordered
             .Skip((page - 1) * RatingsPageSize).Take(RatingsPageSize + 1)   // +1: növbəti səhifə varmı?
             .Select(l => new RatedTitleDto(
-                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear,
+                    l.Title.BackdropPath),
                 l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt))
             .ToListAsync(ct);
 
         return new PagedResult<RatedTitleDto>(rows.Take(RatingsPageSize).ToList(), page, rows.Count > RatingsPageSize);
+    }
+
+    /// <summary>İzləyicilər (followers=true) və ya izlədikləri. Baxan şəxslə bloklu olanlar görünmür.</summary>
+    public async Task<PagedResult<FollowUserDto>> GetFollowListAsync(string userName, bool followers, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var viewer = currentUser.Id;
+
+        var ids = followers
+            ? db.Follows.Where(f => f.FolloweeId == user.Id).OrderByDescending(f => f.CreatedAt).Select(f => f.FollowerId)
+            : db.Follows.Where(f => f.FollowerId == user.Id).OrderByDescending(f => f.CreatedAt).Select(f => f.FolloweeId);
+
+        var rows = await ids
+            .Join(db.Users, id => id, u => u.Id, (id, u) => u)
+            .Where(u => viewer == null || !db.Blocks.Any(b =>
+                (b.BlockerId == viewer && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == viewer)))
+            .Skip((page - 1) * FollowPageSize).Take(FollowPageSize + 1)
+            .Select(u => new FollowUserDto(
+                new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), u.Bio,
+                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id)))
+            .ToListAsync(ct);
+
+        return new PagedResult<FollowUserDto>(rows.Take(FollowPageSize).ToList(), page, rows.Count > FollowPageSize);
+    }
+
+    /// <summary>İstifadəçinin mətni olan rəyləri (yenidən köhnəyə).</summary>
+    public async Task<PagedResult<UserReviewDto>> GetUserReviewsAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id && l.Review != null)
+            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Skip((page - 1) * ReviewsPageSize).Take(ReviewsPageSize + 1)
+            .Select(l => new UserReviewDto(l.Id,
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+            .ToListAsync(ct);
+        return new PagedResult<UserReviewDto>(rows.Take(ReviewsPageSize).ToList(), page, rows.Count > ReviewsPageSize);
+    }
+
+    public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
+    {
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link);   // səhv → DomainException → 400
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Parolu dəyişir (hazırkı parol düzgün olmalıdır). Digər cihazlardakı sessiyalar açıq qalır.</summary>
+    public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct)
+    {
+        await passwordValidator.ValidateAndThrowAsync(request, ct);
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        if (!passwordHasher.Verify(user, request.CurrentPassword, out _))
+            throw new ValidationException([new ValidationFailure("currentPassword", "Hazırkı parol səhvdir.")]);
+        user.ChangePasswordHash(passwordHasher.Hash(user, request.NewPassword));
+        await db.SaveChangesAsync(ct);
+    }
+
+    public const long AvatarMaxBytes = 1024 * 1024;
+
+    /// <summary>
+    /// Profil şəkli. Brauzerin dediyi tipə yox, faylın ilk baytlarına baxırıq (JPEG/PNG/WebP) —
+    /// şəkil adı altında başqa fayl yükləmək olmasın. Köhnə şəkil silinir.
+    /// </summary>
+    public async Task<AvatarDto> SetAvatarAsync(Stream content, long length, CancellationToken ct)
+    {
+        if (length is <= 0 or > AvatarMaxBytes)
+            throw new ValidationException([new ValidationFailure("file", "Şəkil 1 MB-dan böyük ola bilməz.")]);
+
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, ct);
+        var extension = DetectImage(buffer.GetBuffer().AsSpan(0, (int)buffer.Length))
+            ?? throw new ValidationException([new ValidationFailure("file", "Yalnız JPG, PNG və ya WebP şəkil yükləmək olar.")]);
+
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        buffer.Position = 0;
+        var url = await storage.SaveAsync(buffer, "avatars", extension, ct);
+        var old = user.AvatarUrl;
+        user.SetAvatar(url);
+        await db.SaveChangesAsync(ct);
+        await storage.DeleteAsync(old, ct);
+        return new AvatarDto(url);
+    }
+
+    public async Task RemoveAvatarAsync(CancellationToken ct)
+    {
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        var old = user.AvatarUrl;
+        user.SetAvatar(null);
+        await db.SaveChangesAsync(ct);
+        await storage.DeleteAsync(old, ct);
+    }
+
+    private static string? DetectImage(ReadOnlySpan<byte> b)
+    {
+        if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return "jpg";
+        if (b.Length >= 8 && b[..8].SequenceEqual((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return "png";
+        if (b.Length >= 12 && b[..4].SequenceEqual("RIFF"u8) && b[8..12].SequenceEqual("WEBP"u8)) return "webp";
+        return null;
+    }
+
+    /// <summary>Profil mövcuddur və baxan şəxslə blok yoxdur.</summary>
+    private async Task<User> FindVisibleUserAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindUserAsync(userName, ct);
+        if (currentUser.Id is { } me && me != user.Id && await db.IsBlockedAsync(me, user.Id, ct))
+            throw new NotFoundException(UserNotFound);
+        return user;
     }
 
     /// <summary>İzlə. Artıq izləyirsənsə, heç nə dəyişmir (təkrar klik xəta vermir).</summary>
@@ -79,10 +288,13 @@ public sealed class UserService(
     {
         var me = currentUser.RequiredId;
         var target = await FindUserAsync(userName, ct);
+        if (await db.IsBlockedAsync(me, target.Id, ct)) throw new NotFoundException(UserNotFound);
         if (await db.Follows.AnyAsync(f => f.FollowerId == me && f.FolloweeId == target.Id, ct)) return;
 
         db.Follows.Add(Follow.Create(me, target.Id, Now));   // özünü izləmək → DomainException → 400
+        await notifications.UpsertAsync(target.Id, me, NotificationType.NewFollower, null, ct);
         await db.SaveChangesAsync(ct);
+        await notifier.CountsChangedAsync(target.Id, ct);
     }
 
     public async Task UnfollowAsync(string userName, CancellationToken ct)
@@ -116,6 +328,25 @@ public sealed class UserService(
         var me = currentUser.RequiredId;
         var user = await db.Users.FirstAsync(u => u.Id == me, ct);
         user.SetDiscoverable(request.IsDiscoverable);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Profil görünüşü. Banner yalnız istifadəçinin özünün qeyd etdiyi və geniş kadrı (backdrop) olan filmdən ola bilər:
+    /// beləcə banner həm zövqü göstərir, həm də kənar/uyğunsuz şəkil seçmək mümkün olmur.
+    /// </summary>
+    public async Task UpdateAppearanceAsync(UpdateAppearanceRequest request, CancellationToken ct)
+    {
+        var me = currentUser.RequiredId;
+        if (request.BannerTitleId is { } titleId)
+        {
+            var ok = await db.LogEntries.AnyAsync(l => l.UserId == me && l.TitleId == titleId && l.Title.BackdropPath != null, ct);
+            if (!ok)
+                throw new ValidationException([new ValidationFailure("bannerTitleId", "Banner üçün qeyd etdiyin və kadrı olan filmi seç.")]);
+        }
+
+        var user = await db.Users.FirstAsync(u => u.Id == me, ct);
+        user.SetAppearance(request.BannerTitleId, request.AccentColor);
         await db.SaveChangesAsync(ct);
     }
 

@@ -1,11 +1,25 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { useAuth } from '@/auth/useAuth'
 import { DiscoverPage } from '@/pages/DiscoverPage'
+import { FeedPage } from '@/pages/FeedPage'
+import { LandingPage } from '@/pages/LandingPage'
+import { ListEditorPage } from '@/pages/ListEditorPage'
+import { ListPage } from '@/pages/ListPage'
+import { ListsPage } from '@/pages/ListsPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MessagesPage } from '@/pages/MessagesPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
+import { ProfileFilms } from '@/pages/profile/ProfileFilms'
+import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
+import { ProfileLists } from '@/pages/profile/ProfileLists'
+import { ProfileOverview } from '@/pages/profile/ProfileOverview'
+import { ProfileReviews } from '@/pages/profile/ProfileReviews'
+import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
+import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { TitlePage } from '@/pages/TitlePage'
@@ -15,16 +29,38 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route index element={<HomeGate />} />
       <Route element={<AppShell />}>
-        <Route index element={<RequireAuth><DiscoverPage /></RequireAuth>} />
+        <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
+        <Route path="lists" element={<ListsPage />} />
+        <Route path="lists/new" element={<RequireAuth><ListEditorPage /></RequireAuth>} />
+        <Route path="lists/:id" element={<ListPage />} />
+        <Route path="lists/:id/edit" element={<RequireAuth><ListEditorPage /></RequireAuth>} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-        <Route path="messages" element={<RequireAuth><ComingSoonPage titleKey="nav.messages" /></RequireAuth>} />
+        <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
-        <Route path="u/:userName" element={<ProfilePage />} />
+        <Route path="u/:userName" element={<ProfilePage />}>
+          <Route index element={<ProfileOverview />} />
+          <Route path="films" element={<ProfileFilms />} />
+          <Route path="reviews" element={<ProfileReviews />} />
+          <Route path="lists" element={<ProfileLists />} />
+          <Route path="watchlist" element={<ProfileWatchlist />} />
+          <Route path="followers" element={<ProfileFollowList kind="followers" />} />
+          <Route path="following" element={<ProfileFollowList kind="following" />} />
+        </Route>
+        <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )
+}
+
+/** Ana səhifə: qonaq → tanıtım səhifəsi, daxil olmuş istifadəçi → lent (menyu ilə). */
+function HomeGate() {
+  const { status } = useAuth()
+  return status === 'authenticated' ? <AppShell><FeedPage /></AppShell> : <LandingPage />
 }

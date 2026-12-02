@@ -38,7 +38,7 @@ describe('OnboardingPage', () => {
     const next = screen.getByRole('button', { name: 'Davam et' })
     await waitFor(() => expect(next).toBeEnabled())
     await user.click(next)
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/discover$/))
   })
 
   it('has a later link', async () => {
@@ -46,7 +46,7 @@ describe('OnboardingPage', () => {
 
     await userEvent.setup().click(await screen.findByRole('link', { name: 'Sonra' }))
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/discover$/))
   })
 
   it('shows error when popular titles fail', async () => {
