@@ -1,0 +1,23 @@
+import { useQuery } from '@tanstack/react-query'
+import { apiFetch, type ApiError } from './client'
+import type { TonightDto } from './types'
+
+export type TonightType = 'all' | 'movie' | 'tv' | 'anime'
+export type TonightFilters = { type: TonightType; genre: number | null; decade: number | null }
+
+export function tonightQuery(f: TonightFilters): string {
+  const params = new URLSearchParams({ type: f.type })
+  if (f.genre != null) params.set('genre', String(f.genre))
+  if (f.decade != null) params.set('decade', String(f.decade))
+  return params.toString()
+}
+
+/** Çarxın namizədləri. Hər açılışda təzə: watchlist və təsadüfi seçim dəyişə bilər. */
+export function useTonight(f: TonightFilters) {
+  return useQuery<TonightDto, ApiError>({
+    queryKey: ['tonight', f],
+    queryFn: ({ signal }) => apiFetch(`/api/me/tonight?${tonightQuery(f)}`, { signal }),
+    staleTime: 0,
+    refetchOnWindowFocus: false,   // fırlanma zamanı çarx dəyişməsin
+  })
+}

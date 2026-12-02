@@ -1937,6 +1937,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                    genre?: number;
+                    decade?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TonightDto"];
+                        "application/json": components["schemas"]["TonightDto"];
+                        "text/json": components["schemas"]["TonightDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -3575,6 +3627,27 @@ export interface components {
             posterPath: null | string;
             /** Format: double */
             tmdbRating?: null | number;
+        };
+        TonightCandidateDto: {
+            /** Format: uuid */
+            titleId: null | string;
+            /** Format: int32 */
+            tmdbId: null | number;
+            mediaType: components["schemas"]["MediaType"];
+            isAnime: boolean;
+            name: string;
+            /** Format: int32 */
+            releaseYear: null | number;
+            posterPath: null | string;
+            genreIds: number[];
+            /** Format: int32 */
+            matchPercent?: null | number;
+            /** Format: int32 */
+            likedByCount?: null | number;
+        };
+        TonightDto: {
+            source: string;
+            items: components["schemas"]["TonightCandidateDto"][];
         };
         UpdateAppearanceRequest: {
             /** Format: uuid */
