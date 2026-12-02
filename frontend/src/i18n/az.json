@@ -14,7 +14,8 @@
     "login": "Daxil ol",
     "profileOf": "Profil",
     "home": "Lent",
-    "lists": "Siyahılar"
+    "lists": "Siyahılar",
+    "notifications": "Bildirişlər"
   },
   "theme": {
     "toDark": "Qaranlıq tema",
@@ -398,7 +399,9 @@
     "allMatches": "Hamısı",
     "popular": "Populyar",
     "newReleases": "Yeni çıxanlar",
-    "newReleasesHint": "Hazırda kinoteatrlarda"
+    "newReleasesHint": "Hazırda kinoteatrlarda",
+    "prev": "Əvvəlki filmlər",
+    "next": "Növbəti filmlər"
   },
   "landing": {
     "title": "Film zövqünə uyğun insanları tap",
@@ -496,5 +499,14 @@
       "newName": "Yeni siyahının adı",
       "create": "Yarat və əlavə et"
     }
+  },
+  "notifications": {
+    "title": "Bildirişlər",
+    "newFollower": "səni izləməyə başladı",
+    "requestAccepted": "mesaj sorğunu qəbul etdi",
+    "followBack": "Geri izlə",
+    "empty": "Hələ bildiriş yoxdur.",
+    "loadMore": "Daha çox",
+    "unreadCount": "{{count}} oxunmamış bildiriş"
   }
 }

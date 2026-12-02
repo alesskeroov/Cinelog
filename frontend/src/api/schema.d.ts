@@ -1787,6 +1787,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfNotificationDto"];
+                        "application/json": components["schemas"]["PagedResultOfNotificationDto"];
+                        "text/json": components["schemas"]["PagedResultOfNotificationDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports": {
         parameters: {
             query?: never;
@@ -2893,6 +2965,8 @@ export interface components {
             pendingRequests: number;
             /** Format: int32 */
             unreadMessages: number;
+            /** Format: int32 */
+            unreadNotifications: number;
         };
         CreateListRequest: {
             name: string;
@@ -3086,6 +3160,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        NotificationActorDto: {
+            userName: string;
+            displayName: null | string;
+            avatarUrl: null | string;
+            isFollowing: boolean;
+        };
+        NotificationDto: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            actor: components["schemas"]["NotificationActorDto"];
+            /** Format: uuid */
+            conversationId: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            isRead: boolean;
+        };
         PagedResultOfFeedItemDto: {
             items: components["schemas"]["FeedItemDto"][];
             /** Format: int32 */
@@ -3106,6 +3197,12 @@ export interface components {
         };
         PagedResultOfMatchDto: {
             items: components["schemas"]["MatchDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfNotificationDto: {
+            items: components["schemas"]["NotificationDto"][];
             /** Format: int32 */
             page: number;
             hasMore: boolean;

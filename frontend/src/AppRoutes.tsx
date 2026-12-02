@@ -10,6 +10,7 @@ import { ListPage } from '@/pages/ListPage'
 import { ListsPage } from '@/pages/ListsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MessagesPage } from '@/pages/MessagesPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
 import { ProfileFilms } from '@/pages/profile/ProfileFilms'
@@ -40,6 +41,7 @@ export function AppRoutes() {
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
         <Route path="u/:userName" element={<ProfilePage />}>
           <Route index element={<ProfileOverview />} />

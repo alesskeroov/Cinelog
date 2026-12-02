@@ -35,6 +35,7 @@ export function useToggleFollow(userName: string) {
     onSuccess: () => Promise.all([
       client.invalidateQueries({ queryKey: ['profile'] }),
       client.invalidateQueries({ queryKey: ['feed'] }),   // lent izlədiklərinə görədir
+      client.invalidateQueries({ queryKey: ['notifications'] }),   // "Geri izlə" düyməsi
     ]),
   })
 }

@@ -5,7 +5,7 @@ import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
-import { navItems } from './navItems'
+import { badgeCount, navItems } from './navItems'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
@@ -13,7 +13,6 @@ import { UserMenu } from './UserMenu'
 export function Sidebar() {
   const { t } = useTranslation()
   const counts = useCounts()
-  const unread = (counts.data?.pendingRequests ?? 0) + (counts.data?.unreadMessages ?? 0)
   const { status, user } = useAuth()
 
   return (
@@ -21,19 +20,22 @@ export function Sidebar() {
       <Link to="/" className="mb-8 px-3"><Logo /></Link>
 
       <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-        {navItems(user?.userName).map(({ to, labelKey, icon: Icon, end }) => (
+        {navItems(user?.userName).map(({ to, labelKey, icon: Icon, end, badge }) => {
+          const count = badgeCount(badge, counts.data)
+          return (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => cn(
             'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:text-foreground',
             isActive && 'bg-card text-foreground',
           )}>
             <Icon className="size-5" />
             {t(labelKey)}
-            {to === '/messages' && unread > 0 && (' ')}
-            {to === '/messages' && unread > 0 && (
-              <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-semibold text-brand-foreground">{unread}</span>
+            {count > 0 && (' ')}
+            {count > 0 && (
+              <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-semibold text-brand-foreground">{count}</span>
             )}
           </NavLink>
-        ))}
+          )
+        })}
       </nav>
 
       <div className="mt-auto flex flex-col gap-2">
