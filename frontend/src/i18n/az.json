@@ -277,6 +277,18 @@
     "step2Text": "Reytinqlərinə görə hər kəslə uyğunluq faizin hesablanır.",
     "step3": "Tanış ol",
     "step3Text": "Uyğun insanların profilinə bax, izlə və söhbətə başla.",
-    "cta": "Hazırsan? Bir dəqiqədə başla."
+    "cta": "Hazırsan? Bir dəqiqədə başla.",
+    "titleStart": "Film zövqünə",
+    "titleAccent": "uyğun insanları",
+    "titleEnd": "tap",
+    "tagline": "Qiymətləndir, uyğunluğunu gör, tanış ol.",
+    "demoTitle": "Özün sına",
+    "demoText": "Bu filmlərə ulduz ver: Cinelog uyğunluğu belə hesablayır.",
+    "demoProgress": "{{count}} / 3",
+    "demoSample": "Nümunə nəticə",
+    "demoMatch": "ən yüksək uyğunluq",
+    "demoHint": "Demo nümunədir. Qeydiyyatdan sonra real insanlarla uyğunluğunu görəcəksən.",
+    "demoCta": "Real uyğunluqlarını gör",
+    "sharedFilms": "{{count}} ortaq film"
   }
 }

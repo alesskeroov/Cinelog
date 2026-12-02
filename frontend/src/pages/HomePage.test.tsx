@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { titleRef } from '@/test/fixtures/profile'
@@ -13,6 +14,25 @@ describe('Home', () => {
     expect(screen.getAllByRole('link', { name: 'Qeydiyyatdan keç' })[0]).toHaveAttribute('href', '/register')
     expect(screen.getAllByRole('link', { name: 'Daxil ol' })[0]).toHaveAttribute('href', '/login')
     expect(screen.queryByRole('navigation', { name: 'Əsas menyu' })).not.toBeInTheDocument()
+  })
+
+  it('guests can try the demo with real popular titles', async () => {
+    server.use(http.get('/api/titles/popular', () => HttpResponse.json([
+      { tmdbId: 1, mediaType: 'Movie', name: 'Dune', releaseYear: 2024, posterPath: null },
+      { tmdbId: 2, mediaType: 'TvShow', name: 'Naruto', releaseYear: 2002, posterPath: null },
+      { tmdbId: 3, mediaType: 'Movie', name: 'Stalker', releaseYear: 1979, posterPath: null },
+    ])))
+    renderApp('/')
+    const user = userEvent.setup()
+
+    const demo = await screen.findByRole('region', { name: 'Özün sına' })
+    expect(within(demo).getByText('0 / 3')).toBeInTheDocument()
+    for (const name of ['Dune', 'Naruto', 'Stalker'])
+      await user.click(within(within(demo).getByRole('group', { name })).getByRole('button', { name: '5 ulduz' }))
+
+    expect(within(demo).getByText('3 / 3')).toBeInTheDocument()
+    expect(within(demo).getByText('Nümunə nəticə')).toBeInTheDocument()
+    expect(within(demo).getByRole('link', { name: 'Real uyğunluqlarını gör' })).toHaveAttribute('href', '/register')
   })
 
   it('logged-in users see the feed of people they follow', async () => {
