@@ -2,6 +2,7 @@ using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Users;
+using Cinelog.Application.Features.Watchlist;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,8 +11,32 @@ namespace Cinelog.Api.Controllers;
 [ApiController]
 [Route("api/me")]
 [Authorize]
-public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation, ListService lists) : ControllerBase
+public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation, ListService lists, WatchlistService watchlist) : ControllerBase
 {
+    /// <summary>Bu film mənim "İzləyəcəyəm" siyahımdadırmı.</summary>
+    [HttpGet("watchlist/{titleId:guid}")]
+    [ProducesResponseType<WatchlistStatusDto>(StatusCodes.Status200OK)]
+    public Task<WatchlistStatusDto> WatchlistStatus(Guid titleId, CancellationToken ct) => watchlist.GetStatusAsync(titleId, ct);
+
+    /// <summary>"İzləyəcəyəm"ə əlavə et (təkrar çağırış xəta vermir).</summary>
+    [HttpPut("watchlist/{titleId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddToWatchlist(Guid titleId, CancellationToken ct)
+    {
+        await watchlist.AddAsync(titleId, ct);
+        return NoContent();
+    }
+
+    /// <summary>"İzləyəcəyəm"dən çıxar (yoxdursa da 204).</summary>
+    [HttpDelete("watchlist/{titleId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RemoveFromWatchlist(Guid titleId, CancellationToken ct)
+    {
+        await watchlist.RemoveAsync(titleId, ct);
+        return NoContent();
+    }
+
     /// <summary>Öz siyahılarım. titleId verilibsə, hər birində o filmin olub-olmadığı ("Siyahıya əlavə et" dialoqu).</summary>
     [HttpGet("lists")]
     [ProducesResponseType<IReadOnlyList<MyListOptionDto>>(StatusCodes.Status200OK)]

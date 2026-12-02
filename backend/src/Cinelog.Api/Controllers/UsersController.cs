@@ -2,6 +2,7 @@ using Cinelog.Application.Common;
 using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Users;
+using Cinelog.Application.Features.Watchlist;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +10,7 @@ namespace Cinelog.Api.Controllers;
 
 [ApiController]
 [Route("api/users/{userName}")]
-public sealed class UsersController(UserService users, ModerationService moderation, ListService lists) : ControllerBase
+public sealed class UsersController(UserService users, ModerationService moderation, ListService lists, WatchlistService watchlist) : ControllerBase
 {
     /// <summary>Ad və ya istifadəçi adı ilə axtarış (yalnız daxil olmuş istifadəçilər üçün).</summary>
     [HttpGet("~/api/users/search")]
@@ -25,6 +26,14 @@ public sealed class UsersController(UserService users, ModerationService moderat
     [ProducesResponseType<ProfileDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<ProfileDto> Get(string userName, CancellationToken ct) => users.GetProfileAsync(userName, ct);
+
+    /// <summary>"İzləyəcəyəm" siyahısı (açıq), son əlavə olunanlar yuxarıda, 30-luq səhifələr.</summary>
+    [HttpGet("watchlist")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<WatchlistEntryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PagedResult<WatchlistEntryDto>> Watchlist(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        watchlist.GetUserWatchlistAsync(userName, page, ct);
 
     /// <summary>İstifadəçinin siyahıları: sahibi hamısını, başqası yalnız açıqları görür. 30-luq səhifələr.</summary>
     [HttpGet("lists")]
