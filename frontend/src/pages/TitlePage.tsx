@@ -49,7 +49,7 @@ export function TitlePage() {
         Telefon: bir sütun (poster → başlıq → panel → bölmələr).
         Planşet: poster | (başlıq, panel, bölmələr). Kompüter: poster | (başlıq, bölmələr) | panel — Letterboxd kimi.
       */}
-      <div className="relative grid items-start gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[12rem_minmax(0,1fr)_17rem]">
+      <div className="relative grid items-start gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8 xl:grid-cols-[12rem_minmax(0,1fr)_17rem]">
         <aside className="-mt-24 w-32 md:row-span-3 md:-mt-32 md:w-auto">
           <Poster path={data.posterPath} name={data.name} year={data.releaseYear} mediaType={data.mediaType}
             className="w-full shadow-xl ring-1 ring-border" />
@@ -66,12 +66,12 @@ export function TitlePage() {
           {details.isError && <p className="mt-4 text-sm text-muted-foreground">{t('title.detailsError')}</p>}
         </header>
 
-        <div className="flex flex-col gap-6 md:col-start-2 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:pt-4">
+        <div className="flex flex-col gap-6 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-4">
           <TitleActions titleId={data.id} logs={authenticated ? (myLogs.data ?? []) : null} onOpenLog={openLog} />
           <TitleRatings stats={stats.data} imdbId={extra?.imdbId} imdb={extra?.imdb} />
         </div>
 
-        <div className="min-w-0 md:col-start-2 lg:row-start-2">
+        <div className="min-w-0 md:col-start-2 xl:row-start-2">
           {extra && <TitleCredits title={data} details={extra} />}
         </div>
       </div>
