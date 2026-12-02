@@ -1,4 +1,5 @@
-import { Rss } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Rss } from 'lucide-react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useFeed } from '@/api/feed'
@@ -104,32 +105,47 @@ function TopMatches() {
   )
 }
 
+/** Avtomatik növbəti posterə keçmə aralığı (ms). */
+const AUTOPLAY_MS = 3500
+
 /**
- * Səhifənin başında soldan sağa fasiləsiz sürüşən sıra: hazırda kinoteatrlarda olan filmlər.
- * Sonsuz dövr üçün siyahı iki dəfə çəkilir (ikinci nüsxə ekran oxuyucudan və Tab-dan gizlidir).
- * Siçan üzərinə gələndə və ya klaviatura ilə fokusda dayanır; "hərəkəti azalt" ayarında adi sürüşən siyahıdır.
+ * Səhifənin başında hazırda kinoteatrlarda olan filmlərin sırası (karusel).
+ * Sol/sağ oxlar bir poster qədər sürüşdürür, sonda əvvələ qayıdır (dövr). Barmaqla/trackpad ilə də sürüşür.
+ * Özü də bir neçə saniyədən bir irəli gedir; siçan üzərində, fokusda və "hərəkəti azalt" ayarında dayanır.
  */
 function NewReleases() {
   const { t } = useTranslation()
   const nowPlaying = useNowPlaying()
   const { open, busyId } = useOpenTmdbTitle()
   const items = (nowPlaying.data ?? []).slice(0, 16)
+  const trackRef = useRef<HTMLUListElement>(null)
+  const pausedRef = useRef(false)
+
+  const step = useCallback((dir: 1 | -1) => {
+    const track = trackRef.current
+    const first = track?.firstElementChild as HTMLElement | null
+    if (!track || !first) return
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    const max = track.scrollWidth - track.clientWidth
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto'
+    // Kənardadırsa o biri başa keç — oxlar dövr edir
+    if (dir === 1 && track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior })
+    else if (dir === -1 && track.scrollLeft <= 2) track.scrollTo({ left: max, behavior })
+    else track.scrollBy({ left: dir * (first.offsetWidth + gap), behavior })
+  }, [])
+
+  useEffect(() => {
+    if (items.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => {
+      if (!pausedRef.current && !document.hidden) step(1)
+    }, AUTOPLAY_MS)
+    return () => window.clearInterval(id)
+  }, [items.length, step])
+
   if (items.length === 0) return null
 
-  const list = (copy: boolean) => (
-    <ul aria-hidden={copy || undefined} className={cn('flex shrink-0 gap-3 pr-3', copy && 'motion-reduce:hidden')}>
-      {items.map(item => (
-        <li key={item.tmdbId} className="w-28 shrink-0 sm:w-32">
-          <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId} tabIndex={copy ? -1 : undefined}
-            className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
-            <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
-              className="transition-transform group-hover:scale-[1.03]" />
-            <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
+  const arrow = 'absolute top-[calc(50%-0.75rem)] z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-md backdrop-blur-sm transition hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-brand'
 
   return (
     <section aria-labelledby="new-releases" className="min-w-0 lg:col-span-2">
@@ -137,12 +153,28 @@ function NewReleases() {
         <h2 id="new-releases" className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.newReleases')}</h2>
         <span className="text-xs text-muted-foreground">{t('feed.newReleasesHint')}</span>
       </div>
-      {/* Kənarlarda yumşaq solma: posterlər birdən kəsilmir */}
-      <div className="group/marquee overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] motion-reduce:overflow-x-auto">
-        <div className="flex w-max animate-marquee-reverse [animation-duration:60s] group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]">
-          {list(false)}
-          {list(true)}
-        </div>
+      <div className="relative"
+        onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
+        onFocus={() => { pausedRef.current = true }} onBlur={() => { pausedRef.current = false }}>
+        <ul ref={trackRef}
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {items.map(item => (
+            <li key={item.tmdbId} className="w-28 shrink-0 snap-start sm:w-32">
+              <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId}
+                className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
+                <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
+                  className="transition-transform group-hover:scale-[1.03]" />
+                <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" aria-label={t('feed.prev')} onClick={() => step(-1)} className={cn(arrow, 'left-2')}>
+          <ArrowLeft className="size-5" />
+        </button>
+        <button type="button" aria-label={t('feed.next')} onClick={() => step(1)} className={cn(arrow, 'right-2')}>
+          <ArrowRight className="size-5" />
+        </button>
       </div>
     </section>
   )
