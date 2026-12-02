@@ -1,7 +1,7 @@
-import { ExternalLink, Plus } from 'lucide-react'
+import { ExternalLink, Eye, Star } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useMyLogs } from '@/api/logs'
 import { errorMessage } from '@/api/problem'
 import { useTitle, useTitleDetails, useTitleStats } from '@/api/titles'
@@ -13,15 +13,15 @@ import { MyLogsList } from '@/components/MyLogsList'
 import { TitleReviews } from '@/components/TitleReviews'
 import { Poster } from '@/components/Poster'
 import { GenreChips, TitleCredits } from '@/components/title/TitleCredits'
-import { RatingHistogram, TitleRatings } from '@/components/title/TitleRatings'
-import { Button } from '@/components/ui/button'
+import { TitleActions } from '@/components/title/TitleActions'
+import { TitleRatings } from '@/components/title/TitleRatings'
+import { compactNumber } from '@/lib/displayNames'
 import { backdropUrl } from '@/lib/tmdbImage'
 
 export function TitlePage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
   const { status } = useAuth()
-  const navigate = useNavigate()
   const title = useTitle(id)
   const details = useTitleDetails(id)
   const stats = useTitleStats(id)
@@ -36,13 +36,7 @@ export function TitlePage() {
   const extra = details.data
   const backdrop = backdropUrl(data.backdropPath)
 
-  const onLog = () => {
-    if (!authenticated) {
-      navigate(`/login?next=${encodeURIComponent(`/titles/${id}`)}`)
-      return
-    }
-    setDialog({ open: true })
-  }
+  const openLog = (existing?: MyLogDto) => setDialog({ open: true, existing })
 
   return (
     <article>
@@ -51,44 +45,35 @@ export function TitlePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       </div>
 
-      <div className="relative -mt-24 grid gap-6 md:-mt-32 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
-        {/* Sol sütun: poster və əsas düymə */}
-        <aside className="flex gap-4 md:flex-col">
+      {/*
+        Telefon: bir sütun (poster → başlıq → panel → bölmələr).
+        Planşet: poster | (başlıq, panel, bölmələr). Kompüter: poster | (başlıq, bölmələr) | panel — Letterboxd kimi.
+      */}
+      <div className="relative grid items-start gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[12rem_minmax(0,1fr)_17rem]">
+        <aside className="-mt-24 w-32 md:row-span-3 md:-mt-32 md:w-auto">
           <Poster path={data.posterPath} name={data.name} year={data.releaseYear} mediaType={data.mediaType}
-            className="w-32 shrink-0 shadow-xl md:w-48" />
-          <div className="flex flex-1 flex-col justify-end gap-2 md:flex-none">
-            <Button onClick={onLog} className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
-              <Plus />{t('title.log')}
-            </Button>
-          </div>
+            className="w-full shadow-xl ring-1 ring-border" />
+          {stats.data && <PosterStats watched={stats.data.watchedCount} ratings={stats.data.ratingCount} />}
         </aside>
 
-        {/* Sağ sütun: başlıq, meta, reytinqlər, təsvir */}
-        <div className="min-w-0 md:pt-36">
+        <header className="min-w-0 md:col-start-2 md:pt-4">
           <h1 className="text-2xl font-semibold break-words md:text-4xl">{data.name}</h1>
           <MetaLine title={data} details={extra} />
           {extra && extra.directors.length > 0 && <People title={data} details={extra} />}
           {extra && extra.genres.length > 0 && <GenreChips genres={extra.genres} className="mt-3" />}
-
-          <div className="mt-5">
-            <TitleRatings stats={stats.data} imdb={extra?.imdb} myLogs={authenticated ? (myLogs.data ?? []) : null}
-              onRate={onLog} />
-          </div>
-
-          {data.overview && <p className="mt-6 max-w-2xl leading-relaxed text-muted-foreground">{data.overview}</p>}
-
+          {data.overview && <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">{data.overview}</p>}
           {extra && <ExternalLinks title={data} details={extra} />}
           {details.isError && <p className="mt-4 text-sm text-muted-foreground">{t('title.detailsError')}</p>}
-        </div>
-      </div>
+        </header>
 
-      <div className="mt-2 grid gap-8 md:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="min-w-0">
+        <div className="flex flex-col gap-6 md:col-start-2 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:pt-4">
+          <TitleActions titleId={data.id} logs={authenticated ? (myLogs.data ?? []) : null} onOpenLog={openLog} />
+          <TitleRatings stats={stats.data} imdbId={extra?.imdbId} imdb={extra?.imdb} />
+        </div>
+
+        <div className="min-w-0 md:col-start-2 lg:row-start-2">
           {extra && <TitleCredits title={data} details={extra} />}
         </div>
-        {stats.data && stats.data.ratingCount > 0 && (
-          <div className="md:mt-8"><RatingHistogram stats={stats.data} /></div>
-        )}
       </div>
 
       {authenticated && (
@@ -101,6 +86,23 @@ export function TitlePage() {
 
       <TitleReviews titleId={data.id} />
     </article>
+  )
+}
+
+/** Posterin altında: neçə nəfər izləyib, neçə qiymət var. */
+function PosterStats({ watched, ratings }: { watched: number; ratings: number }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-3 flex justify-center gap-4 text-xs text-muted-foreground">
+      <span className="inline-flex items-center gap-1" title={t('title.ratings.watched', { count: watched })}>
+        <Eye className="size-3.5 text-brand" aria-hidden />{compactNumber(watched)}
+        <span className="sr-only">{t('title.ratings.watched', { count: watched })}</span>
+      </span>
+      <span className="inline-flex items-center gap-1" title={t('title.ratings.count', { count: ratings })}>
+        <Star className="size-3.5 text-brand" aria-hidden />{compactNumber(ratings)}
+        <span className="sr-only">{t('title.ratings.count', { count: ratings })}</span>
+      </span>
+    </div>
   )
 }
 

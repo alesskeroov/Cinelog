@@ -152,7 +152,6 @@
       "genres": "Janrlar"
     },
     "castMore": "+{{count}}",
-    "detailsEmpty": "Əlavə məlumat yoxdur.",
     "detailsError": "Əlavə məlumat yüklənmədi.",
     "info": {
       "originalName": "Orijinal ad",
@@ -165,19 +164,18 @@
     "ratings": {
       "cinelog": "Cinelog",
       "imdb": "IMDb",
-      "mine": "Sənin qiymətin",
       "outOf5": "/5",
       "outOf10": "/10",
       "count_one": "{{count}} qiymət",
       "count_other": "{{count}} qiymət",
       "votes": "{{value}} səs",
       "noRatings": "Hələ qiymət yoxdur",
-      "notRated": "Qiymətləndirməmisən",
-      "rate": "Qiymətləndir",
       "watched_one": "{{count}} nəfər izləyib",
       "watched_other": "{{count}} nəfər izləyib",
       "distribution": "Qiymət paylanması",
-      "bar": "{{value}} ulduz: {{count}}"
+      "bar": "{{value}} ulduz: {{count}}",
+      "heading": "Qiymətlər",
+      "imdbMissing": "Reytinq yoxdur"
     },
     "jobs": {
       "Director": "Rejissor",
@@ -218,6 +216,19 @@
       "10766": "Teleserial",
       "10767": "Tok-şou",
       "10768": "Müharibə və siyasət"
+    },
+    "actions": {
+      "watch": "İzlədim",
+      "watched": "İzlədin",
+      "review": "Rəy yaz",
+      "reviewed": "Rəyin",
+      "share": "Paylaş",
+      "copied": "Kopyalandı",
+      "rate": "Qiymət ver",
+      "rated": "Qiymətin",
+      "logAgain": "Yenidən qeyd et / rəy yaz…",
+      "logFirst": "Tarix və rəylə qeyd et…",
+      "signIn": "Qeyd etmək üçün daxil ol"
     }
   },
   "log": {
