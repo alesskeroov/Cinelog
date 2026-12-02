@@ -13,7 +13,8 @@
     "profile": "Profil",
     "login": "Daxil ol",
     "profileOf": "Profil",
-    "home": "Lent"
+    "home": "Lent",
+    "lists": "Siyahılar"
   },
   "theme": {
     "toDark": "Qaranlıq tema",
@@ -105,7 +106,9 @@
       "films": "Filmlər",
       "reviews": "Rəylər",
       "followers": "İzləyicilər",
-      "following": "İzlədikləri"
+      "following": "İzlədikləri",
+      "lists": "Siyahılar",
+      "watchlist": "İzləyəcəyəm"
     },
     "stats": {
       "films": "Film",
@@ -128,7 +131,9 @@
       "releaseNewest": "Çıxış ili: yenidən",
       "releaseOldest": "Çıxış ili: köhnədən",
       "name": "Ad (A–Z)"
-    }
+    },
+    "listsEmpty": "Hələ siyahı yoxdur.",
+    "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -202,25 +207,24 @@
       "Creator": "Yaradıcı"
     },
     "genres": {
-      "28": "Döyüş",
       "12": "Macəra",
+      "14": "Fantaziya",
       "16": "Animasiya",
+      "18": "Dram",
+      "27": "Qorxu",
+      "28": "Döyüş",
       "35": "Komediya",
+      "36": "Tarix",
+      "37": "Vestern",
+      "53": "Triller",
       "80": "Cinayət",
       "99": "Sənədli",
-      "18": "Dram",
-      "10751": "Ailə",
-      "14": "Fantaziya",
-      "36": "Tarix",
-      "27": "Qorxu",
-      "10402": "Musiqi",
-      "9648": "Müəmma",
-      "10749": "Romantika",
       "878": "Elmi-fantastika",
-      "10770": "TV filmi",
-      "53": "Triller",
+      "9648": "Müəmma",
+      "10402": "Musiqi",
+      "10749": "Romantika",
+      "10751": "Ailə",
       "10752": "Müharibə",
-      "37": "Vestern",
       "10759": "Döyüş və macəra",
       "10762": "Uşaq",
       "10763": "Xəbər",
@@ -228,7 +232,8 @@
       "10765": "Elmi-fantastika və fantaziya",
       "10766": "Teleserial",
       "10767": "Tok-şou",
-      "10768": "Müharibə və siyasət"
+      "10768": "Müharibə və siyasət",
+      "10770": "TV filmi"
     },
     "actions": {
       "watch": "İzlədim",
@@ -241,7 +246,10 @@
       "rated": "Qiymətin",
       "logAgain": "Yenidən qeyd et / rəy yaz…",
       "logFirst": "Tarix və rəylə qeyd et…",
-      "signIn": "Qeyd etmək üçün daxil ol"
+      "signIn": "Qeyd etmək üçün daxil ol",
+      "watchlistAdd": "İzləyəcəyəm",
+      "watchlistRemove": "İzləyəcəklərimdədir",
+      "addToList": "Siyahıya əlavə et"
     }
   },
   "log": {
@@ -444,5 +452,49 @@
     "empty": "Bu süzgəclərə uyğun heç nə tapılmadı.",
     "more": "Daha çox",
     "tmdbRating": "TMDB reytinqi {{value}}"
+  },
+  "lists": {
+    "title": "Siyahılar",
+    "new": "Yeni siyahı",
+    "empty": "Hələ açıq siyahı yoxdur.",
+    "private": "Gizli",
+    "public": "Açıq",
+    "films_one": "{{count}} film",
+    "films_other": "{{count}} film",
+    "by": "Müəllif",
+    "edit": "Redaktə et",
+    "delete": "Sil",
+    "deleteTitle": "Siyahı silinsin?",
+    "deleteBody": "\"{{name}}\" və içindəki qeydlər həmişəlik silinəcək.",
+    "noItems": "Bu siyahıda hələ film yoxdur.",
+    "notFound": "Siyahı tapılmadı.",
+    "editor": {
+      "newTitle": "Yeni siyahı",
+      "editTitle": "Siyahını redaktə et",
+      "name": "Ad",
+      "description": "Açıqlama",
+      "visibility": "Hamı görə bilsin (açıq siyahı)",
+      "films": "Filmlər",
+      "addFilm": "Film axtar və əlavə et…",
+      "limitReached": "Siyahıda ən çox {{max}} film ola bilər.",
+      "notePlaceholder": "Qeyd (istəyə görə)",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "remove": "Çıxar",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "nameRequired": "Siyahının adı boş ola bilməz.",
+      "conflict": "Siyahı başqa yerdə dəyişib. Dəyişikliklərin saxlanmadı.",
+      "reload": "Yenidən yüklə",
+      "discardTitle": "Dəyişikliklər saxlanmasın?",
+      "discardBody": "Saxlanmamış dəyişikliklər itəcək.",
+      "discard": "Çıx"
+    },
+    "dialog": {
+      "title": "Siyahıya əlavə et",
+      "none": "Hələ siyahın yoxdur.",
+      "newName": "Yeni siyahının adı",
+      "create": "Yarat və əlavə et"
+    }
   }
 }

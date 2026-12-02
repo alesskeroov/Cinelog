@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { FeedPage } from '@/pages/FeedPage'
 import { LandingPage } from '@/pages/LandingPage'
+import { ListsPage } from '@/pages/ListsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MessagesPage } from '@/pages/MessagesPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
@@ -28,6 +29,7 @@ export function AppRoutes() {
         <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
+        <Route path="lists" element={<ListsPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
