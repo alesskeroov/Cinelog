@@ -24,6 +24,7 @@ public sealed class ConversationService(
 {
     public const int MinRequestPercent = 50;
     private const int PageSize = 50;
+    private const int MatchTitlesLimit = 4;
     private const string NotFound = "Söhbət tapılmadı.";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -58,7 +59,7 @@ public sealed class ConversationService(
             }
         }
 
-        await SendCoreAsync(conversation, request.Body, ct);
+        await SendCoreAsync(conversation, request.Body, request.TitleId, ct);
         return await GetAsync(conversation.Id, ct);
     }
 
@@ -79,14 +80,16 @@ public sealed class ConversationService(
     public async Task<MessageDto> SendAsync(Guid conversationId, SendMessageRequest request, CancellationToken ct)
     {
         var conversation = await FindVisibleAsync(conversationId, track: true, ct);
-        return await SendCoreAsync(conversation, request.Body, ct);
+        return await SendCoreAsync(conversation, request.Body, request.TitleId, ct);
     }
 
-    private async Task<MessageDto> SendCoreAsync(Conversation conversation, string body, CancellationToken ct)
+    private async Task<MessageDto> SendCoreAsync(Conversation conversation, string? body, Guid? titleId, CancellationToken ct)
     {
         var me = Me;
         var other = conversation.OtherOf(me);
         if (await db.IsBlockedAsync(me, other, ct)) throw new NotFoundException(NotFound);
+        if (titleId is { } tid && !await db.Titles.AnyAsync(t => t.Id == tid, ct))
+            throw new NotFoundException("Film tapılmadı.");
 
         var sentByMe = await db.Messages.CountAsync(m => m.ConversationId == conversation.Id && m.SenderId == me, ct);
         var mutual = await IsMutualFollowAsync(me, other, ct);
@@ -101,46 +104,94 @@ public sealed class ConversationService(
         if (accepted)
             await notifications.UpsertAsync(conversation.InitiatorId, me, NotificationType.RequestAccepted, conversation.Id, ct);
 
-        var message = Message.Create(conversation.Id, me, body, null, outcome == SendOutcome.Hidden, Now);
+        var message = Message.Create(conversation.Id, me, body, titleId, outcome == SendOutcome.Hidden, Now);
         db.Messages.Add(message);
         await MarkReadCoreAsync(conversation.Id, me, ct);   // öz mesajım oxunmuş sayılır
         await db.SaveChangesAsync(ct);
         if (accepted) await notifier.CountsChangedAsync(conversation.InitiatorId, ct);
 
-        var meName = await db.Users.Where(u => u.Id == me).Select(u => u.UserName).FirstAsync(ct);
+        var row = await LoadRowAsync(message.Id, ct);
         if (outcome == SendOutcome.Visible)
         {
-            await notifier.MessageReceivedAsync(other, ToDto(message, meName, isMine: false), ct);
+            await notifier.MessageReceivedAsync(other, MessageProjection.ToDto(row, other, false, null), ct);
             await notifier.CountsChangedAsync(other, ct);
         }
-        return ToDto(message, meName, isMine: true);
+        return await ToViewerDtoAsync(row, conversation, ct);
     }
 
-    /// <summary>Son mesajlar (köhnədən yeniyə). before: daha köhnələri yükləmək üçün.</summary>
-    public async Task<IReadOnlyList<MessageDto>> GetMessagesAsync(Guid conversationId, DateTime? before, CancellationToken ct)
+    /// <summary>
+    /// Son mesajlar (köhnədən yeniyə). before + beforeId: bu mesajdan köhnələri yükləmək üçün
+    /// (eyni anda göndərilmiş mesajlar Id ilə ayrılır — heç biri itmir).
+    /// </summary>
+    public async Task<IReadOnlyList<MessageDto>> GetMessagesAsync(Guid conversationId, DateTime? before, Guid? beforeId, CancellationToken ct)
     {
         var me = Me;
-        await FindVisibleAsync(conversationId, track: false, ct);
+        var conversation = await FindVisibleAsync(conversationId, track: false, ct);
 
-        var page = await db.Messages.AsNoTracking()
-            .Where(m => m.ConversationId == conversationId && (!m.IsHidden || m.SenderId == me))
-            .Where(m => before == null || m.SentAt < before)
-            .OrderByDescending(m => m.SentAt).ThenByDescending(m => m.Id)
-            .Take(PageSize)
-            .Join(db.Users, m => m.SenderId, u => u.Id,
-                (m, u) => new MessageDto(m.Id, m.ConversationId, u.UserName, m.Body, m.SentAt, m.SenderId == me))
+        var query = db.Messages.AsNoTracking()
+            .Where(m => m.ConversationId == conversationId && (!m.IsHidden || m.SenderId == me));
+        if (before is { } b)
+        {
+            var utc = DateTime.SpecifyKind(b.ToUniversalTime(), DateTimeKind.Utc);
+            query = beforeId is { } bid
+                ? query.Where(m => m.SentAt < utc || (m.SentAt == utc && m.Id.CompareTo(bid) < 0))
+                : query.Where(m => m.SentAt < utc);
+        }
+
+        var rows = await MessageProjection.Rows(db,
+                query.OrderByDescending(m => m.SentAt).ThenByDescending(m => m.Id).Take(PageSize))
             .ToListAsync(ct);
 
-        page.Reverse();
-        return page;
+        var otherRead = await LastReadAtAsync(conversationId, conversation.OtherOf(me), ct);
+        var show = MessageProjection.ShowReceipts(conversation);
+        return rows.AsEnumerable().Reverse().Select(r => MessageProjection.ToDto(r, me, show, otherRead)).ToList();
+    }
+
+    /// <summary>Öz mesajını 15 dəqiqə ərzində redaktə et.</summary>
+    public async Task<MessageDto> EditAsync(Guid conversationId, Guid messageId, EditMessageRequest request, CancellationToken ct)
+    {
+        var (conversation, message) = await FindMyMessageAsync(conversationId, messageId, ct);
+        if (message.IsDeleted) throw new ConflictException("Silinmiş mesajı redaktə etmək olmaz.");
+        if (Now - message.SentAt > Message.EditWindow)
+            throw new ConflictException($"Mesajı yalnız {Message.EditWindow.TotalMinutes:0} dəqiqə ərzində redaktə etmək olar.");
+
+        message.Edit(Me, request.Body, Now);
+        await db.SaveChangesAsync(ct);
+        return await NotifyUpdatedAsync(conversation, message, ct);
+    }
+
+    /// <summary>Öz mesajını hamı üçün sil (təkrar çağırış da 204 qaytarır).</summary>
+    public async Task DeleteMessageAsync(Guid conversationId, Guid messageId, CancellationToken ct)
+    {
+        var (conversation, message) = await FindMyMessageAsync(conversationId, messageId, ct);
+        if (message.IsDeleted) return;
+        message.Delete(Me, Now);
+        await db.SaveChangesAsync(ct);
+        await NotifyUpdatedAsync(conversation, message, ct);
+    }
+
+    /// <summary>Başlıq üçün: uyğunluq faizi və ən çox 4 ortaq film.</summary>
+    public async Task<ConversationMatchDto> GetMatchAsync(Guid conversationId, CancellationToken ct)
+    {
+        var me = Me;
+        var conversation = await FindVisibleAsync(conversationId, track: false, ct);
+        var other = conversation.OtherOf(me);
+        var pair = await matching.GetPairAsync(me, other, ct);
+        var titles = await matching.GetSharedTitlesAsync(me, [other], MatchTitlesLimit, ct);
+        return new ConversationMatchDto(pair.Percent, pair.SharedCount, titles.Select(MatchService.ToTitleRef).ToList());
     }
 
     public async Task MarkReadAsync(Guid conversationId, CancellationToken ct)
     {
-        await FindVisibleAsync(conversationId, track: false, ct);
-        await MarkReadCoreAsync(conversationId, Me, ct);
+        var me = Me;
+        var conversation = await FindVisibleAsync(conversationId, track: false, ct);
+        var now = Now;
+        await MarkReadCoreAsync(conversationId, me, ct);
         await db.SaveChangesAsync(ct);
-        await notifier.CountsChangedAsync(Me, ct);
+        await notifier.CountsChangedAsync(me, ct);
+        // "Görüldü" yalnız aktiv söhbətdə: sorğunu oxuduğunu göndərən bilməməlidir
+        if (MessageProjection.ShowReceipts(conversation))
+            await notifier.MessagesReadAsync(conversation.OtherOf(me), conversationId, now, ct);
     }
 
     private async Task MarkReadCoreAsync(Guid conversationId, Guid userId, CancellationToken ct)
@@ -229,7 +280,10 @@ public sealed class ConversationService(
                 .Select(u => new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl)).First(),
             Last = db.Messages.Where(m => m.ConversationId == c.Id && (!m.IsHidden || m.SenderId == me))
                 .OrderByDescending(m => m.SentAt).ThenByDescending(m => m.Id)
-                .Select(m => new MessagePreviewDto(m.Body, m.SenderId == me, m.SentAt)).FirstOrDefault(),
+                .Select(m => new MessagePreviewDto(m.Body, m.SenderId == me, m.SentAt, m.DeletedAt != null,
+                    m.Title == null ? null : m.Title.Name)).FirstOrDefault(),
+            MyLastReadAt = db.ConversationReads.Where(r => r.ConversationId == c.Id && r.UserId == me)
+                .Select(r => (DateTime?)r.LastReadAt).FirstOrDefault(),
             Unread = db.Messages.Count(m => m.ConversationId == c.Id && m.SenderId != me && !m.IsHidden
                 && m.SentAt > (db.ConversationReads.Where(r => r.ConversationId == c.Id && r.UserId == me)
                     .Select(r => (DateTime?)r.LastReadAt).FirstOrDefault() ?? DateTime.MinValue)),
@@ -239,9 +293,43 @@ public sealed class ConversationService(
         return rows.Select(r => new ConversationDto(
             r.Id, r.Other, r.Status, r.InitiatorId == me, r.Last, r.LastMessageAt, r.Unread,
             r.Status == ConversationStatus.Request && r.InitiatorId == me
-                ? Math.Max(0, Conversation.RequestMessageLimit - r.MineCount) : null)).ToList();
+                ? Math.Max(0, Conversation.RequestMessageLimit - r.MineCount) : null,
+            OtherOnline: false, r.MyLastReadAt)).ToList();
     }
 
-    private static MessageDto ToDto(Message m, string senderUserName, bool isMine) =>
-        new(m.Id, m.ConversationId, senderUserName, m.Body, m.SentAt, isMine);
+    private Task<MessageProjection.Row> LoadRowAsync(Guid messageId, CancellationToken ct) =>
+        MessageProjection.Rows(db, db.Messages.AsNoTracking().Where(m => m.Id == messageId)).SingleAsync(ct);
+
+    private Task<DateTime?> LastReadAtAsync(Guid conversationId, Guid userId, CancellationToken ct) =>
+        db.ConversationReads.AsNoTracking().Where(r => r.ConversationId == conversationId && r.UserId == userId)
+            .Select(r => (DateTime?)r.LastReadAt).FirstOrDefaultAsync(ct);
+
+    /// <summary>Mesaj mənim baxışımdan (✓ statusu ilə).</summary>
+    private async Task<MessageDto> ToViewerDtoAsync(MessageProjection.Row row, Conversation conversation, CancellationToken ct)
+    {
+        var me = Me;
+        var otherRead = await LastReadAtAsync(conversation.Id, conversation.OtherOf(me), ct);
+        return MessageProjection.ToDto(row, me, MessageProjection.ShowReceipts(conversation), otherRead);
+    }
+
+    /// <summary>Bu söhbətdəki öz mesajım; başqasınınkı və ya başqa söhbətinki → 404.</summary>
+    private async Task<(Conversation, Message)> FindMyMessageAsync(Guid conversationId, Guid messageId, CancellationToken ct)
+    {
+        var me = Me;
+        var conversation = await FindVisibleAsync(conversationId, track: false, ct);
+        var message = await db.Messages.FirstOrDefaultAsync(
+            m => m.Id == messageId && m.ConversationId == conversationId && m.SenderId == me, ct)
+            ?? throw new NotFoundException("Mesaj tapılmadı.");
+        return (conversation, message);
+    }
+
+    /// <summary>Redaktə/silmədən sonra qarşı tərəfə xəbər (gizli mesaj deyilsə); mənə öz baxışımdan DTO.</summary>
+    private async Task<MessageDto> NotifyUpdatedAsync(Conversation conversation, Message message, CancellationToken ct)
+    {
+        var row = await LoadRowAsync(message.Id, ct);
+        var other = conversation.OtherOf(Me);
+        if (!message.IsHidden)
+            await notifier.MessageUpdatedAsync(other, MessageProjection.ToDto(row, other, false, null), ct);
+        return await ToViewerDtoAsync(row, conversation, ct);
+    }
 }

@@ -29,12 +29,39 @@ public sealed class ConversationsController(ConversationService conversations) :
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<ConversationDto> Get(Guid id, CancellationToken ct) => conversations.GetAsync(id, ct);
 
-    /// <summary>Son 50 mesaj (köhnədən yeniyə); before ilə daha köhnələr.</summary>
+    /// <summary>Son 50 mesaj (köhnədən yeniyə); before + beforeId (ən köhnə yüklənmiş mesaj) ilə daha köhnələr.</summary>
     [HttpGet("{id:guid}/messages")]
     [ProducesResponseType<IReadOnlyList<MessageDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public Task<IReadOnlyList<MessageDto>> Messages(Guid id, [FromQuery] DateTime? before, CancellationToken ct) =>
-        conversations.GetMessagesAsync(id, before, ct);
+    public Task<IReadOnlyList<MessageDto>> Messages(
+        Guid id, [FromQuery] DateTime? before, [FromQuery] Guid? beforeId, CancellationToken ct) =>
+        conversations.GetMessagesAsync(id, before, beforeId, ct);
+
+    /// <summary>Öz mesajını redaktə et (göndərildikdən sonra 15 dəqiqə ərzində).</summary>
+    [HttpPatch("{id:guid}/messages/{messageId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Messages)]
+    [ProducesResponseType<MessageDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public Task<MessageDto> Edit(Guid id, Guid messageId, EditMessageRequest request, CancellationToken ct) =>
+        conversations.EditAsync(id, messageId, request, ct);
+
+    /// <summary>Öz mesajını hamı üçün sil ("Bu mesaj silindi").</summary>
+    [HttpDelete("{id:guid}/messages/{messageId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Messages)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteMessage(Guid id, Guid messageId, CancellationToken ct)
+    {
+        await conversations.DeleteMessageAsync(id, messageId, ct);
+        return NoContent();
+    }
+
+    /// <summary>Başlıq üçün uyğunluq faizi və ortaq filmlər.</summary>
+    [HttpGet("{id:guid}/match")]
+    [ProducesResponseType<ConversationMatchDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<ConversationMatchDto> Match(Guid id, CancellationToken ct) => conversations.GetMatchAsync(id, ct);
 
     [HttpPost("{id:guid}/messages")]
     [EnableRateLimiting(RateLimitPolicies.Messages)]
