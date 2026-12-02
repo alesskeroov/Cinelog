@@ -1,6 +1,7 @@
 using Cinelog.Application.Features.Conversations;
 using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Lists;
+using Cinelog.Application.Features.Tonight;
 using Cinelog.Application.Features.Users;
 using Cinelog.Application.Features.Watchlist;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +12,7 @@ namespace Cinelog.Api.Controllers;
 [ApiController]
 [Route("api/me")]
 [Authorize]
-public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation, ListService lists, WatchlistService watchlist) : ControllerBase
+public sealed class MeController(UserService users, ConversationService conversations, ModerationService moderation, ListService lists, WatchlistService watchlist, TonightService tonight) : ControllerBase
 {
     /// <summary>Bu film mənim "İzləyəcəyəm" siyahımdadırmı.</summary>
     [HttpGet("watchlist/{titleId:guid}")]
@@ -117,5 +118,18 @@ public sealed class MeController(UserService users, ConversationService conversa
     {
         await users.UpdateAppearanceAsync(request, ct);
         return NoContent();
+    }
+
+    /// <summary>"Bu gün nə izləyim?" çarxının namizədləri: watchlist → uyğun insanların sevdikləri → populyar.</summary>
+    [HttpGet("tonight")]
+    [ProducesResponseType<TonightDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public Task<TonightDto> Tonight(
+        [FromQuery] string type = "all", [FromQuery] int? genre = null, [FromQuery] int? decade = null,
+        CancellationToken ct = default)
+    {
+        // Tanınmayan növ → validator-un tutması üçün mövcud olmayan enum dəyəri
+        var parsed = Enum.TryParse<TonightType>(type, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : (TonightType)(-1);
+        return tonight.GetAsync(new TonightRequest(parsed, genre, decade), ct);
     }
 }
