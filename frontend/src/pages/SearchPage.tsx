@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
@@ -8,9 +8,10 @@ import type { TitleSummaryDto } from '@/api/types'
 import { BrowseFilters } from '@/components/BrowseFilters'
 import { ErrorState } from '@/components/ErrorState'
 import { TitleCard } from '@/components/TitleCard'
-import { Button } from '@/components/ui/button'
+import { Pagination } from '@/components/Pagination'
 import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { usePageParam } from '@/hooks/usePageParam'
 
 const SEARCH_DEBOUNCE_MS = 400
 const SORTS: DiscoverSort[] = ['popular', 'rating', 'newest']
@@ -59,16 +60,29 @@ export function SearchPage() {
   const searching = query.length >= MIN_SEARCH_LENGTH
   const filters = useMemo(() => readFilters(params), [params])
   const search = useTitleSearch(query)
-  const discover = useDiscover(filters, !searching)
+  const [page, setPage] = usePageParam()
+  const discover = useDiscover(filters, page, !searching)
+  const gridTop = useRef<HTMLDivElement>(null)
   const { open, importer, busyId } = useOpenTmdbTitle()
 
-  // Sorğu URL-də saxlanılır: geri düyməsi nəticələri qaytarır
+  // Sorğu URL-də saxlanılır: geri düyməsi nəticələri qaytarır. Sorğu dəyişməyibsə səhifə nömrəsi qalır.
   useEffect(() => {
-    setParams(prev => writeParams(query, readFilters(prev)), { replace: true })
+    setParams(prev => {
+      const out = writeParams(query, readFilters(prev))
+      const keptPage = prev.get('page')
+      if ((prev.get('q') ?? '') === query && keptPage) out.page = keptPage
+      return out
+    }, { replace: true })
   }, [query, setParams])
 
   const setFilters = (next: DiscoverFilters) => setParams(writeParams(query, next), { replace: true })
-  const discovered = discover.data?.pages.flatMap(p => p.items) ?? []
+  const discovered = discover.data?.items ?? []
+
+  // Süzgəc dəyişəndə writeParams səhifəni atır, yəni 1-ci səhifəyə qayıdır
+  const goToPage = (next: number) => {
+    setPage(next)
+    gridTop.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
 
   return (
     <section>
@@ -92,14 +106,18 @@ export function SearchPage() {
         <div className="mt-6">
           <h2 className="sr-only">{t('browse.heading')}</h2>
           <BrowseFilters value={filters} onChange={setFilters} currentYear={CURRENT_YEAR} />
-          <div className="mt-6">
+          <div ref={gridTop} className="mt-6 scroll-mt-6">
             {discover.isError && <ErrorState message={errorMessage(discover.error, t)} />}
             {discover.isPending && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
             {discover.isSuccess && discovered.length === 0 && <p className="text-sm text-muted-foreground">{t('browse.empty')}</p>}
-            {discovered.length > 0 && <Grid items={discovered} onOpen={open} busyId={busyId} />}
-            {discover.hasNextPage && (
-              <Button variant="ghost" className="mt-6 min-h-11" disabled={discover.isFetchingNextPage}
-                onClick={() => void discover.fetchNextPage()}>{t('browse.more')}</Button>
+            {discovered.length > 0 && (
+              <div className={discover.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
+                <Grid items={discovered} onOpen={open} busyId={busyId} />
+              </div>
+            )}
+            {discover.data && (
+              <Pagination page={page} hasMore={discover.data.hasMore} onChange={goToPage}
+                disabled={discover.isPlaceholderData} />
             )}
           </div>
         </div>

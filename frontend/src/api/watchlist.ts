@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
 import type { WatchlistPage, WatchlistStatusDto } from './types'
 
@@ -22,12 +22,11 @@ export function useToggleWatchlist(titleId: string) {
   })
 }
 
-export function useUserWatchlist(userName: string) {
-  return useInfiniteQuery<WatchlistPage, ApiError>({
-    queryKey: [...WATCHLIST, 'user', userName.toLowerCase()],
-    queryFn: ({ pageParam, signal }) =>
-      apiFetch(`/api/users/${encodeURIComponent(userName)}/watchlist?page=${pageParam}`, { signal }),
-    initialPageParam: 1,
-    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+export function useUserWatchlist(userName: string, page: number) {
+  return useQuery<WatchlistPage, ApiError>({
+    queryKey: [...WATCHLIST, 'user', userName.toLowerCase(), page],
+    queryFn: ({ signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/watchlist?page=${page}`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }

@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toRouteMediaType, type ApiMediaType } from '@/lib/mediaType'
 import { apiFetch, type ApiError } from './client'
@@ -63,12 +63,12 @@ export function discoverUrl(f: DiscoverFilters, page: number) {
   return `/api/titles/discover?${params}`
 }
 
-export function useDiscover(filters: DiscoverFilters, enabled = true) {
-  return useInfiniteQuery<TitleSummaryPage, ApiError>({
-    queryKey: ['titles', 'discover', filters],
-    queryFn: ({ pageParam, signal }) => apiFetch(discoverUrl(filters, pageParam as number), { signal, auth: false }),
-    initialPageParam: 1,
-    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
+/** Bir səhifə discover nəticəsi. Səhifə dəyişəndə köhnə səhifə yenisi gələnə qədər ekranda qalır. */
+export function useDiscover(filters: DiscoverFilters, page: number, enabled = true) {
+  return useQuery<TitleSummaryPage, ApiError>({
+    queryKey: ['titles', 'discover', filters, page],
+    queryFn: ({ signal }) => apiFetch(discoverUrl(filters, page), { signal, auth: false }),
+    placeholderData: keepPreviousData,
     staleTime: 30 * 60_000,
     enabled,
   })

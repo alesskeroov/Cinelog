@@ -1,4 +1,10 @@
 {
+  "pagination": {
+    "label": "Səhifələr",
+    "prev": "Əvvəlki səhifə",
+    "next": "Növbəti səhifə",
+    "page": "Səhifə {{page}}"
+  },
   "common": {
     "loading": "Yüklənir...",
     "comingSoon": "Tezliklə",

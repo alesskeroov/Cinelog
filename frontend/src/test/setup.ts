@@ -29,6 +29,9 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 }
 
+// jsdom-da sürüşdürmə yoxdur (səhifələmə şəbəkənin başına sürüşür)
+Element.prototype.scrollIntoView ??= () => {}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   server.resetHandlers()

@@ -147,4 +147,41 @@ describe('SearchPage', () => {
     await waitFor(() => expect(last?.get('type')).toBe('tv'))
     expect(last?.get('genre')).toBeNull()
   })
+
+  it('pages through browse results and resets to page 1 when a filter changes', async () => {
+    server.use(http.get('/api/titles/discover', ({ request }) => {
+      const page = Number(new URL(request.url).searchParams.get('page'))
+      return HttpResponse.json({ items: [item(page * 10, `Film ${page}`)], page, hasMore: page < 3 })
+    }))
+    renderApp('/search')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('Film 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Əvvəlki səhifə' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Növbəti səhifə' }))
+    expect(await screen.findByText('Film 2')).toBeInTheDocument()
+    expect(screen.queryByText('Film 1')).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('page=2')
+    expect(screen.getByRole('button', { name: 'Səhifə 2' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(screen.getByRole('button', { name: 'Səhifə 3' }))
+    expect(await screen.findByText('Film 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Növbəti səhifə' })).toBeDisabled()
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sırala' }), 'Ən yüksək reytinq')
+    expect(await screen.findByText('Film 1')).toBeInTheDocument()
+    expect(screen.getByTestId('location')).not.toHaveTextContent('page=')
+  })
+
+  it('opens the page number from the url', async () => {
+    server.use(http.get('/api/titles/discover', ({ request }) => {
+      const page = Number(new URL(request.url).searchParams.get('page'))
+      return HttpResponse.json({ items: [item(page, `Film ${page}`)], page, hasMore: true })
+    }))
+    renderApp('/search?page=4')
+
+    expect(await screen.findByText('Film 4')).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('page=4')
+  })
 })

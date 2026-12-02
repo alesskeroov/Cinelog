@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
 import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
@@ -24,6 +24,16 @@ export function useUserRatings(userName: string, enabled = true, sort: RatingsSo
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
     enabled,
+  })
+}
+
+/** Profilin "Filmlər" tabı üçün bir səhifə qiymət (səhifələmə). */
+export function useUserRatingsPage(userName: string, sort: RatingsSort, page: number) {
+  return useQuery<RatedTitlePage, ApiError>({
+    queryKey: [...profileKey(userName), 'ratings', sort, 'page', page],
+    queryFn: ({ signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${page}&sort=${sort}`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }
 
