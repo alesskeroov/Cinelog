@@ -29,7 +29,7 @@ export function UserMenu({ user }: { user: UserDto }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-card focus-visible:outline-2 focus-visible:outline-ring">
-        <Avatar name={user.displayName} size="sm" />
+        <Avatar name={user.displayName} src={user.avatarUrl} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{user.displayName}</span>
           <span className="block truncate text-xs text-muted-foreground">@{user.userName}</span>

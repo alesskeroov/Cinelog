@@ -62,7 +62,7 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
   return (
     <header className="flex flex-col gap-6 lg:flex-row lg:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-5">
-        <Avatar name={p.displayName} size="lg" className="size-24 text-4xl" />
+        <Avatar name={p.displayName} src={p.avatarUrl} size="lg" className="size-24 text-4xl" />
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold break-words">{p.displayName}</h1>
           <p className="text-sm text-muted-foreground">@{p.userName}</p>

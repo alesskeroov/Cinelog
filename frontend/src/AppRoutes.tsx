@@ -1,7 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
+import { useAuth } from '@/auth/useAuth'
 import { DiscoverPage } from '@/pages/DiscoverPage'
+import { FeedPage } from '@/pages/FeedPage'
+import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MessagesPage } from '@/pages/MessagesPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
@@ -20,8 +23,9 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route index element={<HomeGate />} />
       <Route element={<AppShell />}>
-        <Route index element={<RequireAuth><DiscoverPage /></RequireAuth>} />
+        <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
@@ -40,4 +44,10 @@ export function AppRoutes() {
       </Route>
     </Routes>
   )
+}
+
+/** Ana səhifə: qonaq → tanıtım səhifəsi, daxil olmuş istifadəçi → lent (menyu ilə). */
+function HomeGate() {
+  const { status } = useAuth()
+  return status === 'authenticated' ? <AppShell><FeedPage /></AppShell> : <LandingPage />
 }

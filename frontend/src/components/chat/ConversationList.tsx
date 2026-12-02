@@ -53,7 +53,7 @@ function Item({ conversation: c }: { conversation: ConversationDto }) {
   return (
     <NavLink to={`/messages/${c.id}`} className={({ isActive }) => cn(
       'flex items-center gap-3 border-b border-border/60 px-3 py-3 hover:bg-card', isActive && 'bg-card')}>
-      <Avatar name={c.other.displayName} />
+      <Avatar name={c.other.displayName} src={c.other.avatarUrl} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="truncate font-medium">{c.other.displayName}</span>

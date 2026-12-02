@@ -8,4 +8,8 @@ import { setupServer } from 'msw/node'
 export const server = setupServer(
   http.get('/api/titles/:id/reviews', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/me/counts', () => HttpResponse.json({ pendingRequests: 0, unreadMessages: 0 })),
+  http.get('/api/feed', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
+  http.get('/api/matches', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
+  http.get('/api/titles/popular', () => HttpResponse.json([])),
+  http.get('/api/logs/me', () => HttpResponse.json([])),
 )

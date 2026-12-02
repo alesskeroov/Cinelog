@@ -12,7 +12,8 @@
     "messages": "Mesajlar",
     "profile": "Profil",
     "login": "Daxil ol",
-    "profileOf": "Profil"
+    "profileOf": "Profil",
+    "home": "Lent"
   },
   "theme": {
     "toDark": "Qaranlıq tema",
@@ -236,11 +237,46 @@
     "newPassword": "Yeni parol",
     "changePassword": "Parolu dəyiş",
     "passwordChanged": "Parol dəyişdirildi.",
-    "account": "Hesab"
+    "account": "Hesab",
+    "avatar": "Profil şəkli",
+    "avatarPick": "Şəkil seç",
+    "avatarRemove": "Şəkli sil",
+    "avatarHint": "JPG, PNG və ya WebP. Şəkil avtomatik kvadrat kəsilir.",
+    "avatarBusy": "Yüklənir...",
+    "blocks": "Bloklananlar",
+    "blocksEmpty": "Bloklanmış istifadəçi yoxdur.",
+    "unblock": "Blokdan çıxar"
   },
   "userMenu": {
     "open": "Hesab menyusu",
     "profile": "Profilim",
     "settings": "Ayarlar"
+  },
+  "feed": {
+    "title": "Lent",
+    "subtitle": "İzlədiyin insanların son qiymətləndirmələri və rəyləri.",
+    "rated": "qiymətləndirdi",
+    "reviewed": "rəy yazdı",
+    "rewatch": "yenidən baxdı",
+    "empty": "Hələ heç kimi izləmirsən. Kəşf bölməsində zövqünə uyğun insanları tap.",
+    "toDiscover": "Kəşfə keç",
+    "more": "Daha çox",
+    "matches": "Səninlə uyğun gələnlər",
+    "allMatches": "Hamısı",
+    "popular": "Populyar"
+  },
+  "landing": {
+    "title": "Film zövqünə uyğun insanları tap",
+    "subtitle": "Filmləri və serialları qiymətləndir, Cinelog sənə zövqü sənə ən yaxın olan insanları göstərsin. Tanış ol, söhbət et, birlikdə yeni filmlər kəşf et.",
+    "register": "Qeydiyyatdan keç",
+    "login": "Daxil ol",
+    "howTitle": "Necə işləyir?",
+    "step1": "Qiymətləndir",
+    "step1Text": "Bir neçə film və serialı ulduzla qiymətləndir. 5 film kifayətdir.",
+    "step2": "Uyğunluğu gör",
+    "step2Text": "Reytinqlərinə görə hər kəslə uyğunluq faizin hesablanır.",
+    "step3": "Tanış ol",
+    "step3Text": "Uyğun insanların profilinə bax, izlə və söhbətə başla.",
+    "cta": "Hazırsan? Bir dəqiqədə başla."
   }
 }

@@ -60,7 +60,7 @@ export function ConversationView({ id }: { id: string }) {
         <Link to="/messages" className="flex size-10 items-center justify-center rounded-lg hover:bg-card md:hidden" aria-label={t('messages.back')}>
           <ArrowLeft className="size-5" />
         </Link>
-        <Avatar name={c.other.displayName} size="sm" />
+        <Avatar name={c.other.displayName} src={c.other.avatarUrl} size="sm" />
         <Link to={`/u/${c.other.userName}`} className="min-w-0 flex-1 truncate font-medium hover:underline">{c.other.displayName}</Link>
         <UserActionsMenu userName={c.other.userName} displayName={c.other.displayName} conversationId={c.id} />
       </header>

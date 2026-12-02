@@ -45,8 +45,8 @@ function OnboardingGrid({ popular, myLogs }: { popular: TitleSummaryDto[]; myLog
             <div className="h-full rounded-full bg-brand transition-all"
               style={{ width: `${Math.min(100, (ratedCount / ONBOARDING_MIN_RATINGS) * 100)}%` }} />
           </div>
-          {!ready && <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">{t('onboarding.later')}</Link>}
-          <Button disabled={!ready || anyPending} onClick={() => navigate('/')}
+          {!ready && <Link to="/discover" className="text-sm text-muted-foreground hover:text-foreground">{t('onboarding.later')}</Link>}
+          <Button disabled={!ready || anyPending} onClick={() => navigate('/discover')}
             className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
             {t('onboarding.continue')}
           </Button>

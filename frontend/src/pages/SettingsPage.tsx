@@ -1,11 +1,14 @@
-import { LogOut } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ImageUp, LogOut, Trash2 } from 'lucide-react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { errorMessage, fieldErrors } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
-import { useChangePassword, useProfile, useUpdateProfile, useUpdateSettings } from '@/api/users'
+import {
+  useBlocks, useChangePassword, useProfile, useRemoveAvatar, useUnblock, useUpdateProfile, useUpdateSettings, useUploadAvatar,
+} from '@/api/users'
 import { useAuth } from '@/auth/useAuth'
+import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { FormField } from '@/components/FormField'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -13,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { toSquareImage } from '@/lib/image'
 
 const BIO_MAX = 300
 
@@ -25,19 +29,22 @@ export function SettingsPage() {
     <div className="flex max-w-2xl flex-col gap-6">
       <h1 className="text-2xl font-semibold">{t('settings.title')}</h1>
       {profile.isError && <ErrorState message={errorMessage(profile.error, t)} />}
+      {profile.data && <AvatarSection profile={profile.data} />}
       {profile.data && <ProfileForm key={profile.data.userName} profile={profile.data} />}
       {profile.data && <PrivacySection profile={profile.data} />}
       <Card title={t('settings.appearance')}><ThemeToggle withLabel /></Card>
       <PasswordForm />
+      <BlockedSection />
       <AccountSection />
     </div>
   )
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `settings-${title.replace(/\s+/g, '-').toLowerCase()}`
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <h2 id={id} className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   )
@@ -141,6 +148,82 @@ function AccountSection() {
       <Button variant="ghost" className="min-h-11 self-start text-destructive" onClick={() => void signOut()}>
         <LogOut />{t('auth.logout')}
       </Button>
+    </Card>
+  )
+}
+
+function AvatarSection({ profile }: { profile: ProfileDto }) {
+  const { t } = useTranslation()
+  const { refreshUser } = useAuth()
+  const upload = useUploadAvatar(profile.userName, refreshUser)
+  const remove = useRemoveAvatar(profile.userName, refreshUser)
+  const input = useRef<HTMLInputElement>(null)
+  const [prepareError, setPrepareError] = useState<string | null>(null)
+  const busy = upload.isPending || remove.isPending
+  const serverError = upload.error ?? remove.error
+  const errorText = prepareError ?? (serverError
+    ? fieldErrors(serverError).file ?? errorMessage(serverError, t)
+    : null)
+
+  const onPick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''   // eyni faylı yenidən seçmək mümkün olsun
+    if (!file) return
+    setPrepareError(null)
+    try {
+      upload.mutate(await toSquareImage(file))
+    } catch {
+      setPrepareError(t('errors.unknown'))
+    }
+  }
+
+  return (
+    <Card title={t('settings.avatar')}>
+      <div className="flex items-center gap-5">
+        <Avatar name={profile.displayName} src={profile.avatarUrl} size="lg" />
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" className="min-h-11" disabled={busy} onClick={() => input.current?.click()}>
+              <ImageUp />{busy ? t('settings.avatarBusy') : t('settings.avatarPick')}
+            </Button>
+            {profile.avatarUrl && (
+              <Button type="button" variant="ghost" className="min-h-11 text-destructive" disabled={busy} onClick={() => remove.mutate()}>
+                <Trash2 />{t('settings.avatarRemove')}
+              </Button>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">{t('settings.avatarHint')}</p>
+          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label={t('settings.avatarPick')}
+            className="sr-only" onChange={e => void onPick(e)} />
+        </div>
+      </div>
+      {errorText && <p role="alert" className="text-sm text-destructive">{errorText}</p>}
+    </Card>
+  )
+}
+
+function BlockedSection() {
+  const { t } = useTranslation()
+  const blocks = useBlocks()
+  const unblock = useUnblock()
+
+  return (
+    <Card title={t('settings.blocks')}>
+      {blocks.isError && <ErrorState message={errorMessage(blocks.error, t)} />}
+      {blocks.isSuccess && blocks.data.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.blocksEmpty')}</p>}
+      <ul className="flex flex-col divide-y divide-border">
+        {blocks.data?.map(b => (
+          <li key={b.user.userName} className="flex items-center gap-3 py-2">
+            <Avatar name={b.user.displayName} src={b.user.avatarUrl} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{b.user.displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">@{b.user.userName}</p>
+            </div>
+            <Button variant="ghost" size="sm" className="min-h-9" disabled={unblock.isPending}
+              onClick={() => unblock.mutate(b.user.userName)}>{t('settings.unblock')}</Button>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }

@@ -547,6 +547,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfFeedItemDto"];
+                        "application/json": components["schemas"]["PagedResultOfFeedItemDto"];
+                        "text/json": components["schemas"]["PagedResultOfFeedItemDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/logs/me": {
         parameters: {
             query?: never;
@@ -985,6 +1024,114 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AvatarDto"];
+                        "application/json": components["schemas"]["AvatarDto"];
+                        "text/json": components["schemas"]["AvatarDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BlockedUserDto"][];
+                        "application/json": components["schemas"]["BlockedUserDto"][];
+                        "text/json": components["schemas"]["BlockedUserDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1806,6 +1953,14 @@ export interface components {
             accessTokenExpiresAt: string;
             user: components["schemas"]["UserDto"];
         };
+        AvatarDto: {
+            avatarUrl: null | string;
+        };
+        BlockedUserDto: {
+            user: components["schemas"]["UserSummaryDto"];
+            /** Format: date-time */
+            blockedAt: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -1850,11 +2005,26 @@ export interface components {
             reason: components["schemas"]["ReportReason"];
             note: null | string;
         };
+        FeedItemDto: {
+            /** Format: uuid */
+            logId: string;
+            user: components["schemas"]["UserSummaryDto"];
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            rating: null | number;
+            review: null | string;
+            containsSpoilers: boolean;
+            isRewatch: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         FollowUserDto: {
             user: components["schemas"]["UserSummaryDto"];
             bio: null | string;
             isFollowing: null | boolean;
         };
+        /** Format: binary */
+        IFormFile: string;
         LogDto: {
             /** Format: uuid */
             id: string;
@@ -1933,6 +2103,12 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        PagedResultOfFeedItemDto: {
+            items: components["schemas"]["FeedItemDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
         };
         PagedResultOfFollowUserDto: {
             items: components["schemas"]["FollowUserDto"][];

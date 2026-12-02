@@ -30,7 +30,7 @@ export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, fo
       <div className="h-14 bg-gradient-to-r from-brand/30 via-brand/10 to-transparent" />
       <div className="-mt-7 px-4 pb-4">
         <div className="flex items-end justify-between gap-2">
-          <Avatar name={user.displayName} className="size-14 border-4 border-card text-xl" />
+          <Avatar name={user.displayName} src={user.avatarUrl} className="size-14 border-4 border-card text-xl" />
           {percent !== null ? (
             <span className="rounded-full bg-brand/15 px-2.5 py-1 text-xs font-bold text-brand tabular-nums">
               {t('discover.badge', { value: percent })}

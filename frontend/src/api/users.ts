@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -27,7 +27,10 @@ export function useToggleFollow(userName: string) {
   const client = useQueryClient()
   return useMutation<void, ApiError, boolean>({
     mutationFn: follow => apiFetch(`/api/users/${encodeURIComponent(userName)}/follow`, { method: follow ? 'POST' : 'DELETE' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: ['profile'] }),
+      client.invalidateQueries({ queryKey: ['feed'] }),   // lent izlədiklərinə görədir
+    ]),
   })
 }
 
@@ -94,5 +97,47 @@ export function useUpdateProfile(myUserName: string) {
 export function useChangePassword() {
   return useMutation<void, ApiError, ChangePasswordRequest>({
     mutationFn: body => apiFetch('/api/me/password', { method: 'PUT', json: body }),
+  })
+}
+
+/** Profil şəkli (artıq kəsilib kiçildilmiş fayl). Uğurdan sonra profil və menyudakı istifadəçi yenilənir. */
+export function useUploadAvatar(myUserName: string, onChanged: () => Promise<void>) {
+  const client = useQueryClient()
+  return useMutation<AvatarDto, ApiError, Blob>({
+    mutationFn: blob => {
+      const form = new FormData()
+      form.append('file', new File([blob], `avatar.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type }))
+      return apiFetch('/api/me/avatar', { method: 'POST', body: form })
+    },
+    onSuccess: async () => {
+      await onChanged()
+      await client.invalidateQueries({ queryKey: profileKey(myUserName) })
+    },
+  })
+}
+
+export function useRemoveAvatar(myUserName: string, onChanged: () => Promise<void>) {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, void>({
+    mutationFn: () => apiFetch('/api/me/avatar', { method: 'DELETE' }),
+    onSuccess: async () => {
+      await onChanged()
+      await client.invalidateQueries({ queryKey: profileKey(myUserName) })
+    },
+  })
+}
+
+export function useBlocks() {
+  return useQuery<BlockedUserDto[], ApiError>({
+    queryKey: ['blocks'],
+    queryFn: ({ signal }) => apiFetch('/api/me/blocks', { signal }),
+  })
+}
+
+export function useUnblock() {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, string>({
+    mutationFn: userName => apiFetch(`/api/users/${encodeURIComponent(userName)}/block`, { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries(),   // profillər, uyğunluqlar, söhbətlər yenidən görünə bilər
   })
 }

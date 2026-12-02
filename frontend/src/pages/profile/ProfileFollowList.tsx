@@ -38,7 +38,7 @@ function Row({ item }: { item: FollowUserDto }) {
   const toggle = useToggleFollow(item.user.userName)
   return (
     <li className="flex items-center gap-3 p-3">
-      <Avatar name={item.user.displayName} />
+      <Avatar name={item.user.displayName} src={item.user.avatarUrl} />
       <div className="min-w-0 flex-1">
         <Link to={`/u/${item.user.userName}`} className="font-medium hover:underline">{item.user.displayName}</Link>
         <p className="truncate text-xs text-muted-foreground">@{item.user.userName}</p>

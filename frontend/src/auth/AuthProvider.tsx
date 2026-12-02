@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { authApi } from '@/api/auth'
-import { onSessionExpired, refreshSession, setAccessToken } from '@/api/client'
+import { apiFetch, onSessionExpired, refreshSession, setAccessToken } from '@/api/client'
 import type { AuthResponse, LoginRequest, RegisterRequest, UserDto } from '@/api/types'
 import { AuthContext, type AuthState, type AuthStatus } from './useAuth'
 
@@ -52,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     login: async (request: LoginRequest) => signIn(await authApi.login(request)),
     register: async (request: RegisterRequest) => signIn(await authApi.register(request)),
+    refreshUser: async () => setUser(await apiFetch<UserDto>('/api/auth/me')),
     logout: async () => {
       try {
         await authApi.logout()

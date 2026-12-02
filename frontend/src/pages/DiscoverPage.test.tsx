@@ -22,7 +22,7 @@ describe('DiscoverPage', () => {
   it('lists matches as cards linking to profiles', async () => {
     serve(6, [{ user: { userName: 'nigar', displayName: 'Nigar', avatarUrl: null }, percent: 87, sharedCount: 9,
       shared: [titleRef(1), titleRef(2), titleRef(3)], bio: 'Dram və klassika sevər', ratedCount: 124, followers: 12 }])
-    renderApp('/', { loggedIn: true })
+    renderApp('/discover', { loggedIn: true })
 
     const card = await screen.findByRole('link', { name: /Nigar/ })
     expect(card).toHaveAttribute('href', '/u/nigar')
@@ -36,7 +36,7 @@ describe('DiscoverPage', () => {
 
   it('asks to rate more below five ratings', async () => {
     serve(3, [])
-    renderApp('/', { loggedIn: true })
+    renderApp('/discover', { loggedIn: true })
 
     expect(await screen.findByText('Uyğun insanları tapmaq üçün ən azı 5 film qiymətləndir (3 / 5).')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Filmləri qiymətləndir' })).toHaveAttribute('href', '/onboarding')
@@ -44,7 +44,7 @@ describe('DiscoverPage', () => {
 
   it('shows empty state when nobody matches yet', async () => {
     serve(8, [])
-    renderApp('/', { loggedIn: true })
+    renderApp('/discover', { loggedIn: true })
 
     expect(await screen.findByText('Hələ sənə uyğun kimsə tapılmadı. Daha çox film qiymətləndir, siyahı yenilənəcək.')).toBeInTheDocument()
   })
@@ -59,7 +59,7 @@ describe('DiscoverPage', () => {
         { user: { userName: 'kamran', displayName: 'Kamran', avatarUrl: null }, percent: null, sharedCount: 2 },
       ])
     }))
-    renderApp('/', { loggedIn: true })
+    renderApp('/discover', { loggedIn: true })
     const user = userEvent.setup()
 
     await screen.findByRole('link', { name: /Nigar/ })
@@ -79,7 +79,7 @@ describe('DiscoverPage', () => {
   it('shows empty search message', async () => {
     serve(6, [])
     server.use(http.get('/api/users/search', () => HttpResponse.json([])))
-    renderApp('/', { loggedIn: true })
+    renderApp('/discover', { loggedIn: true })
 
     await userEvent.setup().type(await screen.findByRole('searchbox', { name: 'İstifadəçi axtar' }), 'zzz')
 
