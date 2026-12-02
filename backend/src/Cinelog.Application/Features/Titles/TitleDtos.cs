@@ -1,11 +1,15 @@
+using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common;
 using Cinelog.Domain.Entities;
 using Cinelog.Domain.Enums;
 
 namespace Cinelog.Application.Features.Titles;
 
-/// <summary>Axtarış/populyar siyahıdakı başlıq. Hələ bazada olmaya bilər, ona görə daxili Id yoxdur.</summary>
-public sealed record TitleSummaryDto(int TmdbId, MediaType MediaType, string Name, int? ReleaseYear, string? PosterPath);
+/// <summary>
+/// Axtarış/populyar siyahıdakı başlıq. Hələ bazada olmaya bilər, ona görə daxili Id yoxdur.
+/// TmdbRating: TMDB ortalaması (0–10), bilinmirsə null.
+/// </summary>
+public sealed record TitleSummaryDto(int TmdbId, MediaType MediaType, string Name, int? ReleaseYear, string? PosterPath, decimal? TmdbRating = null);
 
 /// <summary>Bazadakı başlıq (qeyd etmək üçün Id lazımdır).</summary>
 public sealed record TitleDto(
@@ -18,6 +22,10 @@ public sealed record TitleDto(
 }
 
 public sealed record SearchTitlesRequest(string Q);
+
+/// <summary>Kateqoriya üzrə gəzinti: janr, il və ya onillik, minimum TMDB reytinqi, sıralama.</summary>
+public sealed record DiscoverTitlesRequest(
+    MediaType MediaType, int? Genre, int? Year, int? Decade, decimal? MinRating, TmdbDiscoverSort Sort, int Page);
 
 public sealed record GenreDto(int Id, string Name);
 

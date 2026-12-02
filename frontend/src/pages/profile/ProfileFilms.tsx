@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
-import { useUserRatings } from '@/api/users'
+import { RATINGS_SORTS, useUserRatings, type RatingsSort } from '@/api/users'
+import { Select } from '@/components/BrowseFilters'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
@@ -11,11 +12,27 @@ import { useProfileContext } from './profileContext'
 export function ProfileFilms() {
   const { t } = useTranslation()
   const profile = useProfileContext()
-  const ratings = useUserRatings(profile.userName)
+  // Sıralama URL-də: ?sort=ratingHigh — link paylaşanda eyni sıra açılır
+  const [params, setParams] = useSearchParams()
+  const raw = params.get('sort') as RatingsSort
+  const sort: RatingsSort = RATINGS_SORTS.includes(raw) ? raw : 'recent'
+  const ratings = useUserRatings(profile.userName, true, sort)
   const items = ratings.data?.pages.flatMap(p => p.items) ?? []
+
+  const setSort = (next: string) => setParams(prev => {
+    const out = new URLSearchParams(prev)
+    if (next === 'recent') out.delete('sort')
+    else out.set('sort', next)
+    return out
+  }, { replace: true })
 
   return (
     <section>
+      <div className="mb-5 flex justify-end">
+        <Select label={t('profile.sortLabel')} value={sort} onChange={setSort}>
+          {RATINGS_SORTS.map(s => <option key={s} value={s}>{t(`profile.sorts.${s}`)}</option>)}
+        </Select>
+      </div>
       {ratings.isError && <ErrorState message={errorMessage(ratings.error, t)} />}
       {ratings.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.ratingsEmpty')}</p>}
       <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">

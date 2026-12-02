@@ -19,6 +19,12 @@ public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyLis
 
 public sealed record SharedTitleDto(TitleRefDto Title, decimal MyRating, decimal TheirRating);
 
+/// <summary>
+/// Profildəki filmlərin sıralaması (Letterboxd-dakı kimi):
+/// əlavə olunma tarixi (yeni/köhnə), istifadəçinin qiyməti (yüksək/aşağı), çıxış ili (yeni/köhnə), ad (A–Z).
+/// </summary>
+public enum RatingsSort { Recent, Oldest, RatingHigh, RatingLow, ReleaseNewest, ReleaseOldest, Name }
+
 /// <summary>Profildəki film: hər başlıq üçün son qeyd.</summary>
 public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt);
 

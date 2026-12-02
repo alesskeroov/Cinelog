@@ -122,18 +122,38 @@ public sealed class UserService(
         return results;
     }
 
-    /// <summary>Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), yenidən köhnəyə.</summary>
-    public async Task<PagedResult<RatedTitleDto>> GetRatingsAsync(string userName, int page, CancellationToken ct)
+    /// <summary>
+    /// Profildəki filmlər: hər başlıq üçün SON qeyd (yenidən baxışlar təkrarlanmır), seçilmiş sıralama ilə.
+    /// Hər sıralamanın sonunda CreatedAt və Id var ki, bərabər dəyərlərdə səhifələr arasında sıra dəyişməsin.
+    /// </summary>
+    public async Task<PagedResult<RatedTitleDto>> GetRatingsAsync(string userName, int page, RatingsSort sort, CancellationToken ct)
     {
         page = Math.Max(1, page);
         var user = await FindUserAsync(userName, ct);
         if (currentUser.Id is { } me && me != user.Id && await db.IsBlockedAsync(me, user.Id, ct))
             throw new NotFoundException(UserNotFound);
 
-        var rows = await db.LogEntries.AsNoTracking()
+        var latest = db.LogEntries.AsNoTracking()
             .Where(l => l.UserId == user.Id)
-            .Where(l => !db.LogEntries.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId && x.CreatedAt > l.CreatedAt))
-            .OrderByDescending(l => l.CreatedAt)
+            .Where(l => !db.LogEntries.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId && x.CreatedAt > l.CreatedAt));
+
+        // Qiymətsiz / ili bilinməyən filmlər həmişə sonda (null-lar ayrıca sıralanır)
+        var ordered = sort switch
+        {
+            RatingsSort.Oldest => latest.OrderBy(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.RatingHigh => latest.OrderBy(l => l.Rating == null).ThenByDescending(l => l.Rating)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.RatingLow => latest.OrderBy(l => l.Rating == null).ThenBy(l => l.Rating)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.ReleaseNewest => latest.OrderBy(l => l.Title.ReleaseYear == null).ThenByDescending(l => l.Title.ReleaseYear)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.ReleaseOldest => latest.OrderBy(l => l.Title.ReleaseYear == null).ThenBy(l => l.Title.ReleaseYear)
+                .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+            RatingsSort.Name => latest.OrderBy(l => l.Title.Name).ThenBy(l => l.Id),
+            _ => latest.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id),
+        };
+
+        var rows = await ordered
             .Skip((page - 1) * RatingsPageSize).Take(RatingsPageSize + 1)   // +1: növbəti səhifə varmı?
             .Select(l => new RatedTitleDto(
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),

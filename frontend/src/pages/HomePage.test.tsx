@@ -60,4 +60,14 @@ describe('Home', () => {
     expect(await screen.findByText('Hələ heç kimi izləmirsən. Kəşf bölməsində zövqünə uyğun insanları tap.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Kəşfə keç' })).toHaveAttribute('href', '/discover')
   })
+
+  it('shows new releases row on the feed', async () => {
+    server.use(http.get('/api/titles/now-playing', () => HttpResponse.json([
+      { tmdbId: 1, mediaType: 'Movie', name: 'Avatar 3', releaseYear: 2026, posterPath: null, tmdbRating: 7.2 },
+    ])))
+    renderApp('/', { loggedIn: true })
+
+    const row = await screen.findByRole('region', { name: 'Yeni çıxanlar' })
+    expect(within(row).getByRole('button', { name: /Avatar 3/ })).toBeInTheDocument()
+  })
 })

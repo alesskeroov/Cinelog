@@ -168,4 +168,45 @@ public sealed class TmdbClientTests
 
         Assert.Null(await CreateClient(handler).GetExtrasAsync(1, MediaType.Movie, CancellationToken.None));
     }
+
+    private static TmdbDiscoverQuery Discover(
+        MediaType type = MediaType.Movie, int? genre = null, int? year = null, int? decade = null,
+        decimal? minRating = null, TmdbDiscoverSort sort = TmdbDiscoverSort.Popular) =>
+        new(type, genre, year, decade, minRating, sort, Page: 2, ReleasedBefore: new DateOnly(2026, 12, 2));
+
+    [Fact]
+    public async Task Discover_movie_builds_filters_and_caps_date_at_today()
+    {
+        var handler = StubHttpMessageHandler.Json("""
+            { "page": 2, "total_pages": 900, "results": [ { "id": 1, "title": "A", "release_date": "2024-01-01", "vote_average": 7.84 } ] }
+            """);
+
+        var page = await CreateClient(handler).DiscoverAsync(
+            Discover(genre: 878, decade: 2020, minRating: 7.5m, sort: TmdbDiscoverSort.Rating), CancellationToken.None);
+
+        var query = handler.Requests.Single().RequestUri!.Query;
+        Assert.StartsWith("https://api.themoviedb.org/3/discover/movie?", handler.Requests.Single().RequestUri!.AbsoluteUri);
+        Assert.Contains("with_genres=878", query);
+        Assert.Contains("sort_by=vote_average.desc", query);
+        Assert.Contains("vote_average.gte=7.5", query);
+        Assert.Contains("primary_release_date.gte=2020-01-01", query);
+        Assert.Contains("primary_release_date.lte=2026-12-02", query);   // 2029 yox, bu gün
+        Assert.Contains("include_adult=false", query);
+        Assert.Equal(500, page.TotalPages);                               // TMDB limiti
+        Assert.Equal(7.8m, page.Items.Single().VoteAverage);
+    }
+
+    [Fact]
+    public async Task Discover_tv_uses_first_air_date_and_year_range()
+    {
+        var handler = StubHttpMessageHandler.Json("""{ "results": [ { "id": 1, "name": "S", "vote_average": 0 } ] }""");
+
+        var page = await CreateClient(handler).DiscoverAsync(Discover(MediaType.TvShow, year: 2002, sort: TmdbDiscoverSort.Newest), CancellationToken.None);
+
+        var query = handler.Requests.Single().RequestUri!.Query;
+        Assert.Contains("sort_by=first_air_date.desc", query);
+        Assert.Contains("first_air_date.gte=2002-01-01", query);
+        Assert.Contains("first_air_date.lte=2002-12-31", query);
+        Assert.Null(page.Items.Single().VoteAverage);   // 0 = səs yoxdur
+    }
 }

@@ -115,7 +115,17 @@
     "all": "Hamısı",
     "reviewsEmpty": "Hələ rəy yazılmayıb.",
     "followersEmpty": "Hələ izləyici yoxdur.",
-    "followingEmpty": "Hələ heç kimi izləmir."
+    "followingEmpty": "Hələ heç kimi izləmir.",
+    "sortLabel": "Sırala",
+    "sorts": {
+      "recent": "Son əlavə olunan",
+      "oldest": "İlk əlavə olunan",
+      "ratingHigh": "Qiymət: yüksəkdən",
+      "ratingLow": "Qiymət: aşağıdan",
+      "releaseNewest": "Çıxış ili: yenidən",
+      "releaseOldest": "Çıxış ili: köhnədən",
+      "name": "Ad (A–Z)"
+    }
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -355,7 +365,9 @@
     "more": "Daha çox",
     "matches": "Səninlə uyğun gələnlər",
     "allMatches": "Hamısı",
-    "popular": "Populyar"
+    "popular": "Populyar",
+    "newReleases": "Yeni çıxanlar",
+    "newReleasesHint": "Hazırda kinoteatrlarda"
   },
   "landing": {
     "title": "Film zövqünə uyğun insanları tap",
@@ -382,5 +394,32 @@
     "demoHint": "Demo nümunədir. Qeydiyyatdan sonra real insanlarla uyğunluğunu görəcəksən.",
     "demoCta": "Real uyğunluqlarını gör",
     "sharedFilms": "{{count}} ortaq film"
+  },
+  "browse": {
+    "title": "Kəşf et",
+    "heading": "Gəz",
+    "type": "Növ",
+    "movies": "Filmlər",
+    "tv": "Seriallar",
+    "genre": "Janr",
+    "anyGenre": "Bütün janrlar",
+    "period": "Dövr",
+    "anyPeriod": "Bütün illər",
+    "years": "İllər",
+    "decades": "Onilliklər",
+    "decade": "{{value}}-ci illər",
+    "rating": "Reytinq",
+    "anyRating": "İstənilən",
+    "minRating": "{{value}}+",
+    "sort": "Sırala",
+    "sorts": {
+      "popular": "Populyar",
+      "rating": "Ən yüksək reytinq",
+      "newest": "Ən yeni"
+    },
+    "reset": "Sıfırla",
+    "empty": "Bu süzgəclərə uyğun heç nə tapılmadı.",
+    "more": "Daha çox",
+    "tmdbRating": "TMDB reytinqi {{value}}"
   }
 }

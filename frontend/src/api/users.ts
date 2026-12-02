@@ -11,11 +11,16 @@ export function useProfile(userName: string) {
   })
 }
 
-export function useUserRatings(userName: string, enabled = true) {
+/** Profil filmlərinin sıralaması (backend RatingsSort). */
+export const RATINGS_SORTS = ['recent', 'oldest', 'ratingHigh', 'ratingLow', 'releaseNewest', 'releaseOldest', 'name'] as const
+export type RatingsSort = (typeof RATINGS_SORTS)[number]
+
+export function useUserRatings(userName: string, enabled = true, sort: RatingsSort = 'recent') {
   return useInfiniteQuery<RatedTitlePage, ApiError>({
-    queryKey: [...profileKey(userName), 'ratings'],
+    // Açar 'ratings' ilə başlayır ki, qeyd dəyişəndə profileKey-in invalidasiyası bütün sıralamaları yeniləsin
+    queryKey: [...profileKey(userName), 'ratings', sort],
     queryFn: ({ pageParam, signal }) =>
-      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${pageParam}`, { signal }),
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/ratings?page=${pageParam}&sort=${sort}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
     enabled,

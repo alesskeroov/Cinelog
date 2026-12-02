@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { useFeed } from '@/api/feed'
 import { useMatches } from '@/api/matches'
 import { errorMessage } from '@/api/problem'
-import { useImportTitle, usePopularTitles } from '@/api/titles'
+import { useNowPlaying, useOpenTmdbTitle, usePopularTitles } from '@/api/titles'
 import type { FeedItemDto } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
 import { timeAgo } from '@/components/chat/timeAgo'
@@ -23,7 +23,8 @@ export function FeedPage() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <section>
+      <NewReleases />
+      <section className="lg:col-start-1">
         <h1 className="text-2xl font-semibold">{t('feed.title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t('feed.subtitle')}</p>
 
@@ -45,7 +46,7 @@ export function FeedPage() {
         )}
       </section>
 
-      <aside className="flex flex-col gap-8">
+      <aside className="flex flex-col gap-8 lg:col-start-2 lg:row-start-2">
         <TopMatches />
         <Popular />
       </aside>
@@ -102,11 +103,41 @@ function TopMatches() {
   )
 }
 
+/** Səhifənin başında üfüqi sıra: hazırda kinoteatrlarda olan filmlər. */
+function NewReleases() {
+  const { t } = useTranslation()
+  const nowPlaying = useNowPlaying()
+  const { open, busyId } = useOpenTmdbTitle()
+  const items = (nowPlaying.data ?? []).slice(0, 12)
+  if (items.length === 0) return null
+
+  return (
+    <section aria-labelledby="new-releases" className="min-w-0 lg:col-span-2">
+      <div className="mb-3 flex items-baseline justify-between border-b border-border pb-1.5">
+        <h2 id="new-releases" className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.newReleases')}</h2>
+        <span className="text-xs text-muted-foreground">{t('feed.newReleasesHint')}</span>
+      </div>
+      <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+        {items.map(item => (
+          <li key={item.tmdbId} className="w-28 shrink-0 snap-start sm:w-32">
+            <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId}
+              className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
+              <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
+                className="transition-transform group-hover:scale-[1.03]" />
+              <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Popular() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const popular = usePopularTitles()
-  const importer = useImportTitle()
+  const { importer } = useOpenTmdbTitle()
   const items = (popular.data ?? []).slice(0, 6)
   if (items.length === 0) return null
 

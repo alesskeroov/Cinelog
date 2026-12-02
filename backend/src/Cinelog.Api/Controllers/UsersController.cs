@@ -25,13 +25,19 @@ public sealed class UsersController(UserService users, ModerationService moderat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<ProfileDto> Get(string userName, CancellationToken ct) => users.GetProfileAsync(userName, ct);
 
-    /// <summary>Qiymətləndirdiyi filmlər (hər başlıq üçün son qeyd), 30-luq səhifələrlə.</summary>
+    /// <summary>
+    /// Qiymətləndirdiyi filmlər (hər başlıq üçün son qeyd), 30-luq səhifələrlə.
+    /// sort: recent (standart) | oldest | ratingHigh | ratingLow | releaseNewest | releaseOldest | name.
+    /// </summary>
     [HttpGet("ratings")]
     [AllowAnonymous]
     [ProducesResponseType<PagedResult<RatedTitleDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public Task<PagedResult<RatedTitleDto>> Ratings(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
-        users.GetRatingsAsync(userName, page, ct);
+    public Task<PagedResult<RatedTitleDto>> Ratings(
+        string userName, [FromQuery] int page = 1, [FromQuery] string? sort = null, CancellationToken ct = default) =>
+        // Tanınmayan dəyər səhv vermir, standart sıralamaya düşür
+        users.GetRatingsAsync(userName, page,
+            Enum.TryParse<RatingsSort>(sort, ignoreCase: true, out var s) && Enum.IsDefined(s) ? s : RatingsSort.Recent, ct);
 
     /// <summary>İzlə (təkrar sorğu xəta vermir).</summary>
     [HttpPost("follow")]

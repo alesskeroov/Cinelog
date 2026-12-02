@@ -1,37 +1,74 @@
 import { Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
-import { MIN_SEARCH_LENGTH, useImportTitle, useTitleSearch } from '@/api/titles'
+import { MIN_SEARCH_LENGTH, useDiscover, useOpenTmdbTitle, useTitleSearch, type DiscoverFilters, type DiscoverSort } from '@/api/titles'
 import type { TitleSummaryDto } from '@/api/types'
+import { BrowseFilters } from '@/components/BrowseFilters'
 import { ErrorState } from '@/components/ErrorState'
 import { TitleCard } from '@/components/TitleCard'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 const SEARCH_DEBOUNCE_MS = 400
+const SORTS: DiscoverSort[] = ['popular', 'rating', 'newest']
+// Modul yüklənəndə bir dəfə: dövr siyahısı üçün kifayətdir
+const CURRENT_YEAR = new Date().getFullYear()
 
+/** URL → süzgəclər. Səhv dəyərlər (əl ilə yazılmış URL) sadəcə nəzərə alınmır. */
+function readFilters(params: URLSearchParams): DiscoverFilters {
+  const num = (key: string) => {
+    const n = Number(params.get(key))
+    return Number.isInteger(n) && n > 0 ? n : undefined
+  }
+  const sort = params.get('sort') as DiscoverSort
+  const year = num('year')
+  return {
+    type: params.get('type') === 'tv' ? 'tv' : 'movie',
+    genre: num('genre'),
+    year,
+    decade: year ? undefined : num('decade'),
+    minRating: num('rating'),
+    sort: SORTS.includes(sort) ? sort : 'popular',
+  }
+}
+
+function writeParams(q: string, f: DiscoverFilters) {
+  const out: Record<string, string> = {}
+  if (q) out.q = q
+  if (f.type === 'tv') out.type = 'tv'
+  if (f.genre) out.genre = String(f.genre)
+  if (f.year) out.year = String(f.year)
+  if (f.decade) out.decade = String(f.decade)
+  if (f.minRating) out.rating = String(f.minRating)
+  if (f.sort !== 'popular') out.sort = f.sort
+  return out
+}
+
+/**
+ * Axtarış + gəzinti. Qutu boşdursa süzgəclərlə TMDB discover (janr, dövr, reytinq, sıralama),
+ * mətn yazılıbsa adi ad axtarışı. Hər ikisinin vəziyyəti URL-də saxlanılır (geri düyməsi işləyir).
+ */
 export function SearchPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [text, setText] = useState(params.get('q') ?? '')
   const query = useDebouncedValue(text.trim(), SEARCH_DEBOUNCE_MS)
+  const searching = query.length >= MIN_SEARCH_LENGTH
+  const filters = useMemo(() => readFilters(params), [params])
   const search = useTitleSearch(query)
-  const importer = useImportTitle()
+  const discover = useDiscover(filters, !searching)
+  const { open, importer, busyId } = useOpenTmdbTitle()
 
   // Sorğu URL-də saxlanılır: geri düyməsi nəticələri qaytarır
   useEffect(() => {
-    setParams(query ? { q: query } : {}, { replace: true })
+    setParams(prev => writeParams(query, readFilters(prev)), { replace: true })
   }, [query, setParams])
 
-  const open = (item: TitleSummaryDto) =>
-    importer.mutate({ mediaType: item.mediaType, tmdbId: item.tmdbId }, {
-      onSuccess: title => navigate(`/titles/${title.id}`),
-    })
-
-  const tooShort = query.length < MIN_SEARCH_LENGTH
+  const setFilters = (next: DiscoverFilters) => setParams(writeParams(query, next), { replace: true })
+  const discovered = discover.data?.pages.flatMap(p => p.items) ?? []
 
   return (
     <section>
@@ -42,21 +79,42 @@ export function SearchPage() {
           value={text} onChange={e => setText(e.target.value)} autoFocus className="h-12 pl-10 text-base" />
       </div>
 
-      <div className="mt-8">
-        {tooShort && <p className="text-sm text-muted-foreground">{t('search.hint')}</p>}
-        {search.isError && <ErrorState message={errorMessage(search.error, t)} />}
-        {importer.isError && <ErrorState message={errorMessage(importer.error, t)} />}
-        {search.isPending && !tooShort && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
-        {search.data?.length === 0 && <p className="text-sm text-muted-foreground">{t('search.empty')}</p>}
-        {search.data && search.data.length > 0 && (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {search.data.map(item => (
-              <TitleCard key={`${item.mediaType}:${item.tmdbId}`} item={item} onOpen={() => open(item)}
-                busy={importer.isPending && importer.variables?.tmdbId === item.tmdbId} />
-            ))}
+      {importer.isError && <div className="mt-6"><ErrorState message={errorMessage(importer.error, t)} /></div>}
+
+      {searching ? (
+        <div className="mt-8">
+          {search.isError && <ErrorState message={errorMessage(search.error, t)} />}
+          {search.isPending && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
+          {search.data?.length === 0 && <p className="text-sm text-muted-foreground">{t('search.empty')}</p>}
+          {search.data && search.data.length > 0 && <Grid items={search.data} onOpen={open} busyId={busyId} />}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <h2 className="sr-only">{t('browse.heading')}</h2>
+          <BrowseFilters value={filters} onChange={setFilters} currentYear={CURRENT_YEAR} />
+          <div className="mt-6">
+            {discover.isError && <ErrorState message={errorMessage(discover.error, t)} />}
+            {discover.isPending && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
+            {discover.isSuccess && discovered.length === 0 && <p className="text-sm text-muted-foreground">{t('browse.empty')}</p>}
+            {discovered.length > 0 && <Grid items={discovered} onOpen={open} busyId={busyId} />}
+            {discover.hasNextPage && (
+              <Button variant="ghost" className="mt-6 min-h-11" disabled={discover.isFetchingNextPage}
+                onClick={() => void discover.fetchNextPage()}>{t('browse.more')}</Button>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
+  )
+}
+
+function Grid({ items, onOpen, busyId }: { items: TitleSummaryDto[]; onOpen: (i: TitleSummaryDto) => void; busyId?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      {items.map(item => (
+        <TitleCard key={`${item.mediaType}:${item.tmdbId}`} item={item} onOpen={() => onOpen(item)}
+          busy={busyId === item.tmdbId} />
+      ))}
+    </div>
   )
 }

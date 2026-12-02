@@ -16,5 +16,7 @@ export const server = setupServer(
   http.get('/api/feed', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/matches', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/titles/popular', () => HttpResponse.json([])),
+  http.get('/api/titles/now-playing', () => HttpResponse.json([])),
+  http.get('/api/titles/discover', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/logs/me', () => HttpResponse.json([])),
 )

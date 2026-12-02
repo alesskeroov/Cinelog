@@ -74,6 +74,31 @@ public sealed class FakeTmdbClient : ITmdbClient
         return Task.FromResult(results);
     }
 
+    /// <summary>Son DiscoverAsync sorğuları (testlər süzgəcin düzgün ötürüldüyünü yoxlayır).</summary>
+    public ConcurrentQueue<TmdbDiscoverQuery> DiscoverQueries { get; } = new();
+
+    /// <summary>Discover nəticəsi: populyar filmlərin ilk 3-ü, cəmi 2 səhifə.</summary>
+    public Task<TmdbPage> DiscoverAsync(TmdbDiscoverQuery query, CancellationToken ct)
+    {
+        ThrowIfDown();
+        DiscoverQueries.Enqueue(query);
+        IReadOnlyList<TmdbSearchItem> items = _titles.Values
+            .Where(t => t.MediaType == query.MediaType && t.TmdbId > 900_000)
+            .OrderBy(t => t.TmdbId).Take(3)
+            .Select(t => ToItem(t) with { VoteAverage = 7.5m })
+            .ToList();
+        return Task.FromResult(new TmdbPage(items, query.Page, TotalPages: 2));
+    }
+
+    public Task<IReadOnlyList<TmdbSearchItem>> GetNowPlayingAsync(CancellationToken ct)
+    {
+        ThrowIfDown();
+        IReadOnlyList<TmdbSearchItem> items = _titles.Values
+            .Where(t => t.MediaType == MediaType.Movie && t.TmdbId > 900_000)
+            .OrderByDescending(t => t.TmdbId).Take(5).Select(ToItem).ToList();
+        return Task.FromResult(items);
+    }
+
     /// <summary>Başlığa janr/aktyor və s. verir. Verilməyibsə GetExtrasAsync null qaytarır (TMDB 404).</summary>
     public void SetExtras(int tmdbId, MediaType mediaType, TmdbTitleExtras extras) => _extras[(tmdbId, mediaType)] = extras;
 

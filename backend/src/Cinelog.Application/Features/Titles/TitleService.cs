@@ -21,6 +21,7 @@ public sealed class TitleService(
     IMemoryCache cache,
     TimeProvider time,
     IValidator<SearchTitlesRequest> searchValidator,
+    IValidator<DiscoverTitlesRequest> discoverValidator,
     ICurrentUser currentUser)
 {
     private const int PopularMovieCount = 12;
@@ -28,6 +29,7 @@ public sealed class TitleService(
     private static readonly TimeSpan SearchCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan PopularCacheDuration = TimeSpan.FromHours(6);
     private static readonly TimeSpan DetailsCacheDuration = TimeSpan.FromHours(24);
+    private static readonly TimeSpan DiscoverCacheDuration = TimeSpan.FromHours(1);
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -54,6 +56,39 @@ public sealed class TitleService(
             var movies = await tmdb.GetPopularAsync(MediaType.Movie, ct);
             var shows = await tmdb.GetPopularAsync(MediaType.TvShow, ct);
             return Interleave(movies.Take(PopularMovieCount), shows.Take(PopularShowCount));
+        });
+        return result!;
+    }
+
+    /// <summary>
+    /// Kateqoriya üzrə gəzinti (Letterboxd-dakı "Browse by"): janr, il/onillik, minimum reytinq, sıralama.
+    /// Eyni süzgəc 1 saat cache-də saxlanır.
+    /// </summary>
+    public async Task<PagedResult<TitleSummaryDto>> DiscoverAsync(DiscoverTitlesRequest request, CancellationToken ct)
+    {
+        await discoverValidator.ValidateAndThrowAsync(request, ct);
+        var today = DateOnly.FromDateTime(Now);
+
+        var key = $"titles:discover:{request.MediaType}:{request.Genre}:{request.Year}:{request.Decade}:{request.MinRating}:{request.Sort}:{request.Page}:{today}";
+        var result = await cache.GetOrCreateAsync(key, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = DiscoverCacheDuration;
+            var page = await tmdb.DiscoverAsync(new TmdbDiscoverQuery(
+                request.MediaType, request.Genre, request.Year, request.Decade, request.MinRating,
+                request.Sort, request.Page, ReleasedBefore: today), ct);
+            return new PagedResult<TitleSummaryDto>(page.Items.Select(ToSummary).ToList(), page.Page, page.Page < page.TotalPages);
+        });
+        return result!;
+    }
+
+    /// <summary>Lent üçün: hazırda kinoteatrlarda olan ən yeni filmlər (6 saat cache).</summary>
+    public async Task<IReadOnlyList<TitleSummaryDto>> GetNowPlayingAsync(CancellationToken ct)
+    {
+        var result = await cache.GetOrCreateAsync("titles:now-playing", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = PopularCacheDuration;
+            var items = await tmdb.GetNowPlayingAsync(ct);
+            return (IReadOnlyList<TitleSummaryDto>)items.Select(ToSummary).ToList();
         });
         return result!;
     }
@@ -186,7 +221,8 @@ public sealed class TitleService(
     private Task<Title?> FindByTmdbIdAsync(MediaType mediaType, int tmdbId, CancellationToken ct) =>
         db.Titles.AsNoTracking().FirstOrDefaultAsync(t => t.TmdbId == tmdbId && t.MediaType == mediaType, ct);
 
-    private static TitleSummaryDto ToSummary(TmdbSearchItem i) => new(i.TmdbId, i.MediaType, i.Name, i.ReleaseYear, i.PosterPath);
+    private static TitleSummaryDto ToSummary(TmdbSearchItem i) =>
+        new(i.TmdbId, i.MediaType, i.Name, i.ReleaseYear, i.PosterPath, i.VoteAverage);
 
     /// <summary>Film, serial, film, serial... — onboarding-də növbə ilə görünsün deyə.</summary>
     private static IReadOnlyList<TitleSummaryDto> Interleave(IEnumerable<TmdbSearchItem> first, IEnumerable<TmdbSearchItem> second)

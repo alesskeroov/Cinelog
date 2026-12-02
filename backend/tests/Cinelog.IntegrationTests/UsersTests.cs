@@ -150,4 +150,24 @@ public sealed class UsersTests(CinelogApiFactory api)
         Assert.Equal([(x.Id, (decimal?)5m), (y.Id, 3m)], page.Items.Select(r => (r.Title.Id, r.Rating)));
         Assert.False(page.HasMore);
     }
+
+    [Theory]
+    [InlineData("oldest", new[] { 0, 1, 2 })]
+    [InlineData("ratingHigh", new[] { 1, 0, 2 })]   // 4.5, 2, qiymətsiz (sonda)
+    [InlineData("ratingLow", new[] { 0, 1, 2 })]    // 2, 4.5, qiymətsiz (sonda)
+    [InlineData("recent", new[] { 2, 1, 0 })]
+    [InlineData("nonsense", new[] { 2, 1, 0 })]     // tanınmayan → standart
+    public async Task Ratings_can_be_sorted(string sort, int[] expectedOrder)
+    {
+        var a = await api.NewUserAsync();
+        var titles = new[] { await api.NewTitleAsync(), await api.NewTitleAsync(), await api.NewTitleAsync() };
+        await a.RateAsync(titles[0].Id, 2);
+        await a.RateAsync(titles[1].Id, 4.5m);
+        await a.RateAsync(titles[2].Id, null);
+
+        var page = (await api.CreateClient().GetFromJsonAsync<PagedResult<RatedTitleDto>>(
+            $"/api/users/{a.UserName}/ratings?sort={sort}", CinelogApiFactory.Json))!;
+
+        Assert.Equal(expectedOrder.Select(i => titles[i].Id), page.Items.Select(r => r.Title.Id));
+    }
 }

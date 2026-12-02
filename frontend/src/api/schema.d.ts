@@ -1374,6 +1374,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/titles/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                    genre?: number;
+                    year?: number;
+                    decade?: number;
+                    minRating?: number;
+                    sort?: string;
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfTitleSummaryDto"];
+                        "application/json": components["schemas"]["PagedResultOfTitleSummaryDto"];
+                        "text/json": components["schemas"]["PagedResultOfTitleSummaryDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/titles/now-playing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TitleSummaryDto"][];
+                        "application/json": components["schemas"]["TitleSummaryDto"][];
+                        "text/json": components["schemas"]["TitleSummaryDto"][];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/titles/{id}": {
         parameters: {
             query?: never;
@@ -1749,6 +1864,7 @@ export interface paths {
             parameters: {
                 query?: {
                     page?: number;
+                    sort?: string;
                 };
                 header?: never;
                 path: {
@@ -2263,6 +2379,12 @@ export interface components {
             page: number;
             hasMore: boolean;
         };
+        PagedResultOfTitleSummaryDto: {
+            items: components["schemas"]["TitleSummaryDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
         PagedResultOfUserReviewDto: {
             items: components["schemas"]["UserReviewDto"][];
             /** Format: int32 */
@@ -2410,6 +2532,8 @@ export interface components {
             /** Format: int32 */
             releaseYear: null | number;
             posterPath: null | string;
+            /** Format: double */
+            tmdbRating?: null | number;
         };
         UpdateLogRequest: {
             /** Format: date */

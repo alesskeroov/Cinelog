@@ -133,4 +133,23 @@ describe('ProfilePage', () => {
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/u/aysel'))
   })
+
+  it('sorts films with the sort menu and keeps it in the url', async () => {
+    const p = profile()
+    const sorts: (string | null)[] = []
+    server.use(
+      http.get(`/api/users/${p.userName}`, () => HttpResponse.json(p)),
+      http.get(`/api/users/${p.userName}/ratings`, ({ request }) => {
+        sorts.push(new URL(request.url).searchParams.get('sort'))
+        return HttpResponse.json({ items: [rated(1)], page: 1, hasMore: false })
+      }),
+    )
+    renderApp(`/u/${p.userName}/films`)
+
+    const select = await screen.findByRole('combobox', { name: 'Sırala' })
+    await userEvent.setup().selectOptions(select, 'İlk əlavə olunan')
+
+    await waitFor(() => expect(sorts.at(-1)).toBe('oldest'))
+    expect(screen.getByTestId('location')).toHaveTextContent('sort=oldest')
+  })
 })
