@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, Rss } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
+import { ArrowLeft, ArrowRight, BookmarkPlus, Rss, Star } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useFeed } from '@/api/feed'
@@ -8,28 +8,33 @@ import { errorMessage } from '@/api/problem'
 import { useNowPlaying, useOpenTmdbTitle, usePopularTitles } from '@/api/titles'
 import type { FeedItemDto } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
-import { timeAgo } from '@/components/chat/timeAgo'
 import { ErrorState } from '@/components/ErrorState'
 import { PersonCard } from '@/components/PersonCard'
 import { Poster } from '@/components/Poster'
-import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
+import { AddToListDialog } from '@/components/lists/AddToListDialog'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { mergeFeedItems, relativeTime } from '@/lib/feed'
 
 /** Daxil olmuş istifadəçinin ana səhifəsi: izlədiklərinin fəaliyyəti + yanda uyğunluqlar və populyarlar. */
 export function FeedPage() {
   const { t } = useTranslation()
   const feed = useFeed()
-  const items = feed.data?.pages.flatMap(p => p.items) ?? []
+  const matches = useMatches()
+  const items = useMemo(() => mergeFeedItems(feed.data?.pages.flatMap(p => p.items) ?? []), [feed.data])
+  // Lent kartında "Səninlə 96% uyğun" göstərmək üçün: istifadəçi adı → faiz
+  const percents = useMemo(() => new Map(
+    (matches.data?.pages ?? []).flatMap(p => p.items).map(m => [m.user.userName, m.percent] as const)), [matches.data])
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <NewReleases />
-      <section className="lg:col-start-1">
-        <h1 className="text-2xl font-semibold">{t('feed.title')}</h1>
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <header className="lg:col-span-2">
+        <h1 className="text-3xl font-semibold tracking-tight">{t('feed.title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t('feed.subtitle')}</p>
-
+      </header>
+      <NewReleases />
+      <section className="lg:col-start-1" aria-label={t('feed.activity')}>
+        <h2 className="mb-3 border-b border-border pb-1.5 text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.activity')}</h2>
         {feed.isError && <div className="mt-6"><ErrorState message={errorMessage(feed.error, t)} /></div>}
         {feed.isSuccess && items.length === 0 && (
           <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
@@ -39,8 +44,8 @@ export function FeedPage() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-3">
-          {items.map(item => <FeedItem key={item.logId} item={item} />)}
+        <div className="flex flex-col gap-3">
+          {items.map(item => <FeedItem key={item.logId} item={item} percent={percents.get(item.user.userName) ?? null} />)}
         </div>
         {feed.hasNextPage && (
           <Button variant="ghost" className="mt-4 min-h-11" disabled={feed.isFetchingNextPage}
@@ -48,7 +53,7 @@ export function FeedPage() {
         )}
       </section>
 
-      <aside className="flex flex-col gap-8 lg:col-start-2 lg:row-start-2">
+      <aside className="flex flex-col gap-8 lg:col-start-2 lg:row-start-3">
         <TopMatches />
         <Popular />
       </aside>
@@ -56,30 +61,72 @@ export function FeedPage() {
   )
 }
 
-function FeedItem({ item }: { item: FeedItemDto }) {
+function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null }) {
   const { t } = useTranslation()
-  const verb = item.review ? 'feed.reviewed' : item.isRewatch ? 'feed.rewatch' : 'feed.rated'
+  const [listsOpen, setListsOpen] = useState(false)
+  const hasRating = item.rating !== null && item.rating !== undefined
+  const verb = item.review ? 'feed.reviewed' : item.isRewatch ? 'feed.rewatch' : hasRating ? 'feed.rated' : 'feed.watched'
+  const titleUrl = `/titles/${item.title.id}`
 
   return (
-    <article className="flex gap-4 rounded-2xl border border-border bg-card p-4">
-      <Link to={`/titles/${item.title.id}`} className="w-16 shrink-0 sm:w-20" tabIndex={-1} aria-hidden>
-        <Poster path={item.title.posterPath} name={item.title.name} />
+    <article className="flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-foreground/15 sm:gap-5">
+      <Link to={titleUrl} className="w-20 shrink-0 sm:w-24" tabIndex={-1} aria-hidden>
+        <Poster path={item.title.posterPath} name={item.title.name} className="shadow-md" />
       </Link>
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <Avatar name={item.user.displayName} src={item.user.avatarUrl} size="sm" className="size-6 text-xs" />
           <Link to={`/u/${item.user.userName}`} className="font-medium hover:underline">{item.user.displayName}</Link>
           <span className="text-muted-foreground">{t(verb)}</span>
-          <span className="ml-auto text-xs text-muted-foreground">{timeAgo(item.createdAt)}</span>
+          <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString('az-AZ')}
+            className="ml-auto text-xs text-muted-foreground">{relativeTime(item.createdAt)}</time>
         </div>
-        <div className="mt-2 flex items-center gap-3">
-          <Link to={`/titles/${item.title.id}`} className="truncate font-semibold hover:underline">{item.title.name}</Link>
-          {item.title.releaseYear && <span className="text-xs text-muted-foreground">{item.title.releaseYear}</span>}
-          <RatingBadge value={item.rating} />
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <Link to={titleUrl} className="truncate text-lg leading-tight font-semibold hover:underline">{item.title.name}</Link>
+          {item.title.releaseYear && <span className="shrink-0 text-sm text-muted-foreground">{item.title.releaseYear}</span>}
         </div>
-        {item.review && <div className="mt-2"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
+        {hasRating && <Stars value={item.rating!} />}
+        {item.review && <div className="mt-2 line-clamp-3 text-sm leading-relaxed"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
+
+        <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted-foreground">
+          <button type="button" onClick={() => setListsOpen(true)}
+            className="-my-2 inline-flex min-h-9 items-center gap-1.5 rounded-md hover:text-foreground">
+            <BookmarkPlus className="size-4" aria-hidden />{t('title.actions.addToList')}
+          </button>
+          {percent !== null && (
+            <Link to={`/u/${item.user.userName}`} className="ml-auto font-medium text-brand hover:underline">
+              {t('feed.matchWith', { percent })}
+            </Link>
+          )}
+        </div>
       </div>
+      {listsOpen && <AddToListDialog titleId={item.title.id} open={listsOpen} onOpenChange={setListsOpen} />}
     </article>
+  )
+}
+
+/** Yalnız oxunan 5 ulduz (yarım ulduz da göstərilir) + rəqəm. */
+function Stars({ value }: { value: number }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-1.5 flex items-center gap-1.5" role="img" aria-label={t('feed.ratingLabel', { value })}>
+      <span className="flex gap-0.5" aria-hidden>
+        {[1, 2, 3, 4, 5].map(n => {
+          const fill = Math.max(0, Math.min(1, value - (n - 1)))
+          return (
+            <span key={n} className="relative size-4">
+              <Star className="absolute inset-0 size-4 text-muted-foreground/40" />
+              {fill > 0 && (
+                <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                  <Star className="size-4 fill-brand text-brand" />
+                </span>
+              )}
+            </span>
+          )
+        })}
+      </span>
+      <span className="text-sm font-medium text-brand tabular-nums" aria-hidden>{value}</span>
+    </div>
   )
 }
 
@@ -145,15 +192,23 @@ function NewReleases() {
 
   if (items.length === 0) return null
 
-  const arrow = 'absolute top-[calc(50%-0.75rem)] z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-md backdrop-blur-sm transition hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-brand'
+  const arrow = 'grid size-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand'
 
   return (
     <section aria-labelledby="new-releases" className="min-w-0 lg:col-span-2">
-      <div className="mb-3 flex items-baseline justify-between border-b border-border pb-1.5">
+      <div className="mb-3 flex items-center gap-3 border-b border-border pb-1.5">
         <h2 id="new-releases" className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.newReleases')}</h2>
-        <span className="text-xs text-muted-foreground">{t('feed.newReleasesHint')}</span>
+        <span className="hidden text-xs text-muted-foreground sm:inline">· {t('feed.newReleasesHint')}</span>
+        <div className="ml-auto flex gap-1.5">
+          <button type="button" aria-label={t('feed.prev')} onClick={() => step(-1)} className={arrow}>
+            <ArrowLeft className="size-4" />
+          </button>
+          <button type="button" aria-label={t('feed.next')} onClick={() => step(1)} className={arrow}>
+            <ArrowRight className="size-4" />
+          </button>
+        </div>
       </div>
-      <div className="relative"
+      <div
         onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
         onFocus={() => { pausedRef.current = true }} onBlur={() => { pausedRef.current = false }}>
         <ul ref={trackRef}
@@ -164,17 +219,11 @@ function NewReleases() {
                 className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
                 <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
                   className="transition-transform group-hover:scale-[1.03]" />
-                <span className="line-clamp-1 text-xs font-medium">{item.name}</span>
+                <span className="line-clamp-2 min-h-[2lh] text-xs leading-snug font-medium" title={item.name}>{item.name}</span>
               </button>
             </li>
           ))}
         </ul>
-        <button type="button" aria-label={t('feed.prev')} onClick={() => step(-1)} className={cn(arrow, 'left-2')}>
-          <ArrowLeft className="size-5" />
-        </button>
-        <button type="button" aria-label={t('feed.next')} onClick={() => step(1)} className={cn(arrow, 'right-2')}>
-          <ArrowRight className="size-5" />
-        </button>
       </div>
     </section>
   )

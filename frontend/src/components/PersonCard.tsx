@@ -47,9 +47,9 @@ export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, fo
           <p className="truncate font-semibold group-hover:underline">
             {user.displayName} <span className="font-normal text-muted-foreground">@{user.userName}</span>
           </p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
             {stats.map(([value, label], i) => (
-              <span key={label}>{i > 0 && ' · '}<span className="tabular-nums">{value}</span> {label}</span>
+              <span key={label}>{i > 0 && ' · '}<span className="whitespace-nowrap"><span className="tabular-nums">{value}</span> {label}</span></span>
             ))}
           </p>
           {bio && <p className="mt-0.5 truncate text-xs text-foreground/70">{bio}</p>}
