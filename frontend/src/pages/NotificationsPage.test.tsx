@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -82,5 +82,23 @@ describe('NotificationsPage', () => {
     renderApp('/notifications', { loggedIn: true })
 
     expect(await screen.findByText('Hələ bildiriş yoxdur.')).toBeInTheDocument()
+  })
+})
+
+describe('NotificationsBell', () => {
+  it('opens a small panel instead of navigating, marks read and links to the full page', async () => {
+    const api = serve([notification()])
+    renderApp('/', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Bildirişlər' }))
+    const panel = await screen.findByRole('dialog', { name: 'Bildirişlər' })
+    expect(await within(panel).findByText(/səni izləməyə başladı/)).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
+    await waitFor(() => expect(api.readAllCalls()).toBe(1))
+
+    await user.click(within(panel).getByRole('link', { name: 'Hamısına bax' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/notifications'))
+    expect(screen.queryByRole('dialog', { name: 'Bildirişlər' })).not.toBeInTheDocument()
   })
 })

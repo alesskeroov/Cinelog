@@ -12,21 +12,22 @@ import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-export function NotificationsPage() {
-  const { t } = useTranslation()
-  const list = useNotifications()
-  const markAllRead = useMarkAllRead()
-  const items = list.data?.pages.flatMap(p => p.items) ?? []
-
-  // Təzə siyahı gələndə (keşdən yox) bir dəfə hamısını oxunmuş et
+/** Təzə siyahı gələndə (keşdən yox) bir dəfə hamısını oxunmuş et. Səhifə və başlıqdakı pəncərə ortaq istifadə edir. */
+export function useMarkReadOnce(fresh: boolean) {
   const marked = useRef(false)
-  const { mutate: markAll } = markAllRead
-  const fresh = list.isSuccess && !list.isFetching
+  const { mutate: markAll } = useMarkAllRead()
   useEffect(() => {
     if (!fresh || marked.current) return
     marked.current = true
     markAll()
   }, [fresh, markAll])
+}
+
+export function NotificationsPage() {
+  const { t } = useTranslation()
+  const list = useNotifications()
+  const items = list.data?.pages.flatMap(p => p.items) ?? []
+  useMarkReadOnce(list.isSuccess && !list.isFetching)
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -37,7 +38,7 @@ export function NotificationsPage() {
       )}
       {items.length > 0 && (
         <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
-          {items.map(n => <Row key={n.id} item={n} />)}
+          {items.map(n => <NotificationRow key={n.id} item={n} />)}
         </ul>
       )}
       {list.hasNextPage && (
@@ -48,7 +49,7 @@ export function NotificationsPage() {
   )
 }
 
-function Row({ item }: { item: NotificationDto }) {
+export function NotificationRow({ item }: { item: NotificationDto }) {
   const { t } = useTranslation()
   const { actor } = item
   const name = actor.displayName ?? actor.userName

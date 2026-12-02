@@ -27,7 +27,7 @@ export function SettingsPage() {
   const profile = useProfile(user!.userName)
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className="text-2xl font-semibold">{t('settings.title')}</h1>
       {profile.isError && <ErrorState message={errorMessage(profile.error, t)} />}
       {profile.data && <AvatarSection profile={profile.data} />}

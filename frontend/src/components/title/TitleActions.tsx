@@ -85,7 +85,7 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
           icon={<NotebookPen className="size-7" />} />
         <IconAction active={inWatchlist} disabled={toggleWatchlist.isPending || !watchlistStatus.isSuccess}
           onClick={() => toggleWatchlist.mutate(!inWatchlist)}
-          label={t(inWatchlist ? 'title.actions.watchlistRemove' : 'title.actions.watchlistAdd')}
+          label={t('title.actions.watchlistAdd')} hint={t(inWatchlist ? 'title.actions.watchlistRemove' : 'title.actions.watchlistAdd')}
           icon={<Clock className={cn('size-7', inWatchlist && 'fill-brand/20')} />} />
         <IconAction active={copied} onClick={share}
           label={t(copied ? 'title.actions.copied' : 'title.actions.share')}
@@ -117,15 +117,16 @@ function Panel({ children }: { children: ReactNode }) {
   )
 }
 
-function IconAction({ icon, label, active, disabled, onClick }: {
-  icon: ReactNode; label: string; active: boolean; disabled?: boolean; onClick: () => void
+/** Yazı həmişə bir sətirdə qalır (sözün sonu aşağı düşmür) və qısa saxlanılır. Tam məna `hint`-dədir. */
+function IconAction({ icon, label, hint, active, disabled, onClick }: {
+  icon: ReactNode; label: string; hint?: string; active: boolean; disabled?: boolean; onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active}
-      className={cn('flex flex-col items-center gap-1 rounded-md py-2 text-xs transition-colors disabled:cursor-default',
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active} title={hint ?? label}
+      className={cn('flex min-w-0 flex-col items-center gap-1 rounded-md py-2 text-center text-xs leading-tight transition-colors disabled:cursor-default',
         active ? 'text-brand' : 'text-muted-foreground hover:text-foreground')}>
       {icon}
-      <span className="font-medium">{label}</span>
+      <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">{label}</span>
     </button>
   )
 }

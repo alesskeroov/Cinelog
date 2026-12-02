@@ -80,7 +80,7 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Parol dəyişdirildi.')).toBeInTheDocument()
   })
 
-  it('opens from the name menu in the sidebar', async () => {
+  it('opens from the account menu in the header', async () => {
     serveMe()
     renderApp('/', { loggedIn: true })
     server.use(http.get('/api/logs/me', () => HttpResponse.json([])))

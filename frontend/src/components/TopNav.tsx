@@ -1,0 +1,88 @@
+import { LogIn } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Link, NavLink } from 'react-router'
+import { useCounts } from '@/api/conversations'
+import { useAuth } from '@/auth/useAuth'
+import { cn } from '@/lib/utils'
+import { Logo } from './Logo'
+import { NotificationsBell } from './NotificationsBell'
+import { badgeCount, navItems } from './navItems'
+import { ThemeToggle } from './ThemeToggle'
+import { UserMenu } from './UserMenu'
+
+/** Bütün səhifələrin ortaq eni: başlıq və məzmun eyni sütunda düzülür (simmetriya). */
+export const CONTAINER = 'mx-auto w-full max-w-6xl px-4 md:px-8'
+
+/** Böyük hərflə yazılan bölmələr; bildirişlər və axtarış sağda ikon kimidir. */
+const TEXT_LINKS = ['/', '/discover', '/lists', '/messages']
+
+const textLink = 'relative inline-flex whitespace-nowrap h-10 items-center text-[13px] font-bold tracking-[0.08em] uppercase transition-colors'
+const iconLink = 'relative grid size-10 place-items-center rounded-full transition-colors'
+
+/**
+ * Kompüter (≥768px): yuxarıda başlıq. Solda böyük loqo; sağda bir sırada hesab menyusu,
+ * BÖYÜK HƏRFLİ bölmələr və ikonlar (bildirişlər, axtarış).
+ */
+export function TopNav() {
+  const { t } = useTranslation()
+  const counts = useCounts()
+  const { status, user } = useAuth()
+  const items = navItems(user?.userName).filter(i => i.labelKey !== 'nav.profile')
+  const textItems = items.filter(i => TEXT_LINKS.includes(i.to))
+  const iconItems = items.filter(i => !TEXT_LINKS.includes(i.to)).reverse() // bildirişlər, sonra axtarış
+  const authed = status === 'authenticated' && !!user
+
+  return (
+    <header className="sticky top-0 z-40 hidden border-b border-border bg-background/90 backdrop-blur md:block">
+      <div className={cn(CONTAINER, 'flex h-[4.5rem] items-center gap-6')}>
+        <Link to="/" className="shrink-0"><Logo className="text-2xl" /></Link>
+
+        <div className="ml-auto flex items-center gap-5 lg:gap-6">
+          {authed && <UserMenu user={user} />}
+
+          <nav aria-label={t('nav.main')} className="flex items-center gap-5 lg:gap-6">
+            {textItems.map(({ to, labelKey, end, badge }) => {
+              const count = badgeCount(badge, counts.data)
+              return (
+                <NavLink key={to} to={to} end={end} className={({ isActive }) => cn(
+                  textLink, isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                )}>
+                  {t(labelKey)}
+                  {count > 0 && ' '}
+                  {count > 0 && (
+                    <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[10px] leading-4 tracking-normal text-brand-foreground">{count}</span>
+                  )}
+                </NavLink>
+              )
+            })}
+            <span className="flex items-center gap-1">
+              {iconItems.map(({ to, labelKey, icon: Icon, end, badge }) => {
+                const count = badgeCount(badge, counts.data)
+                if (badge === 'notifications') return <NotificationsBell key={to} count={count} className={iconLink} />
+                return (
+                  <NavLink key={to} to={to} end={end} title={t(labelKey)}
+                    aria-label={count > 0 ? `${t(labelKey)} ${count}` : t(labelKey)}
+                    className={({ isActive }) => cn(iconLink, isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                    <Icon className="size-5" />
+                    {count > 0 && (
+                      <span className="absolute top-0.5 right-0 rounded-full bg-brand px-1 text-[10px] leading-4 font-semibold text-brand-foreground">{count}</span>
+                    )}
+                  </NavLink>
+                )
+              })}
+            </span>
+          </nav>
+
+          {!authed && (
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <Link to="/login" className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-card">
+                <LogIn className="size-4" />{t('nav.login')}
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}

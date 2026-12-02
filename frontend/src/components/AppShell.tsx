@@ -6,21 +6,21 @@ import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
 import { BottomTabs } from './BottomTabs'
 import { Logo } from './Logo'
-import { Sidebar } from './Sidebar'
+import { CONTAINER, TopNav } from './TopNav'
 
-/** Çərçivə: kompüterdə yan menyu, telefonda yuxarıda loqo + altda tab menyusu. */
+/** Çərçivə: kompüterdə yuxarıda başlıq menyusu (məzmun ortada, sabit en), telefonda yuxarıda loqo + altda tab menyusu. */
 export function AppShell({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
 
   return (
     <div className="min-h-svh">
-      <Sidebar />
+      <TopNav />
       <header className="flex h-14 items-center border-b border-border px-4 md:hidden">
         <Link to="/"><Logo /></Link>
         <MobileBell />
       </header>
-      <div className="flex min-h-[calc(100svh-3.5rem)] flex-col pb-20 md:ml-60 md:min-h-svh md:pb-0">
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8 md:py-10">
+      <div className="flex min-h-[calc(100svh-3.5rem)] flex-col pb-20 md:min-h-[calc(100svh-4rem)] md:pb-0">
+        <main className={`${CONTAINER} flex-1 py-6 md:py-10`}>
           {children ?? <Outlet />}
         </main>
         <footer className="px-4 py-6 text-center text-xs text-muted-foreground md:px-8">

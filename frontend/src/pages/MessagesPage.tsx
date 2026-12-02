@@ -14,7 +14,7 @@ export function MessagesPage() {
   const { id } = useParams()
 
   return (
-    <div className="-mx-4 -my-6 flex h-[calc(100svh-3.5rem-5rem)] overflow-hidden md:-mx-8 md:-my-10 md:h-svh">
+    <div className="-mx-4 -my-6 flex h-[calc(100svh-3.5rem-5rem)] overflow-hidden md:-my-10 md:h-[calc(100svh-4rem)] md:mx-0 md:border-x md:border-border">
       <aside className={cn('w-full border-r border-border md:block md:w-80 md:shrink-0', id && 'hidden')}>
         <ConversationList />
       </aside>
