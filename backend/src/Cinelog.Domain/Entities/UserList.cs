@@ -51,13 +51,19 @@ public sealed class UserList : Entity
         if (items.Select(i => i.TitleId).Distinct().Count() != items.Count)
             throw new DomainException("Eyni film siyahıda iki dəfə ola bilməz.");
 
-        var addedAt = _items.ToDictionary(i => i.TitleId, i => i.AddedAt);
-        var replacement = items
-            .Select((item, index) => UserListItem.Create(Id, item.TitleId, index + 1, item.Note, addedAt.GetValueOrDefault(item.TitleId, now)))
-            .ToList();   // əvvəlcə hamısını yoxla, sonra dəyiş — xəta olsa siyahı yarımçıq qalmasın
+        var notes = items.Select(i => UserListItem.NormalizeNote(i.Note)).ToList();   // əvvəlcə hamısını yoxla — xəta olsa siyahı yarımçıq qalmasın
 
-        _items.Clear();
-        _items.AddRange(replacement);
+        // Mövcud elementlər yerində yenilənir (silib eyni açarla yenidən yaratmaq EF-də izləmə konfliktinə səbəb olur)
+        var existing = _items.ToDictionary(i => i.TitleId);
+        _items.RemoveAll(i => !items.Any(x => x.TitleId == i.TitleId));
+        for (var index = 0; index < items.Count; index++)
+        {
+            var (titleId, _) = items[index];
+            if (existing.TryGetValue(titleId, out var item))
+                item.Set(index + 1, notes[index]);
+            else
+                _items.Add(UserListItem.Create(Id, titleId, index + 1, notes[index], now));
+        }
         Touch(now);
     }
 
@@ -121,13 +127,18 @@ public sealed class UserListItem
     public string? Note { get; private set; }
     public DateTime AddedAt { get; private set; }
 
-    internal static UserListItem Create(Guid listId, Guid titleId, int position, string? note, DateTime addedAt)
+    internal static UserListItem Create(Guid listId, Guid titleId, int position, string? note, DateTime addedAt) =>
+        new() { ListId = listId, TitleId = titleId, Position = position, Note = NormalizeNote(note), AddedAt = addedAt };
+
+    internal static string? NormalizeNote(string? note)
     {
         note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         if (note?.Length > UserList.NoteMaxLength)
             throw new DomainException($"Qeyd {UserList.NoteMaxLength} simvoldan uzun ola bilməz.");
-        return new UserListItem { ListId = listId, TitleId = titleId, Position = position, Note = note, AddedAt = addedAt };
+        return note;
     }
+
+    internal void Set(int position, string? note) => (Position, Note) = (position, note);
 
     internal void MoveTo(int position) => Position = position;
 }

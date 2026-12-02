@@ -23,6 +23,8 @@ public interface IAppDbContext
     DbSet<ConversationRead> ConversationReads { get; }
     DbSet<Block> Blocks { get; }
     DbSet<Report> Reports { get; }
+    DbSet<UserList> UserLists { get; }
+    DbSet<UserListItem> UserListItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
