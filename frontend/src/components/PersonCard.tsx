@@ -4,7 +4,6 @@ import type { ProfileLookDto, TitleRefDto, UserSummaryDto } from '@/api/types'
 import { accentColor } from '@/lib/accent'
 import { Avatar } from './Avatar'
 import { Poster } from './Poster'
-import { ProfileBanner } from './ProfileBanner'
 
 type Props = {
   user: UserSummaryDto
@@ -20,8 +19,10 @@ type Props = {
 const MAX_FAVORITES = 4
 
 /**
- * İnsan kartı: banner (seçilmiş film kadrı və ya profil rəngi), rəngli avatar halqası və uyğunluq nişanı,
- * sevimli janrlar, sevimli filmlər və mini statistika. percent null: ortaq film 5-dən azdır.
+ * İnsan sətri (Letterboxd-un üzv siyahısı kimi): avatar, ad, statistika və janrlar, sağda sevimli
+ * filmlər və uyğunluq faizi. Rəng yalnız avatarın küncündəki nöqtədədir. Sətirlər alt-alta düzülür,
+ * aralarındakı xətti sətir özü çəkir. Plakatlar yalnız yer olanda görünür (container query):
+ * lentin dar yan sütununda gizlənir. percent null: ortaq film 5-dən azdır.
  */
 export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, followers = 0, look, favorites }: Props) {
   const { t } = useTranslation()
@@ -32,54 +33,52 @@ export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, fo
     [followers, t('discover.statFollowers')],
   ]
   const posters = (favorites ?? []).slice(0, MAX_FAVORITES)
-  const genres = look?.topGenreIds ?? []
+  const genres = (look?.topGenreIds ?? []).map(id => t(`title.genres.${id}`, { defaultValue: '' }) || id)
 
   return (
-    <Link to={`/u/${user.userName}`} aria-label={user.displayName}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-[color-mix(in_oklab,var(--accent-c)_50%,transparent)]"
-      style={{ '--accent-c': color } as React.CSSProperties}>
-      <ProfileBanner bannerPath={look?.bannerPath} accent={look?.accentColor} small className="h-20" />
-      <div className="-mt-8 flex flex-1 flex-col px-4 pb-4">
-        <div className="relative flex items-end justify-between gap-2">
-          <span className="rounded-full p-0.5" style={{ background: color }}>
-            <Avatar name={user.displayName} src={user.avatarUrl} className="size-14 border-4 border-card text-xl" />
-          </span>
-          {percent !== null ? (
-            <span className="rounded-full px-2.5 py-1 text-xs font-bold tabular-nums"
-              style={{ background: `color-mix(in oklab, ${color} 18%, transparent)`, color }}>
-              {t('discover.badge', { value: percent })}
-            </span>
-          ) : (
-            <span className="rounded-full bg-accent px-2.5 py-1 text-xs text-muted-foreground">{t('discover.fewSharedShort')}</span>
+    <div className="@container border-b border-border last:border-b-0">
+      <Link to={`/u/${user.userName}`} aria-label={user.displayName} className="group flex items-center gap-4 py-4">
+        <span className="relative shrink-0">
+          <Avatar name={user.displayName} src={user.avatarUrl} className="size-12 text-lg" />
+          <span aria-hidden className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background" style={{ background: color }} />
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold group-hover:underline">
+            {user.displayName} <span className="font-normal text-muted-foreground">@{user.userName}</span>
+          </p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {stats.map(([value, label], i) => (
+              <span key={label}>{i > 0 && ' · '}<span className="tabular-nums">{value}</span> {label}</span>
+            ))}
+          </p>
+          {bio && <p className="mt-0.5 truncate text-xs text-foreground/70">{bio}</p>}
+          {genres.length > 0 && (
+            <p className="mt-0.5 truncate text-xs text-muted-foreground/80" aria-label={t('discover.topGenres')}>{genres.join(', ')}</p>
           )}
         </div>
-        <p className="mt-2 truncate font-semibold">{user.displayName}</p>
-        <p className="truncate text-xs text-muted-foreground">@{user.userName}</p>
-        {bio && <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{bio}</p>}
 
-        {genres.length > 0 && (
-          <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label={t('discover.topGenres')}>
-            {genres.map(id => (
-              <li key={id} className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                style={{ background: `color-mix(in oklab, ${color} 14%, transparent)`, color }}>
-                {t(`title.genres.${id}`, { defaultValue: '' }) || id}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {posters.length > 0 && (
-          <div className="mt-3 grid grid-cols-4 gap-1.5" aria-label={t('discover.favorites')}>
-            {posters.map(p => <Poster key={p.id} path={p.posterPath} name={p.name} className="rounded-md" />)}
-          </div>
-        )}
-
-        <div className="mt-auto flex gap-4 pt-3 text-xs text-muted-foreground">
-          {stats.map(([value, label]) => (
-            <span key={label}><b className="font-semibold text-foreground tabular-nums">{value}</b> {label}</span>
+        {/* Həmişə 4 yer: sevimli filmi az olanda boş yerlər bir ton tünd qalır, sətirlər düz durur */}
+        <div className="hidden w-48 shrink-0 grid-cols-4 gap-1 @lg:grid" aria-label={t('discover.favorites')}>
+          {posters.map(p => (
+            <Poster key={p.id} path={p.posterPath} name={p.name} className="rounded-[3px] ring-1 ring-white/10 ring-inset" />
+          ))}
+          {Array.from({ length: MAX_FAVORITES - posters.length }, (_, i) => (
+            <div key={`empty-${i}`} aria-hidden className="aspect-[2/3] rounded-[3px] bg-accent/60" />
           ))}
         </div>
-      </div>
-    </Link>
+
+        <div className="w-16 shrink-0 text-right">
+          {percent !== null ? (
+            <>
+              <p className="text-xl leading-none font-semibold tabular-nums">{percent}%</p>
+              <p className="mt-1 text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase">{t('discover.matchLabel')}</p>
+            </>
+          ) : (
+            <p className="text-[11px] leading-tight text-muted-foreground">{t('discover.fewSharedShort')}</p>
+          )}
+        </div>
+      </Link>
+    </div>
   )
 }

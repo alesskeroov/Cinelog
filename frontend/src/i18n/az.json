@@ -62,6 +62,7 @@
     "searchEmpty": "Bu adda istifadəçi tapılmadı.",
     "fewShared": "Az ortaq film ({{count}})",
     "badge": "{{value}}% uyğun",
+    "matchLabel": "uyğun",
     "fewSharedShort": "Az ortaq film",
     "statShared": "ortaq",
     "statFilms": "film",

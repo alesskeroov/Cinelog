@@ -26,7 +26,7 @@ describe('DiscoverPage', () => {
 
     const card = await screen.findByRole('link', { name: /Nigar/ })
     expect(card).toHaveAttribute('href', '/u/nigar')
-    expect(within(card).getByText('87% uyğun')).toBeInTheDocument()
+    expect(within(card).getByText('87%')).toBeInTheDocument()
     expect(within(card).getByText('Dram və klassika sevər')).toBeInTheDocument()
     expect(within(card).getByText('@nigar')).toBeInTheDocument()
     for (const [value, label] of [['9', 'ortaq'], ['124', 'film'], ['12', 'izləyici']])
@@ -67,7 +67,7 @@ describe('DiscoverPage', () => {
 
     const kamal = await screen.findByRole('link', { name: /Kamal/ })
     expect(kamal).toHaveAttribute('href', '/u/kamal_k')
-    expect(within(kamal).getByText('90% uyğun')).toBeInTheDocument()
+    expect(within(kamal).getByText('90%')).toBeInTheDocument()
     expect(within(screen.getByRole('link', { name: /Kamran/ })).getByText('Az ortaq film')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Nigar/ })).not.toBeInTheDocument()
     expect(queries).toEqual(['kam'])

@@ -14,7 +14,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { ONBOARDING_MIN_RATINGS } from '@/onboarding/useOnboardingRatings'
 
 const SEARCH_DEBOUNCE_MS = 400
-const GRID = 'mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
+const LIST = 'mt-4 max-w-4xl'
 
 export function DiscoverPage() {
   const { t } = useTranslation()
@@ -48,7 +48,7 @@ function SearchResults({ query }: { query: string }) {
       {search.isSuccess && search.data.length === 0 && (
         <p className="mt-6 text-sm text-muted-foreground">{t('discover.searchEmpty')}</p>
       )}
-      <div className={GRID}>
+      <div className={LIST}>
         {search.data?.map(r => (
           <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount}
             bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} look={r.look} favorites={r.favorites} />
@@ -77,7 +77,7 @@ function Matches() {
         <>
           {matches.isError && <div className="mt-6"><ErrorState message={errorMessage(matches.error, t)} /></div>}
           {matches.isSuccess && items.length === 0 && <Notice text={t('discover.empty')} />}
-          <div className={GRID}>
+          <div className={LIST}>
             {items.map(m => (
               <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
                 bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />

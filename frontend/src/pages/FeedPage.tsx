@@ -94,7 +94,7 @@ function TopMatches() {
         <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.matches')}</h2>
         <Link to="/discover" className="text-xs text-muted-foreground hover:text-foreground">{t('feed.allMatches')}</Link>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {top.map(m => (
           <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
             bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
