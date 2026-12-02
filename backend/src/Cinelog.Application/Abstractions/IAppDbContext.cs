@@ -25,6 +25,7 @@ public interface IAppDbContext
     DbSet<Report> Reports { get; }
     DbSet<UserList> UserLists { get; }
     DbSet<UserListItem> UserListItems { get; }
+    DbSet<Notification> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
