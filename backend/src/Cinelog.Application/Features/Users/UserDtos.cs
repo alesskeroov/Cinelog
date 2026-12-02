@@ -11,7 +11,8 @@ public sealed record ProfileDto(
     int RatedCount, int Followers, int Following,
     IReadOnlyList<TitleRefDto> Favorites,
     bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
-    bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null);
+    bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
+    string? Link = null, int ThisYearCount = 0);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);
@@ -22,7 +23,18 @@ public sealed record SharedTitleDto(TitleRefDto Title, decimal MyRating, decimal
 public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt);
 
 /// <summary>İstifadəçi axtarışının nəticəsi. Percent: ortaq film 5-dən azdırsa null.</summary>
-public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount);
+public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount,
+    string? Bio = null, int RatedCount = 0, int Followers = 0);
+
+/// <summary>İzləyici / izlənilən siyahısındakı istifadəçi. IsFollowing: baxan şəxs onu izləyirmi (qonaq və özü üçün null).</summary>
+public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing);
+
+/// <summary>Profildəki "Rəylər" tabı.</summary>
+public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);
+
+public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link);
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record SetFavoritesRequest(IReadOnlyList<Guid> TitleIds);
 

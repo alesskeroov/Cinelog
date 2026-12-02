@@ -9,6 +9,7 @@ public sealed class User : Entity
     public const int DisplayNameMaxLength = 60;
     public const int EmailMaxLength = 256;
     public const int BioMaxLength = 300;
+    public const int LinkMaxLength = 200;
 
     private User() { } // EF Core üçün
 
@@ -18,6 +19,8 @@ public sealed class User : Entity
     public string DisplayName { get; private set; } = null!;
     public string? Bio { get; private set; }
     public string? AvatarUrl { get; private set; }
+    /// <summary>Profildəki link (məs. instagram). Yalnız http/https.</summary>
+    public string? Link { get; private set; }
     public UserRole Role { get; private set; } = UserRole.User;
     /// <summary>"Kəşfdə görün": false olanda uyğunluq siyahılarında görünmür (profil linklə açılır).</summary>
     public bool IsDiscoverable { get; private set; } = true;
@@ -39,17 +42,34 @@ public sealed class User : Entity
         };
     }
 
-    public void UpdateProfile(string displayName, string? bio, string? avatarUrl)
+    /// <summary>Ad, bio və link. Link-də sxem yoxdursa https:// əlavə olunur; yalnız http/https qəbul edilir.</summary>
+    public void UpdateProfile(string displayName, string? bio, string? link)
     {
         displayName = displayName.Trim();
         if (displayName.Length is 0 or > DisplayNameMaxLength)
             throw new DomainException($"Ad 1–{DisplayNameMaxLength} simvol olmalıdır.");
+        bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
         if (bio?.Length > BioMaxLength)
             throw new DomainException($"Bio {BioMaxLength} simvoldan uzun ola bilməz.");
 
         DisplayName = displayName;
-        Bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
-        AvatarUrl = avatarUrl;
+        Bio = bio;
+        Link = NormalizeLink(link);
+    }
+
+    private static string? NormalizeLink(string? link)
+    {
+        if (string.IsNullOrWhiteSpace(link)) return null;
+        link = link.Trim();
+        // "instagram.com/x" → "https://instagram.com/x"; amma "javascript:..." kimi sxemlər qalır və rədd edilir
+        if (!link.Contains("://", StringComparison.Ordinal) && !link.Contains(':')) link = "https://" + link;
+
+        if (link.Length > LinkMaxLength
+            || !Uri.TryCreate(link, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            || !uri.Host.Contains('.'))
+            throw new DomainException("Link düzgün deyil (məs. instagram.com/ad).");
+        return uri.ToString();
     }
 
     public void ChangePasswordHash(string passwordHash) => PasswordHash = passwordHash;

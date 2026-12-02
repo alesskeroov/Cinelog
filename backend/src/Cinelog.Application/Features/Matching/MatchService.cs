@@ -32,10 +32,13 @@ public sealed class MatchService(IAppDbContext db, IMatchingQueries queries, ICu
             .Where(u => ids.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), ct);
         var shared = (await queries.GetSharedTitlesAsync(me, ids, PostersPerCard, ct)).ToLookup(s => s.OtherUserId);
+        var stats = await PersonStats.LoadAsync(db, ids, ct);
 
         var items = rows
             .Where(r => users.ContainsKey(r.UserId))
-            .Select(r => new MatchDto(users[r.UserId], r.Percent, r.SharedCount, shared[r.UserId].Select(ToTitleRef).ToList()))
+            .Select(r => new MatchDto(users[r.UserId], r.Percent, r.SharedCount, shared[r.UserId].Select(ToTitleRef).ToList(),
+                stats.GetValueOrDefault(r.UserId)?.Bio, stats.GetValueOrDefault(r.UserId)?.RatedCount ?? 0,
+                stats.GetValueOrDefault(r.UserId)?.Followers ?? 0))
             .ToList();
 
         return new PagedResult<MatchDto>(items, page, all.Count > page * PageSize);

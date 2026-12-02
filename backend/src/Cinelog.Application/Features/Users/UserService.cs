@@ -17,7 +17,9 @@ public sealed class UserService(
     IMatchingQueries matching,
     ICurrentUser currentUser,
     TimeProvider time,
-    IValidator<SetFavoritesRequest> favoritesValidator)
+    IValidator<SetFavoritesRequest> favoritesValidator,
+    IValidator<ChangePasswordRequest> passwordValidator,
+    IPasswordHasher passwordHasher)
 {
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
@@ -25,6 +27,8 @@ public sealed class UserService(
     private const int SearchMinLength = 2;
     private const int SearchMaxLength = 50;
     private const int SearchLimit = 20;
+    private const int FollowPageSize = 30;
+    private const int ReviewsPageSize = 20;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -38,6 +42,10 @@ public sealed class UserService(
 
         var ratedCount = await db.LogEntries
             .Where(l => l.UserId == user.Id && l.Rating != null)
+            .Select(l => l.TitleId).Distinct().CountAsync(ct);
+        var yearStart = new DateTime(Now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var thisYear = await db.LogEntries
+            .Where(l => l.UserId == user.Id && l.Rating != null && l.CreatedAt >= yearStart)
             .Select(l => l.TitleId).Distinct().CountAsync(ct);
         var followers = await db.Follows.CountAsync(f => f.FolloweeId == user.Id, ct);
         var following = await db.Follows.CountAsync(f => f.FollowerId == user.Id, ct);
@@ -74,7 +82,8 @@ public sealed class UserService(
         }
 
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
-            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId);
+            favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
+            user.Link, thisYear);
     }
 
     /// <summary>
@@ -99,12 +108,15 @@ public sealed class UserService(
             .Select(u => new { u.Id, Summary = new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl) })
             .ToListAsync(ct);
 
+        var stats = await PersonStats.LoadAsync(db, users.Select(u => u.Id).ToList(), ct);
         var results = new List<UserSearchResultDto>(users.Count);
         foreach (var user in users)   // ən çox 20 nəfər: hər biri üçün kiçik bir SQL
         {
             var pair = await matching.GetPairAsync(me, user.Id, ct);
+            var s = stats.GetValueOrDefault(user.Id);
             results.Add(new UserSearchResultDto(user.Summary,
-                pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null, pair.SharedCount));
+                pair.SharedCount >= MatchingRules.MinSharedTitles ? pair.Percent : null, pair.SharedCount,
+                s?.Bio, s?.RatedCount ?? 0, s?.Followers ?? 0));
         }
         return results;
     }
@@ -128,6 +140,73 @@ public sealed class UserService(
             .ToListAsync(ct);
 
         return new PagedResult<RatedTitleDto>(rows.Take(RatingsPageSize).ToList(), page, rows.Count > RatingsPageSize);
+    }
+
+    /// <summary>İzləyicilər (followers=true) və ya izlədikləri. Baxan şəxslə bloklu olanlar görünmür.</summary>
+    public async Task<PagedResult<FollowUserDto>> GetFollowListAsync(string userName, bool followers, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var viewer = currentUser.Id;
+
+        var ids = followers
+            ? db.Follows.Where(f => f.FolloweeId == user.Id).OrderByDescending(f => f.CreatedAt).Select(f => f.FollowerId)
+            : db.Follows.Where(f => f.FollowerId == user.Id).OrderByDescending(f => f.CreatedAt).Select(f => f.FolloweeId);
+
+        var rows = await ids
+            .Join(db.Users, id => id, u => u.Id, (id, u) => u)
+            .Where(u => viewer == null || !db.Blocks.Any(b =>
+                (b.BlockerId == viewer && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == viewer)))
+            .Skip((page - 1) * FollowPageSize).Take(FollowPageSize + 1)
+            .Select(u => new FollowUserDto(
+                new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), u.Bio,
+                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id)))
+            .ToListAsync(ct);
+
+        return new PagedResult<FollowUserDto>(rows.Take(FollowPageSize).ToList(), page, rows.Count > FollowPageSize);
+    }
+
+    /// <summary>İstifadəçinin mətni olan rəyləri (yenidən köhnəyə).</summary>
+    public async Task<PagedResult<UserReviewDto>> GetUserReviewsAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id && l.Review != null)
+            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Skip((page - 1) * ReviewsPageSize).Take(ReviewsPageSize + 1)
+            .Select(l => new UserReviewDto(l.Id,
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+            .ToListAsync(ct);
+        return new PagedResult<UserReviewDto>(rows.Take(ReviewsPageSize).ToList(), page, rows.Count > ReviewsPageSize);
+    }
+
+    public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
+    {
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link);   // səhv → DomainException → 400
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Parolu dəyişir (hazırkı parol düzgün olmalıdır). Digər cihazlardakı sessiyalar açıq qalır.</summary>
+    public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct)
+    {
+        await passwordValidator.ValidateAndThrowAsync(request, ct);
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        if (!passwordHasher.Verify(user, request.CurrentPassword, out _))
+            throw new ValidationException([new ValidationFailure("currentPassword", "Hazırkı parol səhvdir.")]);
+        user.ChangePasswordHash(passwordHasher.Hash(user, request.NewPassword));
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Profil mövcuddur və baxan şəxslə blok yoxdur.</summary>
+    private async Task<User> FindVisibleUserAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindUserAsync(userName, ct);
+        if (currentUser.Id is { } me && me != user.Id && await db.IsBlockedAsync(me, user.Id, ct))
+            throw new NotFoundException(UserNotFound);
+        return user;
     }
 
     /// <summary>İzlə. Artıq izləyirsənsə, heç nə dəyişmir (təkrar klik xəta vermir).</summary>

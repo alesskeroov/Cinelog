@@ -45,6 +45,27 @@ public sealed class UsersController(UserService users, ModerationService moderat
         return NoContent();
     }
 
+    /// <summary>İzləyicilər (30-luq səhifələrlə).</summary>
+    [HttpGet("followers")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<FollowUserDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<FollowUserDto>> Followers(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        users.GetFollowListAsync(userName, followers: true, page, ct);
+
+    /// <summary>İzlədikləri.</summary>
+    [HttpGet("following")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<FollowUserDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<FollowUserDto>> Following(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        users.GetFollowListAsync(userName, followers: false, page, ct);
+
+    /// <summary>İstifadəçinin rəyləri.</summary>
+    [HttpGet("reviews")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<UserReviewDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<UserReviewDto>> Reviews(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        users.GetUserReviewsAsync(userName, page, ct);
+
     /// <summary>Blokla: bir-birinizi heç yerdə görmürsünüz, izləmələr silinir.</summary>
     [HttpPost("block")]
     [Authorize]

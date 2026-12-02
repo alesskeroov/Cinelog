@@ -3,7 +3,8 @@ using Cinelog.Application.Common;
 namespace Cinelog.Application.Features.Matching;
 
 /// <summary>"Səninlə uyğun gələnlər" kartı.</summary>
-public sealed record MatchDto(UserSummaryDto User, int Percent, int SharedCount, IReadOnlyList<TitleRefDto> Shared);
+public sealed record MatchDto(UserSummaryDto User, int Percent, int SharedCount, IReadOnlyList<TitleRefDto> Shared,
+    string? Bio = null, int RatedCount = 0, int Followers = 0);
 
 /// <summary>Uyğunluq qaydaları (spec 5.1).</summary>
 public static class MatchingRules
