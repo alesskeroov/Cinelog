@@ -3640,6 +3640,7 @@ export interface components {
             releaseYear: null | number;
             posterPath: null | string;
             genreIds: number[];
+            source: string;
             /** Format: int32 */
             matchPercent?: null | number;
             /** Format: int32 */

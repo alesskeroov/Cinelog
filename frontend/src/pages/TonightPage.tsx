@@ -131,7 +131,7 @@ export function TonightPage() {
             {spinning ? (
               <Idle title={t('tonight.spinning')} hint={t('tonight.spinningHint')} />
             ) : pick ? (
-              <TonightResult key={candidateKey(pick)} pick={pick} source={source} onAnother={another} />
+              <TonightResult key={candidateKey(pick)} pick={pick} onAnother={another} />
             ) : tonight.isSuccess && visible.length < MIN_ITEMS ? (
               <Idle title={t(visible.length === 0 ? 'tonight.noneTitle' : 'tonight.oneTitle')} hint={t('tonight.emptyHint')}>
                 {visible.length === 1 && (

@@ -8,7 +8,7 @@ import { WATCHLIST } from '@/api/watchlist'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
 
-type Props = { pick: TonightCandidateDto; source: string; onAnother: () => void }
+type Props = { pick: TonightCandidateDto; onAnother: () => void }
 
 /** Populyar pillənin filmi bazada olmaya bilər: əvvəl idxal, sonra Id. */
 async function ensureTitleId(c: TonightCandidateDto): Promise<string> {
@@ -16,7 +16,7 @@ async function ensureTitleId(c: TonightCandidateDto): Promise<string> {
 }
 
 /** Çarxın nəticəsi: poster, ad, "kim bəyənib" (uyğunluq pilləsi), keçid, watchlist, "Başqası". */
-export function TonightResult({ pick, source, onAnother }: Props) {
+export function TonightResult({ pick, onAnother }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -37,19 +37,25 @@ export function TonightResult({ pick, source, onAnother }: Props) {
       <Poster path={pick.posterPath} name={pick.name} year={pick.releaseYear} mediaType={pick.mediaType}
         className="w-36 shrink-0 shadow-lg sm:w-44" />
       <div className="min-w-0">
-        <div className="text-[11px] font-semibold tracking-[0.1em] text-brand uppercase">{t('tonight.pick')}</div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold tracking-[0.1em] text-brand uppercase">{t('tonight.pick')}</span>
+          {/* Çarx bir neçə mənbədən dolur — bu filmin haradan gəldiyi */}
+          <span className="rounded-full bg-card px-2 py-0.5 text-[11px] text-muted-foreground ring-1 ring-border">
+            {t(`tonight.sources.${pick.source}`)}
+          </span>
+        </div>
         <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{pick.name}</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {[pick.releaseYear, kind, genre].filter(Boolean).join(' · ')}
         </p>
-        {source === 'matches' && pick.matchPercent != null && pick.likedByCount != null && (
+        {pick.source === 'matches' && pick.matchPercent != null && pick.likedByCount != null && (
           <p className="mt-3 text-sm text-muted-foreground">
             {t('tonight.matchLine', { percent: pick.matchPercent, count: pick.likedByCount })}
           </p>
         )}
         <div className="mt-5 flex flex-wrap gap-2">
           <Button onClick={open} disabled={opener.importer.isPending}>{t('tonight.open')}</Button>
-          {source !== 'watchlist' && (
+          {pick.source !== 'watchlist' && (
             <Button variant="secondary" onClick={() => addToWatchlist.mutate()}
               disabled={addToWatchlist.isPending || addToWatchlist.isSuccess}>
               {t(addToWatchlist.isSuccess ? 'tonight.inWatchlist' : 'tonight.addWatchlist')}

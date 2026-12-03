@@ -47,6 +47,11 @@
     "spinning": "Fırlanır…",
     "spinningHint": "Gözlə, seçim edilir.",
     "pick": "Bu günün seçimi",
+    "sources": {
+      "watchlist": "Watchlist-indən",
+      "matches": "Uyğun insanlardan",
+      "popular": "Populyar"
+    },
     "matchLine": "Sənə {{percent}}% uyğun {{count}} nəfər bəyənib",
     "open": "Film səhifəsinə keç",
     "addWatchlist": "+ Watchlist",

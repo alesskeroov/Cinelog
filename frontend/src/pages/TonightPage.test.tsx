@@ -9,7 +9,7 @@ import { server } from '@/test/server'
 
 const candidate = (name: string, overrides: Partial<TonightCandidateDto> = {}): TonightCandidateDto => ({
   titleId: `id-${name}`, tmdbId: 1, mediaType: 'Movie', isAnime: false, name, releaseYear: 2020,
-  posterPath: null, genreIds: [18], matchPercent: null, likedByCount: null, ...overrides,
+  posterPath: null, genreIds: [18], source: 'watchlist', matchPercent: null, likedByCount: null, ...overrides,
 })
 
 const NAMES = ['Dune', 'Se7en', 'The Wire']
@@ -66,7 +66,7 @@ describe('TonightPage', () => {
   })
 
   it('shows matches banner and match line', async () => {
-    serve({ source: 'matches', items: NAMES.map(n => candidate(n, { matchPercent: 87, likedByCount: 3 })) })
+    serve({ source: 'matches', items: NAMES.map(n => candidate(n, { source: 'matches', matchPercent: 87, likedByCount: 3 })) })
     const user = userEvent.setup()
     renderApp('/tonight', { loggedIn: true })
 
@@ -84,6 +84,27 @@ describe('TonightPage', () => {
     await spinToResult(user)
     expect(screen.queryByRole('button', { name: /Watchlist/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/sənə uyğun insanların/)).not.toBeInTheDocument()
+  })
+
+  it('topped-up pick in a watchlist wheel shows its own source and add button', async () => {
+    serve({ source: 'watchlist', items: NAMES.map(n => candidate(n, { source: 'matches', matchPercent: 90, likedByCount: 2 })) })
+    const user = userEvent.setup()
+    renderApp('/tonight', { loggedIn: true })
+
+    await spinToResult(user)
+    expect(screen.getByText('Uyğun insanlardan')).toBeInTheDocument()
+    expect(screen.getByText('Sənə 90% uyğun 2 nəfər bəyənib')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Watchlist/ })).toBeInTheDocument()
+    expect(screen.queryByText(/sənə uyğun insanların/)).not.toBeInTheDocument()
+  })
+
+  it('watchlist pick shows watchlist badge', async () => {
+    serve(watchlist())
+    const user = userEvent.setup()
+    renderApp('/tonight', { loggedIn: true })
+
+    await spinToResult(user)
+    expect(screen.getByText('Watchlist-indən')).toBeInTheDocument()
   })
 
   it('none shows empty state', async () => {
@@ -136,7 +157,7 @@ describe('TonightPage', () => {
   it('watchlist button resets for a new pick', async () => {
     const restore = reduceMotion()
     try {
-      serve({ source: 'popular', items: NAMES.map(n => candidate(n)) })
+      serve({ source: 'popular', items: NAMES.map(n => candidate(n, { source: 'popular' })) })
       server.use(http.put('/api/me/watchlist/:id', () => new HttpResponse(null, { status: 204 })))
       const user = userEvent.setup()
       renderApp('/tonight', { loggedIn: true })
