@@ -39,7 +39,8 @@ public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int 
 public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing);
 
 /// <summary>Profildəki "Rəylər" tabı.</summary>
-public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);
+public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt,
+    int LikeCount, bool LikedByMe);
 
 /// <summary>Ayarlardakı "Bloklananlar" siyahısı.</summary>
 public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);

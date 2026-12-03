@@ -1,4 +1,5 @@
 using Cinelog.Application.Common;
+using Cinelog.Application.Features.Likes;
 using Cinelog.Application.Features.Moderation;
 using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Users;
@@ -10,7 +11,7 @@ namespace Cinelog.Api.Controllers;
 
 [ApiController]
 [Route("api/users/{userName}")]
-public sealed class UsersController(UserService users, ModerationService moderation, ListService lists, WatchlistService watchlist) : ControllerBase
+public sealed class UsersController(UserService users, ModerationService moderation, ListService lists, WatchlistService watchlist, LikeService likes) : ControllerBase
 {
     /// <summary>Ad və ya istifadəçi adı ilə axtarış (yalnız daxil olmuş istifadəçilər üçün).</summary>
     [HttpGet("~/api/users/search")]
@@ -34,6 +35,14 @@ public sealed class UsersController(UserService users, ModerationService moderat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<PagedResult<WatchlistEntryDto>> Watchlist(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
         watchlist.GetUserWatchlistAsync(userName, page, ct);
+
+    /// <summary>Bəyənilən filmlər (açıq), son bəyənilənlər yuxarıda, 30-luq səhifələr.</summary>
+    [HttpGet("likes/films")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<LikedTitleDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PagedResult<LikedTitleDto>> LikedFilms(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        likes.GetUserLikedTitlesAsync(userName, page, ct);
 
     /// <summary>İstifadəçinin siyahıları: sahibi hamısını, başqası yalnız açıqları görür. 30-luq səhifələr.</summary>
     [HttpGet("lists")]

@@ -55,7 +55,8 @@ public sealed record TitleDetailsDto(
 /// <summary>
 /// Cinelog daxili statistikası. Distribution: 10 xana, 0.5-dən 5-ə qədər hər yarım ulduz üçün qiymət sayı.
 /// </summary>
-public sealed record TitleStatsDto(decimal? AverageRating, int RatingCount, int WatchedCount, IReadOnlyList<int> Distribution);
+public sealed record TitleStatsDto(decimal? AverageRating, int RatingCount, int WatchedCount, IReadOnlyList<int> Distribution, int LikeCount);
 
 /// <summary>Film səhifəsindəki rəy. Spoiler mətni də gəlir — onu bulanıq göstərmək frontend-in işidir.</summary>
-public sealed record ReviewDto(Guid LogId, UserSummaryDto User, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt);
+public sealed record ReviewDto(Guid LogId, UserSummaryDto User, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt,
+    int LikeCount, bool LikedByMe);

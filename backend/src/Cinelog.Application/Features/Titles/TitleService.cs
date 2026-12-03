@@ -108,7 +108,9 @@ public sealed class TitleService(
             .Skip((page - 1) * pageSize).Take(pageSize + 1)
             .Select(l => new ReviewDto(
                 l.Id, new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),
-                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt,
+                db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
+                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer)))
             .ToListAsync(ct);
 
         return new PagedResult<ReviewDto>(rows.Take(pageSize).ToList(), page, rows.Count > pageSize);
@@ -237,7 +239,8 @@ public sealed class TitleService(
         foreach (var r in ratings) distribution[(int)(r * 2) - 1]++;   // 0.5 → 0-cı xana, 5 → 9-cu
 
         decimal? average = ratings.Count == 0 ? null : Math.Round(ratings.Average(), 1);
-        return new TitleStatsDto(average, ratings.Count, watchedCount, distribution);
+        var likeCount = await db.TitleLikes.CountAsync(l => l.TitleId == id, ct);
+        return new TitleStatsDto(average, ratings.Count, watchedCount, distribution, likeCount);
     }
 
     private static CreditDto ToCreditDto(TmdbCredit c) => new(c.PersonId, c.Name, c.Role, c.ProfilePath);

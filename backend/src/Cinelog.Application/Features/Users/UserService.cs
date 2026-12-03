@@ -203,13 +203,16 @@ public sealed class UserService(
     {
         page = Math.Max(1, page);
         var user = await FindVisibleUserAsync(userName, ct);
+        var viewer = currentUser.Id;
         var rows = await db.LogEntries.AsNoTracking()
             .Where(l => l.UserId == user.Id && l.Review != null)
             .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
             .Skip((page - 1) * ReviewsPageSize).Take(ReviewsPageSize + 1)
             .Select(l => new UserReviewDto(l.Id,
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
-                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt,
+                db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
+                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer)))
             .ToListAsync(ct);
         return new PagedResult<UserReviewDto>(rows.Take(ReviewsPageSize).ToList(), page, rows.Count > ReviewsPageSize);
     }

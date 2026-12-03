@@ -26,6 +26,9 @@ public interface IAppDbContext
     DbSet<UserList> UserLists { get; }
     DbSet<UserListItem> UserListItems { get; }
     DbSet<Notification> Notifications { get; }
+    DbSet<TitleLike> TitleLikes { get; }
+    DbSet<ReviewLike> ReviewLikes { get; }
+    DbSet<ListLike> ListLikes { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
