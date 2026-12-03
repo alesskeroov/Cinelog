@@ -422,7 +422,30 @@
   },
   "settings": {
     "title": "Ayarlar",
+    "sections": "Ayarlar bölmələri",
+    "tabs": {
+      "profile": "Profil",
+      "avatar": "Şəkil",
+      "look": "Görünüş",
+      "privacy": "Gizlilik",
+      "password": "Parol",
+      "blocks": "Bloklananlar"
+    },
     "profile": "Profil",
+    "userName": "İstifadəçi adı",
+    "email": "E-poçt",
+    "gender": "Cins",
+    "genderHint": "Yalnız sən görürsən.",
+    "genders": {
+      "none": "Göstərmək istəmirəm",
+      "Male": "Kişi",
+      "Female": "Qadın",
+      "Other": "Digər"
+    },
+    "favorites": "Sevimli filmlər",
+    "favoritesHint": "Dəyişmək üçün plakata və ya boş yerə kliklə.",
+    "favoritesAdd": "Sevimli film əlavə et",
+    "favoritesChange": "Sevimliləri dəyiş",
     "name": "Ad",
     "bio": "Bio",
     "bioHint": "{{count}} / 300",

@@ -27,8 +27,28 @@ describe('SettingsPage', () => {
     await user.type(screen.getByLabelText('Link'), 'instagram.com/aysel')
     await user.click(screen.getByRole('button', { name: 'Profili yadda saxla' }))
 
-    await waitFor(() => expect(body).toEqual({ displayName: 'Aysel M.', bio: 'Köhnə bio', link: 'instagram.com/aysel' }))
+    await waitFor(() => expect(body).toEqual({ displayName: 'Aysel M.', bio: 'Köhnə bio', link: 'instagram.com/aysel', gender: null }))
     expect(await screen.findByText('Yadda saxlanıldı.')).toBeInTheDocument()
+  })
+
+  it('saves gender and shows email read-only', async () => {
+    let body: unknown
+    server.use(
+      http.get('/api/users/aysel', () => HttpResponse.json(profile({
+        userName: 'aysel', displayName: 'Aysel', isMe: true, email: 'aysel@example.com', gender: 'Female',
+      }))),
+      http.put('/api/me/profile', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+    const user = userEvent.setup()
+
+    const gender = await screen.findByLabelText('Cins')
+    await waitFor(() => expect(gender).toHaveValue('Female'))
+    expect(screen.getByLabelText('E-poçt')).toHaveAttribute('readonly')
+    await user.selectOptions(gender, 'Digər')
+    await user.click(screen.getByRole('button', { name: 'Profili yadda saxla' }))
+
+    await waitFor(() => expect(body).toMatchObject({ gender: 'Other' }))
   })
 
   it('shows server error for a bad link', async () => {
@@ -48,7 +68,7 @@ describe('SettingsPage', () => {
     let body: unknown
     serveMe()
     server.use(http.patch('/api/me/settings', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }))
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=privacy', { loggedIn: true })
 
     const toggle = await screen.findByRole('checkbox', { name: 'Kəşfdə görün' })
     await waitFor(() => expect(toggle).toBeChecked())
@@ -69,6 +89,7 @@ describe('SettingsPage', () => {
     renderApp('/settings', { loggedIn: true })
     const user = userEvent.setup()
 
+    await user.click(await screen.findByRole('tab', { name: 'Parol' }))
     await user.type(await screen.findByLabelText('Hazırkı parol'), 'Sehv1234')
     await user.type(screen.getByLabelText('Yeni parol'), 'YeniParol1')
     await user.click(screen.getByRole('button', { name: 'Parolu dəyiş' }))
@@ -104,7 +125,7 @@ describe('SettingsPage', () => {
       })),
       http.put('/api/me/appearance', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
     )
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=look', { loggedIn: true })
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Dune' }))

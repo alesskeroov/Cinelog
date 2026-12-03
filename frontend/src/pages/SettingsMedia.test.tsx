@@ -34,7 +34,7 @@ describe('Settings: avatar', () => {
       }),
       http.get('/api/auth/me', () => { meCalls++; return HttpResponse.json({ ...sessionResponse().user, avatarUrl: '/uploads/avatars/new.webp' }) }),
     )
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=avatar', { loggedIn: true })
     const user = userEvent.setup()
 
     await user.upload(await screen.findByLabelText('Şəkil seç'), new File(['x'], 'me.png', { type: 'image/png' }))
@@ -51,7 +51,7 @@ describe('Settings: avatar', () => {
       http.delete('/api/me/avatar', () => { removed = true; return new HttpResponse(null, { status: 204 }) }),
       http.get('/api/auth/me', () => HttpResponse.json(sessionResponse().user)),
     )
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=avatar', { loggedIn: true })
 
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Şəkli sil' }))
 
@@ -62,7 +62,7 @@ describe('Settings: avatar', () => {
     serveMe()
     server.use(http.post('/api/me/avatar', () => HttpResponse.json(
       { status: 400, errors: { file: ['Şəkil 1 MB-dan böyük ola bilməz.'] } }, { status: 400 })))
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=avatar', { loggedIn: true })
 
     await userEvent.setup().upload(await screen.findByLabelText('Şəkil seç'), new File(['x'], 'big.png', { type: 'image/png' }))
 
@@ -80,7 +80,7 @@ describe('Settings: blocked users', () => {
       ])),
       http.delete('/api/users/tural/block', () => { unblocked = true; return new HttpResponse(null, { status: 204 }) }),
     )
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=blocks', { loggedIn: true })
 
     const section = await screen.findByRole('region', { name: 'Bloklananlar' })
     expect(await within(section).findByText('Tural')).toBeInTheDocument()

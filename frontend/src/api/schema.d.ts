@@ -3232,6 +3232,8 @@ export interface components {
             bio: null | string;
             isFollowing: null | boolean;
         };
+        /** @enum {unknown} */
+        Gender: "Male" | "Female" | "Other" | null;
         GenreDto: {
             /** Format: int32 */
             id: number;
@@ -3506,6 +3508,8 @@ export interface components {
              */
             thisYearCount: number;
             look?: null | components["schemas"]["ProfileLookDto"];
+            email?: null | string;
+            gender?: null | components["schemas"]["Gender"];
         };
         ProfileLookDto: {
             bannerPath: null | string;
@@ -3676,6 +3680,7 @@ export interface components {
             displayName: string;
             bio: null | string;
             link: null | string;
+            gender?: null | components["schemas"]["Gender"];
         };
         UpdateSettingsRequest: {
             isDiscoverable: boolean;

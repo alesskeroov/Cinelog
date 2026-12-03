@@ -1,7 +1,7 @@
-import { ImageUp, LogOut, Trash2 } from 'lucide-react'
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { ImageUp, LogOut, Plus, Trash2 } from 'lucide-react'
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { errorMessage, fieldErrors } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
 import {
@@ -10,45 +10,91 @@ import {
 import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
+import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { FormField } from '@/components/FormField'
+import { Poster } from '@/components/Poster'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
+import { cn } from '@/lib/utils'
 import { ProfileLookSection } from './settings/ProfileLookSection'
 
 const BIO_MAX = 300
+const TABS = ['profile', 'avatar', 'look', 'privacy', 'password', 'blocks'] as const
+type Tab = (typeof TABS)[number]
+const GENDERS = ['Male', 'Female', 'Other'] as const
+type Gender = (typeof GENDERS)[number]
 
+/** Doldurulmuş, çərçivəsiz sahələr (ayarlar formasının görünüşü). */
+const FIELD = 'h-11 border-transparent bg-muted dark:bg-white/8 read-only:text-muted-foreground'
+
+/**
+ * Ayarlar: yuxarıda tablar (URL-də ?tab=...), "Profil" tabında iki sütun —
+ * solda forma, sağda sevimli filmlər.
+ */
 export function SettingsPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const profile = useProfile(user!.userName)
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = TABS.find(x => x === params.get('tab')) ?? 'profile'
+  const select = (next: Tab) => setParams(next === 'profile' ? {} : { tab: next }, { replace: true })
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t('settings.title')}</h1>
-      {profile.isError && <ErrorState message={errorMessage(profile.error, t)} />}
-      {profile.data && <AvatarSection profile={profile.data} />}
-      {profile.data && <ProfileLookSection key={profile.data.look?.bannerTitleId ?? 'none'} profile={profile.data} />}
-      {profile.data && <ProfileForm key={profile.data.userName} profile={profile.data} />}
-      {profile.data && <PrivacySection profile={profile.data} />}
-      <Card title={t('settings.appearance')}><ThemeToggle withLabel /></Card>
-      <PasswordForm />
-      <BlockedSection />
-      <AccountSection />
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <h1 className="text-3xl font-light tracking-tight sm:text-4xl">{t('settings.title')}</h1>
+
+      <div className="flex items-end gap-4 border-b border-border">
+        <div role="tablist" aria-label={t('settings.sections')} className="-mb-px flex min-w-0 flex-1 gap-5 overflow-x-auto [scrollbar-width:none]">
+          {TABS.map(key => (
+            <button key={key} type="button" role="tab" id={`settings-tab-${key}`} aria-selected={tab === key}
+              aria-controls="settings-panel" onClick={() => select(key)}
+              className={cn('shrink-0 border-b-2 pb-2 text-sm font-semibold tracking-widest whitespace-nowrap uppercase transition-colors',
+                tab === key ? 'border-foreground text-foreground' : 'border-transparent text-brand hover:text-foreground')}>
+              {t(`settings.tabs.${key}`)}
+            </button>
+          ))}
+        </div>
+        <SignOutButton />
+      </div>
+
+      <div role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${tab}`}>
+        {profile.isError && <ErrorState message={errorMessage(profile.error, t)} />}
+        {profile.data && tab === 'profile' && <ProfileTab key={profile.data.userName} profile={profile.data} />}
+        {profile.data && tab === 'avatar' && <AvatarSection profile={profile.data} />}
+        {profile.data && tab === 'look' && (
+          <div className="flex max-w-2xl flex-col gap-6">
+            <ProfileLookSection key={profile.data.look?.bannerTitleId ?? 'none'} profile={profile.data} />
+            <Section title={t('settings.appearance')}><ThemeToggle withLabel /></Section>
+          </div>
+        )}
+        {profile.data && tab === 'privacy' && <PrivacySection profile={profile.data} />}
+        {tab === 'password' && <PasswordForm />}
+        {tab === 'blocks' && <BlockedSection />}
+      </div>
     </div>
   )
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   const id = `settings-${title.replace(/\s+/g, '-').toLowerCase()}`
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-      <h2 id={id} className="text-lg font-semibold">{title}</h2>
+    <section aria-labelledby={id} className={cn('flex max-w-xl flex-col gap-4', className)}>
+      <h2 id={id} className="text-2xl font-light">{title}</h2>
       {children}
     </section>
+  )
+}
+
+function ProfileTab({ profile }: { profile: ProfileDto }) {
+  return (
+    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <ProfileForm profile={profile} />
+      <FavoritesPicker profile={profile} />
+    </div>
   )
 }
 
@@ -56,33 +102,83 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
   const update = useUpdateProfile(profile.userName)
   const [displayName, setDisplayName] = useState(profile.displayName)
+  const [gender, setGender] = useState<Gender | ''>(profile.gender ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
   const [link, setLink] = useState(profile.link ?? '')
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    update.mutate({ displayName, bio: bio.trim() || null, link: link.trim() || null })
+    update.mutate({ displayName, bio: bio.trim() || null, link: link.trim() || null, gender: gender || null })
   }
 
   return (
-    <Card title={t('settings.profile')}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <FormField id="displayName" label={t('settings.name')} value={displayName} maxLength={60}
-          onChange={e => setDisplayName(e.target.value)} />
+    <Section title={t('settings.profile')} className="max-w-none">
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <FormField id="userName" label={t('settings.userName')} value={profile.userName} readOnly className={FIELD} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FormField id="displayName" label={t('settings.name')} value={displayName} maxLength={60}
+            onChange={e => setDisplayName(e.target.value)} className={FIELD} />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="gender">{t('settings.gender')}</Label>
+            <select id="gender" value={gender} onChange={e => setGender(e.target.value as Gender | '')}
+              aria-describedby="gender-hint"
+              className={cn(FIELD, 'w-full rounded-lg border px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm')}>
+              <option value="">{t('settings.genders.none')}</option>
+              {GENDERS.map(g => <option key={g} value={g}>{t(`settings.genders.${g}`)}</option>)}
+            </select>
+            <p id="gender-hint" className="text-xs text-muted-foreground">{t('settings.genderHint')}</p>
+          </div>
+        </div>
+        {profile.email && (
+          <FormField id="email" type="email" label={t('settings.email')} value={profile.email} readOnly className={FIELD} />
+        )}
+        <FormField id="link" label={t('settings.link')} placeholder={t('settings.linkPlaceholder')} value={link} maxLength={200}
+          onChange={e => setLink(e.target.value)} className={FIELD} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="bio">{t('settings.bio')}</Label>
-          <Textarea id="bio" rows={3} maxLength={BIO_MAX} value={bio} onChange={e => setBio(e.target.value)} />
+          <Textarea id="bio" rows={5} maxLength={BIO_MAX} value={bio} onChange={e => setBio(e.target.value)}
+            className="border-transparent bg-muted dark:bg-white/8" />
           <span className="self-end text-xs text-muted-foreground tabular-nums">{t('settings.bioHint', { count: bio.length })}</span>
         </div>
-        <FormField id="link" label={t('settings.link')} placeholder={t('settings.linkPlaceholder')} value={link} maxLength={200}
-          onChange={e => setLink(e.target.value)} />
         {update.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(update.error, t)}</p>}
         {update.isSuccess && <p role="status" className="text-sm text-brand">{t('settings.saved')}</p>}
         <Button type="submit" disabled={update.isPending} className="min-h-11 self-start bg-brand text-brand-foreground hover:bg-brand/90">
           {t('settings.saveProfile')}
         </Button>
       </form>
-    </Card>
+    </Section>
+  )
+}
+
+/** Sağ sütun: 4 sevimli film; plakata və ya boş yerə klik seçim pəncərəsini açır. */
+function FavoritesPicker({ profile }: { profile: ProfileDto }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const slots = Array.from({ length: 4 }, (_, i) => profile.favorites[i])
+
+  return (
+    <section aria-labelledby="settings-favorites" className="flex flex-col gap-4 lg:pt-14">
+      <h2 id="settings-favorites" className="border-b border-border pb-1.5 text-sm font-semibold tracking-widest uppercase">
+        {t('settings.favorites')}
+      </h2>
+      <div className="grid grid-cols-4 gap-3">
+        {slots.map((f, i) => f
+          ? (
+            <button key={f.id} type="button" onClick={() => setOpen(true)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
+              className="rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
+              <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
+            </button>
+          )
+          : (
+            <button key={`empty-${i}`} type="button" onClick={() => setOpen(true)} aria-label={t('settings.favoritesAdd')}
+              className="flex aspect-[2/3] items-center justify-center rounded-md border border-dashed border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand">
+              <Plus className="size-6" />
+            </button>
+          ))}
+      </div>
+      <p className="text-sm text-muted-foreground">{t('settings.favoritesHint')}</p>
+      {open && <FavoritesDialog userName={profile.userName} current={profile.favorites} open={open} onOpenChange={setOpen} />}
+    </section>
   )
 }
 
@@ -92,7 +188,7 @@ function PrivacySection({ profile }: { profile: ProfileDto }) {
   const discoverable = settings.isPending ? settings.variables.isDiscoverable : profile.isDiscoverable ?? true
 
   return (
-    <Card title={t('settings.privacy')}>
+    <Section title={t('settings.privacy')}>
       <div className="flex items-start gap-3">
         <Checkbox id="discoverable" checked={discoverable} disabled={settings.isPending}
           onCheckedChange={v => settings.mutate({ isDiscoverable: v === true })} className="mt-0.5" />
@@ -101,7 +197,7 @@ function PrivacySection({ profile }: { profile: ProfileDto }) {
           <p className="mt-1 text-sm text-muted-foreground">{t('profile.discoverableHint')}</p>
         </div>
       </div>
-    </Card>
+    </Section>
   )
 }
 
@@ -119,22 +215,23 @@ function PasswordForm() {
   }
 
   return (
-    <Card title={t('settings.password')}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+    <Section title={t('settings.password')}>
+      <form onSubmit={submit} className="flex flex-col gap-5">
         <FormField id="currentPassword" type="password" autoComplete="current-password" label={t('settings.currentPassword')}
-          value={currentPassword} onChange={e => setCurrent(e.target.value)} error={errors.currentPassword} />
+          value={currentPassword} onChange={e => setCurrent(e.target.value)} error={errors.currentPassword} className={FIELD} />
         <FormField id="newPassword" type="password" autoComplete="new-password" label={t('settings.newPassword')}
-          value={newPassword} onChange={e => setNew(e.target.value)} error={errors.newPassword} />
+          value={newPassword} onChange={e => setNew(e.target.value)} error={errors.newPassword} className={FIELD} />
         {general && <p role="alert" className="text-sm text-destructive">{general}</p>}
         {change.isSuccess && <p role="status" className="text-sm text-brand">{t('settings.passwordChanged')}</p>}
         <Button type="submit" variant="secondary" disabled={change.isPending || !currentPassword || !newPassword}
           className="min-h-11 self-start">{t('settings.changePassword')}</Button>
       </form>
-    </Card>
+    </Section>
   )
 }
 
-function AccountSection() {
+/** Tabların sağındakı "Çıxış" (Letterboxd-dakı "Deactivate account" yeri). */
+function SignOutButton() {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const navigate = useNavigate()
@@ -146,11 +243,10 @@ function AccountSection() {
     }
   }
   return (
-    <Card title={t('settings.account')}>
-      <Button variant="ghost" className="min-h-11 self-start text-destructive" onClick={() => void signOut()}>
-        <LogOut />{t('auth.logout')}
-      </Button>
-    </Card>
+    <button type="button" onClick={() => void signOut()}
+      className="mb-2 flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive">
+      <LogOut className="size-4" />{t('auth.logout')}
+    </button>
   )
 }
 
@@ -180,7 +276,7 @@ function AvatarSection({ profile }: { profile: ProfileDto }) {
   }
 
   return (
-    <Card title={t('settings.avatar')}>
+    <Section title={t('settings.avatar')}>
       <div className="flex items-center gap-5">
         <Avatar name={profile.displayName} src={profile.avatarUrl} size="lg" />
         <div className="flex flex-col gap-2">
@@ -200,7 +296,7 @@ function AvatarSection({ profile }: { profile: ProfileDto }) {
         </div>
       </div>
       {errorText && <p role="alert" className="text-sm text-destructive">{errorText}</p>}
-    </Card>
+    </Section>
   )
 }
 
@@ -210,7 +306,7 @@ function BlockedSection() {
   const unblock = useUnblock()
 
   return (
-    <Card title={t('settings.blocks')}>
+    <Section title={t('settings.blocks')}>
       {blocks.isError && <ErrorState message={errorMessage(blocks.error, t)} />}
       {blocks.isSuccess && blocks.data.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.blocksEmpty')}</p>}
       <ul className="flex flex-col divide-y divide-border">
@@ -226,6 +322,6 @@ function BlockedSection() {
           </li>
         ))}
       </ul>
-    </Card>
+    </Section>
   )
 }
