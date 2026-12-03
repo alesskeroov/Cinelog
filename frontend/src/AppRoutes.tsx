@@ -23,6 +23,7 @@ import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { TitlePage } from '@/pages/TitlePage'
+import { TonightPage } from '@/pages/TonightPage'
 
 export function AppRoutes() {
   return (
@@ -53,6 +54,7 @@ export function AppRoutes() {
           <Route path="following" element={<ProfileFollowList kind="following" />} />
         </Route>
         <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+        <Route path="tonight" element={<RequireAuth><TonightPage /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

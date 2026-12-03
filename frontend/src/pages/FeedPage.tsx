@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookmarkPlus, Rss, Star } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookmarkPlus, Dices, Rss, Star } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -28,9 +28,14 @@ export function FeedPage() {
 
   return (
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <header className="lg:col-span-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t('feed.title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('feed.subtitle')}</p>
+      <header className="flex flex-wrap items-end justify-between gap-4 lg:col-span-2">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">{t('feed.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('feed.subtitle')}</p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/tonight"><Dices className="size-4" aria-hidden />{t('tonight.homeButton')}</Link>
+        </Button>
       </header>
       <NewReleases />
       <section className="lg:col-start-1" aria-label={t('feed.activity')}>

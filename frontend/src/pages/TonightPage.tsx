@@ -1,0 +1,165 @@
+import { Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { errorMessage } from '@/api/problem'
+import { useTonight, type TonightFilters, type TonightType } from '@/api/tonight'
+import type { TonightCandidateDto } from '@/api/types'
+import { Select } from '@/components/BrowseFilters'
+import { ErrorState } from '@/components/ErrorState'
+import { TonightResult } from '@/components/tonight/TonightResult'
+import { Wheel } from '@/components/tonight/Wheel'
+import { candidateKey, targetRotation } from '@/components/tonight/wheelMath'
+import { Button } from '@/components/ui/button'
+import { genreOptions } from '@/lib/genres'
+import { cn } from '@/lib/utils'
+
+const TYPES: TonightType[] = ['all', 'movie', 'tv', 'anime']
+const FIRST_DECADE = 1920
+const MIN_ITEMS = 2
+/** Bu onillikdən 1920-ci illərə qədər (səhifə açıq olarkən onillik dəyişmir). */
+const DECADES = Array.from({ length: Math.floor(new Date().getFullYear() / 10) - FIRST_DECADE / 10 + 1 },
+  (_, i) => (Math.floor(new Date().getFullYear() / 10) - i) * 10)
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+
+/** "Bu gün nə izləyim?" — filtrlər, posterli çarx və nəticə. Qalibi brauzer seçir, "Başqası" yalnız bu səhifənin state-idir. */
+export function TonightPage() {
+  const { t } = useTranslation()
+  const [filters, setFilters] = useState<TonightFilters>({ type: 'all', genre: null, decade: null })
+  const tonight = useTonight(filters)
+
+  const [removed, setRemoved] = useState<string[]>([])
+  const [rotation, setRotation] = useState(0)
+  const [spinning, setSpinning] = useState(false)
+  const [pending, setPending] = useState<TonightCandidateDto | null>(null)
+  const [pick, setPick] = useState<TonightCandidateDto | null>(null)
+
+  const source = tonight.data?.source ?? 'none'
+  const visible = useMemo(
+    () => (tonight.data?.items ?? []).filter(c => !removed.includes(candidateKey(c))),
+    [tonight.data, removed])
+
+  const reset = () => { setRemoved([]); setPick(null); setPending(null); setSpinning(false) }
+  const changeFilters = (next: TonightFilters) => { reset(); setFilters(next) }
+
+  const spin = (items: TonightCandidateDto[] = visible) => {
+    if (spinning || items.length < MIN_ITEMS) return
+    const reduced = prefersReducedMotion()
+    const index = Math.floor(Math.random() * items.length)
+    const next = targetRotation(rotation, index, items.length, (Math.random() - 0.5) * 0.6, reduced ? 0 : 5)
+    setPick(null)
+    setPending(items[index])
+    // Bucaq dəyişmirsə (azaldılmış hərəkət, eyni yer) keçid olmur — nəticəni dərhal göstər
+    if (next === rotation) { setPick(items[index]); return }
+    setRotation(next)
+    setSpinning(true)
+  }
+
+  const settle = () => { setSpinning(false); setPick(pending) }
+
+  const another = () => {
+    if (!pick) return
+    const key = candidateKey(pick)
+    setRemoved(r => [...r, key])
+    setPick(null)
+    spin(visible.filter(c => candidateKey(c) !== key))
+  }
+
+  const genreType = filters.type === 'tv' || filters.type === 'anime' ? 'tv' : 'movie'
+
+  return (
+    <div className="pb-16">
+      <header className="flex flex-wrap items-end justify-between gap-6 pt-2 pb-5">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">{t('tonight.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(source === 'matches' || source === 'popular' ? 'tonight.subFallback' : 'tonight.subWatchlist')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="radiogroup" aria-label={t('tonight.type')} className="flex rounded-md bg-card p-0.5 ring-1 ring-border">
+            {TYPES.map(type => (
+              <button key={type} type="button" role="radio" aria-checked={filters.type === type}
+                // Janr id-ləri film və serialda fərqlidir — növ dəyişəndə janr sıfırlanır
+                onClick={() => filters.type !== type && changeFilters({ ...filters, type, genre: null })}
+                className={cn('min-h-9 rounded-[5px] px-3 text-sm transition-colors',
+                  filters.type === type ? 'bg-brand text-brand-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                {t(`tonight.types.${type}`)}
+              </button>
+            ))}
+          </div>
+          <Select label={t('browse.genre')} value={filters.genre ?? ''}
+            onChange={v => changeFilters({ ...filters, genre: v ? Number(v) : null })}>
+            <option value="">{t('browse.anyGenre')}</option>
+            {genreOptions(genreType, t).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </Select>
+          <Select label={t('browse.period')} value={filters.decade ?? ''}
+            onChange={v => changeFilters({ ...filters, decade: v ? Number(v) : null })}>
+            <option value="">{t('tonight.anyDecade')}</option>
+            {DECADES.map(d => <option key={d} value={d}>{t('browse.decade', { value: d })}</option>)}
+          </Select>
+        </div>
+      </header>
+
+      {(source === 'matches' || source === 'popular') && (
+        <div className="mb-6 flex items-center gap-3 rounded-xl bg-brand/10 px-4 py-3 text-sm ring-1 ring-brand/35">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground">
+            <Sparkles className="size-4" aria-hidden />
+          </span>
+          <span>{t(source === 'matches' ? 'tonight.bannerMatches' : 'tonight.bannerPopular')}</span>
+          <Link to="/discover" className="ml-auto shrink-0 font-medium text-brand">{t('tonight.discover')}</Link>
+        </div>
+      )}
+
+      {tonight.isError ? <ErrorState message={errorMessage(tonight.error, t)} /> : (
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,480px)_minmax(0,1fr)] md:gap-12">
+          <Wheel items={visible} rotation={rotation} spinning={spinning} reducedMotion={prefersReducedMotion()}
+            onSpin={() => spin()} onSettled={settle} />
+
+          <section aria-live="polite" className="min-h-[320px]">
+            {spinning ? (
+              <Idle title={t('tonight.spinning')} hint={t('tonight.spinningHint')} />
+            ) : pick ? (
+              <TonightResult pick={pick} source={source} onAnother={another} />
+            ) : tonight.isSuccess && visible.length < MIN_ITEMS ? (
+              <Idle title={t(visible.length === 0 ? 'tonight.noneTitle' : 'tonight.oneTitle')} hint={t('tonight.emptyHint')}>
+                {visible.length === 1 && (
+                  <Button variant="outline" className="mt-4" onClick={() => setPick(visible[0])}>
+                    {t('tonight.openOne', { name: visible[0].name })}
+                  </Button>
+                )}
+              </Idle>
+            ) : tonight.isSuccess ? (
+              <Idle title={t('tonight.count', { count: visible.length })} hint={t('tonight.countHint')} />
+            ) : null}
+
+            {removed.length > 0 && !spinning && (
+              <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-border pt-4 text-sm text-muted-foreground">
+                <span>
+                  {t('tonight.removed')}{' '}
+                  {(tonight.data?.items ?? []).filter(c => removed.includes(candidateKey(c))).map(c => c.name).join(', ')}
+                </span>
+                <button type="button" onClick={() => { setRemoved([]); setPick(null) }}
+                  className="underline underline-offset-4 hover:text-foreground">
+                  {t('tonight.restore')}
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Idle({ title, hint, children }: { title: string; hint: string; children?: React.ReactNode }) {
+  return (
+    <div className="text-muted-foreground">
+      <div className="mb-1.5 text-xl font-semibold tracking-tight text-foreground">{title}</div>
+      <p className="text-sm">{hint}</p>
+      {children}
+    </div>
+  )
+}

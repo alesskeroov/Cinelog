@@ -14,7 +14,7 @@ import { UserMenu } from './UserMenu'
 export const CONTAINER = 'mx-auto w-full max-w-6xl px-4 md:px-8'
 
 /** Böyük hərflə yazılan bölmələr; bildirişlər və axtarış sağda ikon kimidir. */
-const TEXT_LINKS = ['/', '/discover', '/lists', '/messages']
+const TEXT_LINKS = ['/', '/discover', '/lists', '/tonight', '/messages']
 
 const textLink = 'relative inline-flex whitespace-nowrap h-10 items-center text-[13px] font-bold tracking-[0.08em] uppercase transition-colors'
 const iconLink = 'relative grid size-10 place-items-center rounded-full transition-colors'
