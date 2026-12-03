@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
+import { LikeButton } from '@/components/LikeButton'
 import { Button } from '@/components/ui/button'
 import { useProfileContext } from './profileContext'
 
@@ -31,6 +32,8 @@ export function ProfileReviews() {
                 <span className="ml-auto"><RatingBadge value={r.rating} /></span>
               </div>
               <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
+              <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={profile.isMe}
+                className="-ml-1.5 mt-2" />
             </div>
           </li>
         ))}

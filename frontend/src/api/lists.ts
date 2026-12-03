@@ -3,7 +3,7 @@ import { apiFetch, type ApiError } from './client'
 import type { CreateListRequest, ListDetailsDto, ListSummaryPage, MyListOptionDto, UpdateListRequest } from './types'
 
 /** Bütün siyahı sorğuları 'lists' ilə başlayır ki, bir invalidasiya hamısını yeniləsin. */
-const LISTS = ['lists'] as const
+export const LISTS = ['lists'] as const
 export const listKey = (id: string) => [...LISTS, 'detail', id] as const
 
 export function useBrowseLists() {

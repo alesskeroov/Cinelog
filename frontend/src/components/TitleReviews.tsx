@@ -4,6 +4,7 @@ import { errorMessage } from '@/api/problem'
 import { useTitleReviews } from '@/api/reviews'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
+import { LikeButton } from './LikeButton'
 import { Avatar } from './Avatar'
 import { ErrorState } from './ErrorState'
 import { RatingBadge } from './RatingBadge'
@@ -14,6 +15,7 @@ export function TitleReviews({ titleId }: { titleId: string }) {
   const { user } = useAuth()
   const reviews = useTitleReviews(titleId)
   const items = reviews.data?.pages.flatMap(p => p.items) ?? []
+  const isMine = (userName: string) => user?.userName.toLowerCase() === userName.toLowerCase()
 
   return (
     <section aria-labelledby="reviews-heading" className="mt-10">
@@ -27,12 +29,14 @@ export function TitleReviews({ titleId }: { titleId: string }) {
             <div className="mb-2 flex items-center gap-3">
               <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="sm" />
               <Link to={`/u/${r.user.userName}`} className="font-medium hover:underline">{r.user.displayName}</Link>
-              {user?.userName.toLowerCase() === r.user.userName.toLowerCase() && (
+              {isMine(r.user.userName) && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>
               )}
               <span className="ml-auto"><RatingBadge value={r.rating} /></span>
             </div>
             <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
+            <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
+              className="-ml-1.5 mt-2" />
           </li>
         ))}
       </ul>

@@ -9,6 +9,7 @@ import { Avatar } from '@/components/Avatar'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
+import { LikeButton } from '@/components/LikeButton'
 import { Button } from '@/components/ui/button'
 
 /** Siyahı: başlıq, müəllif, açıqlama, filmlər sırası ilə və qeydləri. Sahibinə redaktə və silmə. */
@@ -41,6 +42,7 @@ export function ListPage() {
         {l.description && <p className="whitespace-pre-line text-muted-foreground">{l.description}</p>}
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>{t('lists.films', { count: l.items.length })}</span>
+          {l.isPublic && <LikeButton kind="lists" id={l.id} liked={l.likedByMe} count={l.likeCount} own={l.isMine} />}
           {l.isMine && (
             <span className="ml-auto flex gap-2">
               <Button asChild variant="outline" className="min-h-11"><Link to={`/lists/${l.id}/edit`}><Pencil />{t('lists.edit')}</Link></Button>

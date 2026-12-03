@@ -1,4 +1,4 @@
-import { ExternalLink, Eye, Star } from 'lucide-react'
+import { ExternalLink, Eye, Heart, Star } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
@@ -53,7 +53,7 @@ export function TitlePage() {
         <aside className="-mt-24 w-32 md:row-span-3 md:-mt-32 md:w-auto">
           <Poster path={data.posterPath} name={data.name} year={data.releaseYear} mediaType={data.mediaType}
             className="w-full shadow-xl ring-1 ring-border" />
-          {stats.data && <PosterStats watched={stats.data.watchedCount} ratings={stats.data.ratingCount} />}
+          {stats.data && <PosterStats watched={stats.data.watchedCount} ratings={stats.data.ratingCount} likes={stats.data.likeCount} />}
         </aside>
 
         <header className="min-w-0 md:col-start-2 md:pt-4">
@@ -90,7 +90,7 @@ export function TitlePage() {
 }
 
 /** Posterin altında: neçə nəfər izləyib, neçə qiymət var. */
-function PosterStats({ watched, ratings }: { watched: number; ratings: number }) {
+function PosterStats({ watched, ratings, likes }: { watched: number; ratings: number; likes: number }) {
   const { t } = useTranslation()
   return (
     <div className="mt-3 flex justify-center gap-4 text-xs text-muted-foreground">
@@ -101,6 +101,10 @@ function PosterStats({ watched, ratings }: { watched: number; ratings: number })
       <span className="inline-flex items-center gap-1" title={t('title.ratings.count', { count: ratings })}>
         <Star className="size-3.5 text-brand" aria-hidden />{compactNumber(ratings)}
         <span className="sr-only">{t('title.ratings.count', { count: ratings })}</span>
+      </span>
+      <span className="inline-flex items-center gap-1" title={t('likes.count', { count: likes })}>
+        <Heart className="size-3.5 text-rose-500" aria-hidden />{compactNumber(likes)}
+        <span className="sr-only">{t('likes.count', { count: likes })}</span>
       </span>
     </div>
   )

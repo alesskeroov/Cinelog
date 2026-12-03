@@ -11,7 +11,7 @@ const title = {
 }
 const review = (id: string, text: string, spoiler: boolean, userName = 'nigar') => ({
   logId: id, user: { userName, displayName: userName, avatarUrl: null }, rating: 4.5, review: text,
-  containsSpoilers: spoiler, createdAt: '2026-12-01T10:00:00Z',
+  containsSpoilers: spoiler, createdAt: '2026-12-01T10:00:00Z', likeCount: 2, likedByMe: false,
 })
 
 describe('TitleReviews', () => {
@@ -35,5 +35,24 @@ describe('TitleReviews', () => {
 
     expect(within(section).getByText('Sonda hər şey yuxu imiş')).not.toHaveAttribute('aria-hidden')
     expect(within(section).queryByRole('button', { name: 'Spoiler var · Göstər' })).not.toBeInTheDocument()
+  })
+
+  it('likes another user review and shows the new count at once', async () => {
+    let liked = false
+    server.use(
+      http.get('/api/titles/t1', () => HttpResponse.json(title)),
+      http.get('/api/titles/t1/reviews', () => HttpResponse.json({
+        items: [{ ...review('r1', 'Gözəl atmosfer', false, 'kamal'), likeCount: liked ? 3 : 2, likedByMe: liked }],
+        page: 1, hasMore: false,
+      })),
+      http.put('/api/me/likes/reviews/r1', () => { liked = true; return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/titles/t1', { loggedIn: true })
+
+    const section = await screen.findByRole('region', { name: 'Rəylər' })
+    await userEvent.setup().click(await within(section).findByRole('button', { name: /^Bəyən ·/ }))
+
+    expect(await within(section).findByRole('button', { name: /Bəyənməni geri al · 3 bəyənmə/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(liked).toBe(true)
   })
 })

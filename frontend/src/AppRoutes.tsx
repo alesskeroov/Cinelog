@@ -15,6 +15,7 @@ import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
 import { ProfileFilms } from '@/pages/profile/ProfileFilms'
 import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
+import { ProfileLikes } from '@/pages/profile/ProfileLikes'
 import { ProfileLists } from '@/pages/profile/ProfileLists'
 import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
@@ -50,6 +51,7 @@ export function AppRoutes() {
           <Route path="reviews" element={<ProfileReviews />} />
           <Route path="lists" element={<ProfileLists />} />
           <Route path="watchlist" element={<ProfileWatchlist />} />
+          <Route path="likes" element={<ProfileLikes />} />
           <Route path="followers" element={<ProfileFollowList kind="followers" />} />
           <Route path="following" element={<ProfileFollowList kind="following" />} />
         </Route>

@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { Heart, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { ListSummaryDto } from '@/api/types'
@@ -40,6 +40,12 @@ export function ListCard({ list, showPrivacy }: Props) {
         </p>
         <p className="text-xs text-muted-foreground">
           {list.owner.displayName} · {t('lists.films', { count: list.filmCount })}
+          {list.likeCount > 0 && (
+            <span className="ml-2 inline-flex items-center gap-0.5 align-middle" title={t('likes.count', { count: list.likeCount })}>
+              <Heart className="size-3 fill-current text-rose-500" aria-hidden />{list.likeCount}
+              <span className="sr-only">{t('likes.count', { count: list.likeCount })}</span>
+            </span>
+          )}
         </p>
       </div>
     </Link>

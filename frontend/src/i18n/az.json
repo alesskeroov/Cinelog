@@ -159,7 +159,8 @@
       "followers": "İzləyicilər",
       "following": "İzlədikləri",
       "lists": "Siyahılar",
-      "watchlist": "İzləyəcəyəm"
+      "watchlist": "İzləyəcəyəm",
+      "likes": "Bəyəndikləri"
     },
     "stats": {
       "films": "Film",
@@ -184,7 +185,8 @@
       "name": "Ad (A–Z)"
     },
     "listsEmpty": "Hələ siyahı yoxdur.",
-    "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur."
+    "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur.",
+    "likesEmpty": "Hələ bəyənilən film yoxdur."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -300,6 +302,8 @@
       "signIn": "Qeyd etmək üçün daxil ol",
       "watchlistAdd": "İzləyəcəyəm",
       "watchlistRemove": "İzləyəcəklərimdədir",
+      "like": "Bəyən",
+      "liked": "Bəyəndin",
       "addToList": "Siyahıya əlavə et"
     }
   },
@@ -622,5 +626,12 @@
     "loadMore": "Daha çox",
     "seeAll": "Hamısına bax",
     "unreadCount": "{{count}} oxunmamış bildiriş"
+  },
+  "likes": {
+    "like": "Bəyən",
+    "unlike": "Bəyənməni geri al",
+    "signIn": "Bəyənmək üçün daxil ol",
+    "count_one": "{{count}} bəyənmə",
+    "count_other": "{{count}} bəyənmə"
   }
 }
