@@ -1,4 +1,4 @@
-import { ArrowDown, SendHorizontal, X } from 'lucide-react'
+import { ArrowDown, Clapperboard, SendHorizontal, X } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -7,7 +7,9 @@ import {
 } from '@/api/conversations'
 import { errorMessage } from '@/api/problem'
 import type { MessageDto } from '@/api/types'
+import { useAuth } from '@/auth/useAuth'
 import { ErrorState } from '@/components/ErrorState'
+import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useIsTyping } from '@/realtime/chatEvents'
@@ -15,6 +17,8 @@ import { useTypingNotifier } from '@/realtime/chatConnection'
 import { ChatHeader } from './ChatHeader'
 import { DaySeparator, TypingBubble, UnreadLine } from './ChatMarkers'
 import { sameDay } from './dayLabel'
+import { FilmCard } from './FilmCard'
+import { FilmPickerDialog, type PickedTitle } from './FilmPickerDialog'
 import { MessageBubble } from './MessageBubble'
 import { useChatScroll } from './useChatScroll'
 
@@ -32,6 +36,9 @@ export function ConversationView({ id }: { id: string }) {
   const otherTyping = useIsTyping(id)
   const [text, setText] = useState('')
   const [editing, setEditing] = useState<MessageDto | null>(null)
+  const [film, setFilm] = useState<PickedTitle | null>(null)
+  const [picking, setPicking] = useState(false)
+  const { user } = useAuth()
   const input = useRef<HTMLTextAreaElement>(null)
 
   const list = messages.data?.pages.flat() ?? []
@@ -99,8 +106,13 @@ export function ConversationView({ id }: { id: string }) {
       edit.mutate({ messageId: editing.id, body }, { onSuccess: cancelEdit })
       return
     }
-    if (!body || send.isPending || locked) return
-    send.mutate({ body }, { onSuccess: () => setText('') })
+    if ((!body && !film) || send.isPending || locked) return
+    send.mutate(film ? { ...(body && { body }), titleId: film.id } : { body }, {
+      onSuccess: () => {
+        setText('')
+        setFilm(null)
+      },
+    })
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -131,7 +143,10 @@ export function ConversationView({ id }: { id: string }) {
               <Fragment key={m.id}>
                 {(i === 0 || !sameDay(list[i - 1].sentAt, m.sentAt)) && <DaySeparator iso={m.sentAt} />}
                 {i === unreadFrom && <UnreadLine count={unreadCount} />}
-                <MessageBubble message={m} onEdit={startEdit} onDelete={msg => remove.mutate(msg.id)} />
+                <MessageBubble message={m} onEdit={startEdit} onDelete={msg => remove.mutate(msg.id)}
+                  attachment={m.title && (
+                    <FilmCard title={m.title} isMine={m.isMine} senderName={m.isMine ? t('messages.me') : c.other.displayName} />
+                  )} />
               </Fragment>
             ))}
             {otherTyping && c.status === 'Active' && <TypingBubble />}
@@ -170,17 +185,36 @@ export function ConversationView({ id }: { id: string }) {
         </div>
       )}
 
+      {film && !editing && (
+        <div aria-label={t('messages.selectedFilm')} className="flex items-center gap-2 border-t border-border bg-card/60 px-3 py-1.5 text-sm">
+          <Poster path={film.posterPath} name={film.name} year={film.releaseYear} className="w-7 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">{film.name}{film.releaseYear ? ` (${film.releaseYear})` : ''}</span>
+          <button type="button" onClick={() => setFilm(null)} aria-label={t('messages.removeFilm')}
+            className="flex size-7 items-center justify-center rounded-full hover:bg-card"><X className="size-4" /></button>
+        </div>
+      )}
+
       <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+        {!editing && user && (
+          <Button type="button" variant="ghost" size="icon" aria-label={t('messages.shareFilm')} disabled={locked}
+            onClick={() => setPicking(true)} className="size-11 shrink-0 rounded-full text-brand hover:bg-card">
+            <Clapperboard />
+          </Button>
+        )}
         <Textarea ref={input} aria-label={t('messages.input')} placeholder={t('messages.placeholder')} value={text} rows={1}
           maxLength={2000} disabled={locked} onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
           className="max-h-32 min-h-11 resize-none rounded-2xl" />
         <Button type="submit" size="icon" aria-label={t('messages.send')}
-          disabled={(!text.trim() && !editing?.title) || send.isPending || edit.isPending || locked}
+          disabled={(!text.trim() && !(editing ? editing.title : film)) || send.isPending || edit.isPending || locked}
           className="size-11 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
           <SendHorizontal />
         </Button>
       </form>
       {error && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{errorMessage(error, t)}</p>}
+      {user && (
+        <FilmPickerDialog userName={user.userName} open={picking} onOpenChange={setPicking}
+          onPick={title => { setFilm(title); setPicking(false); input.current?.focus() }} />
+      )}
     </div>
   )
 }
