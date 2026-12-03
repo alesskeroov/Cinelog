@@ -29,6 +29,29 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
     }
 
     [Fact]
+    public async Task Gender_and_email_are_visible_only_to_owner()
+    {
+        var (a, b) = (await api.NewUserAsync(), await api.NewUserAsync());
+
+        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { displayName = "A", bio = (string?)null, link = (string?)null, gender = "Female" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var own = await ProfileAsync(a.Client, a.UserName);
+        Assert.Equal(Cinelog.Domain.Enums.Gender.Female, own.Gender);
+        Assert.NotNull(own.Email);
+        var seen = await ProfileAsync(b.Client, a.UserName);
+        Assert.Equal((null, null), (seen.Gender, seen.Email));
+    }
+
+    [Fact]
+    public async Task Rejects_unknown_gender()
+    {
+        var a = await api.NewUserAsync();
+        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { displayName = "A", gender = "Robot" });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Rejects_bad_link()
     {
         var a = await api.NewUserAsync();

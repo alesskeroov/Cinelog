@@ -1,10 +1,11 @@
 using Cinelog.Application.Common;
+using Cinelog.Domain.Enums;
 
 namespace Cinelog.Application.Features.Users;
 
 /// <summary>
 /// Profil. Match və IsFollowing yalnız daxil olmuş istifadəçi BAŞQASININ profilinə baxanda doludur;
-/// IsDiscoverable yalnız öz profilində (başqasının gizlilik ayarı göstərilmir).
+/// IsDiscoverable, Email və Gender yalnız öz profilində (başqasının şəxsi məlumatı göstərilmir).
 /// </summary>
 public sealed record ProfileDto(
     string UserName, string DisplayName, string? Bio, string? AvatarUrl,
@@ -12,7 +13,8 @@ public sealed record ProfileDto(
     IReadOnlyList<TitleRefDto> Favorites,
     bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
     bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
-    string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null);
+    string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null,
+    string? Email = null, Gender? Gender = null);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);
@@ -45,7 +47,8 @@ public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
 /// <summary>Yeni profil şəklinin ünvanı.</summary>
 public sealed record AvatarDto(string? AvatarUrl);
 
-public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link);
+/// <summary>Gender: null = "Göstərmək istəmirəm".</summary>
+public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link, Gender? Gender = null);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 

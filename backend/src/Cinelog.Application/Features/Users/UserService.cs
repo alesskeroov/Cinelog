@@ -93,7 +93,8 @@ public sealed class UserService(
 
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
-            user.Link, thisYear, look);
+            user.Link, thisYear, look,
+            isMe ? user.Email : null, isMe ? user.Gender : null);
     }
 
     /// <summary>
@@ -216,7 +217,7 @@ public sealed class UserService(
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
-        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link);   // səhv → DomainException → 400
+        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link, request.Gender);   // səhv → DomainException → 400
         await db.SaveChangesAsync(ct);
     }
 

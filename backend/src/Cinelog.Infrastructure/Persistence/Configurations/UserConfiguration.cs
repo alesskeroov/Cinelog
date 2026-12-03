@@ -19,6 +19,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.AvatarUrl).HasMaxLength(500);
         builder.Property(u => u.Link).HasMaxLength(User.LinkMaxLength);
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+        builder.Property(u => u.Gender).HasConversion<string>().HasMaxLength(20);
 
         builder.Property(u => u.IsDiscoverable).HasDefaultValue(true);
         builder.Property(u => u.AccentColor).HasMaxLength(20);

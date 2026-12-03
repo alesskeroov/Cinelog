@@ -676,6 +676,11 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("citext")
                         .HasColumnName("email");
 
+                    b.Property<string>("Gender")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("gender");
+
                     b.Property<bool>("IsDiscoverable")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

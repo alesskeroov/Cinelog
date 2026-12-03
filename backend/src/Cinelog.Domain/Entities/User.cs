@@ -21,6 +21,8 @@ public sealed class User : Entity
     public string? AvatarUrl { get; private set; }
     /// <summary>Profildəki link (məs. instagram). Yalnız http/https.</summary>
     public string? Link { get; private set; }
+    /// <summary>Cins (istəyə bağlı). Başqalarına göstərilmir.</summary>
+    public Gender? Gender { get; private set; }
     public UserRole Role { get; private set; } = UserRole.User;
     /// <summary>"Kəşfdə görün": false olanda uyğunluq siyahılarında görünmür (profil linklə açılır).</summary>
     public bool IsDiscoverable { get; private set; } = true;
@@ -53,9 +55,11 @@ public sealed class User : Entity
         };
     }
 
-    /// <summary>Ad, bio və link. Link-də sxem yoxdursa https:// əlavə olunur; yalnız http/https qəbul edilir.</summary>
-    public void UpdateProfile(string displayName, string? bio, string? link)
+    /// <summary>Ad, bio, link və cins. Link-də sxem yoxdursa https:// əlavə olunur; yalnız http/https qəbul edilir.</summary>
+    public void UpdateProfile(string displayName, string? bio, string? link, Gender? gender = null)
     {
+        if (gender is { } g && !Enum.IsDefined(g))
+            throw new DomainException("Belə cins seçimi yoxdur.");
         displayName = displayName.Trim();
         if (displayName.Length is 0 or > DisplayNameMaxLength)
             throw new DomainException($"Ad 1–{DisplayNameMaxLength} simvol olmalıdır.");
@@ -66,6 +70,7 @@ public sealed class User : Entity
         DisplayName = displayName;
         Bio = bio;
         Link = NormalizeLink(link);
+        Gender = gender;
     }
 
     private static string? NormalizeLink(string? link)
