@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { onlineManager } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TonightCandidateDto, TonightDto } from '@/api/types'
 import { renderApp } from '@/test/render'
 import { server } from '@/test/server'
@@ -30,7 +31,15 @@ async function spinToResult(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByText('Bu günün seçimi')
 }
 
+function reduceMotion() {
+  const original = window.matchMedia
+  window.matchMedia = ((q: string) => ({ ...original(q), matches: q.includes('reduce') || original(q).matches })) as typeof window.matchMedia
+  return () => { window.matchMedia = original }
+}
+
 describe('TonightPage', () => {
+  afterEach(() => { vi.useRealTimers(); onlineManager.setOnline(true) })
+
   it('shows candidate count and spins to a result', async () => {
     serve(watchlist())
     const user = userEvent.setup()
@@ -101,5 +110,56 @@ describe('TonightPage', () => {
   it('requires login', async () => {
     renderApp('/tonight')
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/login'))
+  })
+
+  it('reduced motion shows the result without waiting for an animation', async () => {
+    const restore = reduceMotion()
+    try {
+      serve(watchlist())
+      const user = userEvent.setup()
+      renderApp('/tonight', { loggedIn: true })
+
+      await user.click(await screen.findByRole('button', { name: 'Fırlat' }))
+      expect(await screen.findByText('Bu günün seçimi')).toBeInTheDocument()
+    } finally { restore() }
+  })
+
+  it('settles even if the transition end event never arrives', async () => {
+    serve(watchlist())
+    const user = userEvent.setup()
+    renderApp('/tonight', { loggedIn: true })
+
+    await user.click(await screen.findByRole('button', { name: 'Fırlat' }))
+    expect(await screen.findByText('Bu günün seçimi', {}, { timeout: 6000 })).toBeInTheDocument()
+  }, 10_000)
+
+  it('watchlist button resets for a new pick', async () => {
+    const restore = reduceMotion()
+    try {
+      serve({ source: 'popular', items: NAMES.map(n => candidate(n)) })
+      server.use(http.put('/api/me/watchlist/:id', () => new HttpResponse(null, { status: 204 })))
+      const user = userEvent.setup()
+      renderApp('/tonight', { loggedIn: true })
+
+      await user.click(await screen.findByRole('button', { name: 'Fırlat' }))
+      await user.click(await screen.findByRole('button', { name: '+ Watchlist' }))
+      expect(await screen.findByRole('button', { name: 'Watchlist-də ✓' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /Başqası/ }))
+
+      expect(await screen.findByRole('button', { name: '+ Watchlist' })).toBeEnabled()
+    } finally { restore() }
+  })
+
+  it('does not reload the wheel when the connection comes back', async () => {
+    let calls = 0
+    server.use(http.get('/api/me/tonight', () => { calls++; return HttpResponse.json(watchlist()) }))
+    renderApp('/tonight', { loggedIn: true })
+    await screen.findByText('Çarxda 3 film var')
+
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+    await new Promise(r => setTimeout(r, 200))
+
+    expect(calls).toBe(1)
   })
 })

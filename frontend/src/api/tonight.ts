@@ -18,6 +18,8 @@ export function useTonight(f: TonightFilters) {
     queryKey: ['tonight', f],
     queryFn: ({ signal }) => apiFetch(`/api/me/tonight?${tonightQuery(f)}`, { signal }),
     staleTime: 0,
-    refetchOnWindowFocus: false,   // fırlanma zamanı çarx dəyişməsin
+    // Server hər sorğuda qarışdırır: fırlanma zamanı yenidən yüklənsə, göstərici başqa filmdə dayanardı
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 }

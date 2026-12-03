@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 const TYPES: TonightType[] = ['all', 'movie', 'tv', 'anime']
 const FIRST_DECADE = 1920
 const MIN_ITEMS = 2
+/** CSS keçidindən (4.4 san) bir az uzun: transitionend itsə də nəticə göstərilsin. */
+const SETTLE_FALLBACK_MS = 4700
 /** Bu onillikdən 1920-ci illərə qədər (səhifə açıq olarkən onillik dəyişmir). */
 const DECADES = Array.from({ length: Math.floor(new Date().getFullYear() / 10) - FIRST_DECADE / 10 + 1 },
   (_, i) => (Math.floor(new Date().getFullYear() / 10) - i) * 10)
@@ -49,15 +51,22 @@ export function TonightPage() {
     const reduced = prefersReducedMotion()
     const index = Math.floor(Math.random() * items.length)
     const next = targetRotation(rotation, index, items.length, (Math.random() - 0.5) * 0.6, reduced ? 0 : 5)
+    setRotation(next)
+    // Azaldılmış hərəkətdə qlobal CSS keçidləri söndürür — transitionend gəlmir, nəticə dərhal göstərilir
+    if (reduced) { setPending(null); setPick(items[index]); return }
     setPick(null)
     setPending(items[index])
-    // Bucaq dəyişmirsə (azaldılmış hərəkət, eyni yer) keçid olmur — nəticəni dərhal göstər
-    if (next === rotation) { setPick(items[index]); return }
-    setRotation(next)
     setSpinning(true)
   }
 
   const settle = () => { setSpinning(false); setPick(pending) }
+
+  // Ehtiyat: keçid hadisəsi itərsə (fon tab, brauzer xüsusiyyəti), çarx "Fırlanır…"da ilişib qalmasın
+  useEffect(() => {
+    if (!spinning) return
+    const timer = setTimeout(() => { setSpinning(false); setPick(pending) }, SETTLE_FALLBACK_MS)
+    return () => clearTimeout(timer)
+  }, [spinning, pending])
 
   const another = () => {
     if (!pick) return
@@ -122,7 +131,7 @@ export function TonightPage() {
             {spinning ? (
               <Idle title={t('tonight.spinning')} hint={t('tonight.spinningHint')} />
             ) : pick ? (
-              <TonightResult pick={pick} source={source} onAnother={another} />
+              <TonightResult key={candidateKey(pick)} pick={pick} source={source} onAnother={another} />
             ) : tonight.isSuccess && visible.length < MIN_ITEMS ? (
               <Idle title={t(visible.length === 0 ? 'tonight.noneTitle' : 'tonight.oneTitle')} hint={t('tonight.emptyHint')}>
                 {visible.length === 1 && (
