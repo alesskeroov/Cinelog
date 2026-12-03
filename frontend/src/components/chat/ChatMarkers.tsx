@@ -25,7 +25,7 @@ export function TypingBubble() {
   const { t } = useTranslation()
   return (
     <li className="flex justify-start" aria-label={t('messages.typing')}>
-      <span className="flex gap-1 rounded-2xl rounded-bl-md bg-card px-3 py-2.5">
+      <span className="flex gap-1 rounded-[1.125rem] rounded-bl-md bg-card px-3 py-2.5">
         {[0, 150, 300].map(delay => (
           <span key={delay} className="size-1.5 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${delay}ms` }} />
         ))}

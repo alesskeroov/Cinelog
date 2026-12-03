@@ -95,65 +95,65 @@
     --muted-foreground: #8a8a8f;
     --accent: #ececef;
     --accent-foreground: #111111;
-    --brand: #0f9d8a;
+    --brand: #00852b;
     --brand-foreground: #ffffff;
     --destructive: #dc2626;
     --border: #e2e2e6;
     --input: #e2e2e6;
-    --ring: #0f9d8a;
-    --chart-1: #0f9d8a;
+    --ring: #00852b;
+    --chart-1: #00852b;
     --chart-2: #8a8a8f;
     --chart-3: #c9ccd3;
     --chart-4: #b9c4c9;
     --chart-5: #cfc8c0;
-    --radius: 0.75rem;
+    --radius: 0.25rem;
     --sidebar: #ffffff;
     --sidebar-foreground: #111111;
-    --sidebar-primary: #0f9d8a;
+    --sidebar-primary: #00852b;
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #f6f6f7;
     --sidebar-accent-foreground: #111111;
     --sidebar-border: #e2e2e6;
-    --sidebar-ring: #0f9d8a;
+    --sidebar-ring: #00852b;
 }
 
 .dark {
-    /* H · Minimal qaranlıq */
+    /* Letterboxd üslubu: boz-göy qaranlıq fon, yaşıl vurğu */
     /* Brauzerin öz elementləri (select menyusu, scrollbar) də qaranlıq çəkilsin */
     color-scheme: dark;
-    --background: #0e0e10;
-    --foreground: #f2f2f2;
-    --card: #18181b;
-    --card-foreground: #f2f2f2;
-    --popover: #18181b;
-    --popover-foreground: #f2f2f2;
-    --primary: #f2f2f2;
-    --primary-foreground: #0e0e10;
-    --secondary: #18181b;
-    --secondary-foreground: #f2f2f2;
-    --muted: #18181b;
-    --muted-foreground: #7c7c82;
-    --accent: #232327;
-    --accent-foreground: #f2f2f2;
-    --brand: #2dd4bf;
-    --brand-foreground: #0e0e10;
+    --background: #14181c;
+    --foreground: #e1e8f0;
+    --card: #1c2228;
+    --card-foreground: #e1e8f0;
+    --popover: #1c2228;
+    --popover-foreground: #e1e8f0;
+    --primary: #e1e8f0;
+    --primary-foreground: #14181c;
+    --secondary: #1c2228;
+    --secondary-foreground: #e1e8f0;
+    --muted: #1c2228;
+    --muted-foreground: #8899aa;
+    --accent: #2c3440;
+    --accent-foreground: #e1e8f0;
+    --brand: #00e054;
+    --brand-foreground: #14181c;
     --destructive: #f87171;
-    --border: #232327;
-    --input: #2c2c31;
-    --ring: #2dd4bf;
-    --chart-1: #2dd4bf;
-    --chart-2: #7c7c82;
+    --border: #2c3440;
+    --input: #384452;
+    --ring: #00e054;
+    --chart-1: #00e054;
+    --chart-2: #8899aa;
     --chart-3: #4a3a34;
     --chart-4: #30444d;
     --chart-5: #44403a;
-    --sidebar: #0e0e10;
-    --sidebar-foreground: #f2f2f2;
-    --sidebar-primary: #2dd4bf;
-    --sidebar-primary-foreground: #0e0e10;
-    --sidebar-accent: #18181b;
-    --sidebar-accent-foreground: #f2f2f2;
-    --sidebar-border: #232327;
-    --sidebar-ring: #2dd4bf;
+    --sidebar: #14181c;
+    --sidebar-foreground: #e1e8f0;
+    --sidebar-primary: #00e054;
+    --sidebar-primary-foreground: #14181c;
+    --sidebar-accent: #1c2228;
+    --sidebar-accent-foreground: #e1e8f0;
+    --sidebar-border: #2c3440;
+    --sidebar-ring: #00e054;
 }
 
 @layer base {

@@ -75,7 +75,7 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
 
   return (
     <article className="flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-foreground/15 sm:gap-5">
-      <Link to={titleUrl} className="w-20 shrink-0 sm:w-24" tabIndex={-1} aria-hidden>
+      <Link to={titleUrl} className="group w-20 shrink-0 sm:w-24" tabIndex={-1} aria-hidden>
         <Poster path={item.title.posterPath} name={item.title.name} className="shadow-md" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -222,8 +222,7 @@ function NewReleases() {
             <li key={item.tmdbId} className="w-28 shrink-0 snap-start sm:w-32">
               <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId}
                 className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
-                <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie"
-                  className="transition-transform group-hover:scale-[1.03]" />
+                <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie" />
                 <span className="line-clamp-2 min-h-[2lh] text-xs leading-snug font-medium" title={item.name}>{item.name}</span>
               </button>
             </li>
@@ -247,7 +246,7 @@ function Popular() {
       <h2 className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.popular')}</h2>
       <div className="grid grid-cols-3 gap-2">
         {items.map(item => (
-          <button key={`${item.mediaType}:${item.tmdbId}`} type="button" aria-label={item.name} disabled={importer.isPending}
+          <button key={`${item.mediaType}:${item.tmdbId}`} type="button" className="group" aria-label={item.name} disabled={importer.isPending}
             onClick={() => importer.mutate({ mediaType: item.mediaType, tmdbId: item.tmdbId },
               { onSuccess: title => navigate(`/titles/${title.id}`) })}>
             <Poster path={item.posterPath} name={item.name} />

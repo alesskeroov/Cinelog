@@ -94,7 +94,7 @@ function FavoritesSection({ profile }: { profile: ProfileDto }) {
           <div className="grid grid-cols-4 gap-3 sm:gap-4">
             {profile.favorites.map(f => (
               <Link key={f.id} to={`/titles/${f.id}`} className="transition-transform hover:-translate-y-0.5">
-                <Poster path={f.posterPath} name={f.name} className="rounded-xl shadow-lg" />
+                <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
               </Link>
             ))}
           </div>

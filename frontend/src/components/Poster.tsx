@@ -35,12 +35,15 @@ export function Poster({ path, name, year, mediaType, className }: Props) {
   const Icon = mediaType === 'TvShow' ? Tv : Clapperboard
 
   return (
-    <div className={cn('@container relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-accent', className)}>
+    <div className={cn('@container relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-accent',
+      // Letterboxd kimi: nazik daxili çərçivə, üstünə gələndə (valideyndə group) brend rəngli kontur
+      'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-foreground/10 after:ring-inset after:transition-shadow',
+      'group-hover:after:ring-2 group-hover:after:ring-brand group-focus-visible:after:ring-2 group-focus-visible:after:ring-brand', className)}>
       {src ? (
         <img src={src} alt={name} loading="lazy" onError={() => setFailed(true)} className="size-full object-cover" />
       ) : (
         <div role="img" aria-label={name}
-          className={cn('flex size-full flex-col items-center justify-center rounded-lg border p-3',
+          className={cn('flex size-full flex-col items-center justify-center border p-3',
             '@min-[7rem]:items-start @min-[7rem]:justify-between', PALETTE[paletteIndex(name)])}>
           <Icon aria-hidden className="size-5 shrink-0 opacity-70" />
           {/* Kiçik plakatlarda (məs. LogDialog-dakı 48px) yalnız ikon görünür.

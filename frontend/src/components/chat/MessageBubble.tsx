@@ -76,7 +76,7 @@ export function MessageBubble({ message: m, attachment, onEdit, onDelete }: Prop
       )}
 
       <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onContextMenu={e => canAct && e.preventDefault()}
-        className={cn('max-w-[80%] rounded-2xl px-3 py-1.5 text-sm break-words select-text',
+        className={cn('max-w-[80%] rounded-[1.125rem] px-3 py-1.5 text-sm break-words select-text',
           m.isDeleted ? 'border border-dashed border-border bg-transparent italic text-muted-foreground'
             : m.isMine ? 'rounded-br-md bg-brand text-brand-foreground' : 'rounded-bl-md bg-card',
           m.isDeleted && (m.isMine ? 'rounded-br-md' : 'rounded-bl-md'))}>
