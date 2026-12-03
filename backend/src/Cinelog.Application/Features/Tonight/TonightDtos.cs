@@ -10,10 +10,11 @@ public sealed record TonightRequest(TonightType Type, int? Genre, int? Decade);
 /// <summary>
 /// Çarxdakı bir film. Watchlist və uyğunluq pilləsində film bazadadır (<see cref="TitleId"/> dolu);
 /// populyar pillədə yalnız <see cref="TmdbId"/> var — frontend onu açanda bazaya gətirir.
+/// <see cref="Source"/>: bu filmin gəldiyi pillə (çarx bir neçə pillədən doldurulur).
 /// </summary>
 public sealed record TonightCandidateDto(
     Guid? TitleId, int? TmdbId, MediaType MediaType, bool IsAnime, string Name,
-    int? ReleaseYear, string? PosterPath, int[] GenreIds,
+    int? ReleaseYear, string? PosterPath, int[] GenreIds, string Source,
     int? MatchPercent = null, int? LikedByCount = null);
 
 /// <summary>Source: "watchlist" | "matches" | "popular" | "none" (heç bir pillədə 2 film yoxdur).</summary>

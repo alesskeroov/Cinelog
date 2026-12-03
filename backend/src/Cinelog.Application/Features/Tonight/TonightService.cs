@@ -22,16 +22,30 @@ public sealed class TonightService(
         await validator.ValidateAndThrowAsync(request, ct);
         var me = currentUser.RequiredId;
 
-        var watchlist = await FromWatchlistAsync(me, request, ct);
-        if (watchlist.Count >= TonightRules.MinItems) return new TonightDto(TonightSources.Watchlist, watchlist);
+        // Pillələr ardıcıl birləşdirilir, çarx 12-yə qədər dolsun. Təkrarlar çıxarılır (watchlist-dəki film uyğun insanlardan da gələ bilər).
+        var items = await FromWatchlistAsync(me, request, ct);
+        var lead = items.Count >= TonightRules.MinItems ? TonightSources.Watchlist : null;
 
-        var loved = await FromMatchesAsync(me, request, ct);
-        if (loved.Count >= TonightRules.MinItems) return new TonightDto(TonightSources.Matches, loved);
+        if (items.Count < TonightRules.MaxItems)
+        {
+            var seen = items.Select(i => i.TitleId).ToHashSet();
+            var loved = (await FromMatchesAsync(me, request, ct))
+                .Where(c => !seen.Contains(c.TitleId)).Take(TonightRules.MaxItems - items.Count).ToList();
+            if (loved.Count > 0) { lead ??= TonightSources.Matches; items.AddRange(loved); }
+        }
 
-        var popular = await FromPopularAsync(me, request, ct);
-        return popular.Count >= TonightRules.MinItems
-            ? new TonightDto(TonightSources.Popular, popular)
-            : new TonightDto(TonightSources.None, popular);
+        if (items.Count < TonightRules.MaxItems)
+        {
+            var seen = items.Where(i => i.TmdbId != null).Select(i => (i.MediaType, i.TmdbId)).ToHashSet();
+            var popular = (await FromPopularAsync(me, request, ct))
+                .Where(c => !seen.Contains((c.MediaType, c.TmdbId))).Take(TonightRules.MaxItems - items.Count).ToList();
+            if (popular.Count > 0) { lead ??= TonightSources.Popular; items.AddRange(popular); }
+        }
+
+        // Cavabın Source-u frontend-in zolağı üçündür: watchlist əsasdırsa zolaq yoxdur, əks halda ilk ehtiyat pillə
+        return items.Count >= TonightRules.MinItems && lead is not null
+            ? new TonightDto(lead, items)
+            : new TonightDto(TonightSources.None, items);
     }
 
     /// <summary>Pillə 1: öz watchlist-im, təsadüfi sıra ilə.</summary>
@@ -42,7 +56,7 @@ public sealed class TonightService(
             .OrderBy(_ => EF.Functions.Random())
             .Take(TonightRules.MaxItems)
             .Select(t => new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
-                t.ReleaseYear, t.PosterPath, t.GenreIds, null, null))
+                t.ReleaseYear, t.PosterPath, t.GenreIds, TonightSources.Watchlist, null, null))
             .ToListAsync(ct);
     }
 
@@ -90,7 +104,7 @@ public sealed class TonightService(
         {
             var t = titles[p.TitleId];
             return new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
-                t.ReleaseYear, t.PosterPath, t.GenreIds, p.Percent, p.Count);
+                t.ReleaseYear, t.PosterPath, t.GenreIds, TonightSources.Matches, p.Percent, p.Count);
         }).ToList();
     }
 
@@ -129,11 +143,25 @@ public sealed class TonightService(
         Random.Shared.Shuffle(fresh);
         return fresh.Take(TonightRules.MaxItems)
             .Select(t => new TonightCandidateDto(null, t.TmdbId, t.MediaType, r.Type == TonightType.Anime, t.Name,
-                t.ReleaseYear, t.PosterPath, []))
+                t.ReleaseYear, t.PosterPath, [], TonightSources.Popular))
             .ToList();
     }
 
     private const int AnimationGenreId = 16;
+
+    /// <summary>
+    /// TMDB-də film və serial janr id-ləri fərqlidir (məs. "Döyüş" 28, serialda "Döyüş və macəra" 10759).
+    /// "Hamısı" və "Anime" həm film, həm serial qaytardığı üçün seçilmiş janrın qarşılığı da axtarılır.
+    /// </summary>
+    private static readonly Dictionary<int, int[]> GenreEquivalents = new()
+    {
+        [28] = [10759], [12] = [10759], [10759] = [28, 12],
+        [878] = [10765], [14] = [10765], [10765] = [878, 14],
+        [10752] = [10768], [10768] = [10752],
+    };
+
+    private static int[] EquivalentGenres(int genre) =>
+        [genre, .. GenreEquivalents.GetValueOrDefault(genre, [])];
 
     /// <summary>Bazadakı başlıqlara növ/janr/onillik filtri (pillə 1 və 2 eyni qaydanı işlədir).</summary>
     private static IQueryable<Title> ApplyFilters(IQueryable<Title> query, TonightRequest r)
@@ -145,7 +173,11 @@ public sealed class TonightService(
             TonightType.Anime => query.Where(t => t.IsAnime),
             _ => query,
         };
-        if (r.Genre is { } genre) query = query.Where(t => t.GenreIds.Contains(genre));
+        if (r.Genre is { } genre)
+        {
+            var ids = EquivalentGenres(genre);
+            query = query.Where(t => t.GenreIds.Any(g => ids.Contains(g)));
+        }
         if (r.Decade is { } decade) query = query.Where(t => t.ReleaseYear >= decade && t.ReleaseYear < decade + 10);
         return query;
     }
