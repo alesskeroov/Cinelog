@@ -52,8 +52,8 @@ function SearchResults({ query }: { query: string }) {
       )}
       <div className={LIST}>
         {search.data?.map(r => (
-          <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount}
-            bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} look={r.look} favorites={r.favorites} />
+          <PersonCard key={r.user.userName} user={r.user} percent={r.percent}
+            favorites={r.favorites} />
         ))}
       </div>
     </>
@@ -79,11 +79,14 @@ function Matches() {
       {enoughRatings && (
         <>
           {matches.isError && <div className="mt-6"><ErrorState message={errorMessage(matches.error, t)} /></div>}
-          {matches.isSuccess && items.length === 0 && <Notice text={t('discover.empty')} />}
+          {matches.isSuccess && items.length === 0 && (
+            // Onboarding artıq bitib (birdəfəlikdir): yeni filmləri axtarışdan tapıb qiymətləndirir
+            <Notice text={t('discover.empty')} to="/search" label={t('discover.findFilms')} />
+          )}
           <div className={LIST}>
             {items.map(m => (
-              <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
-                bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
+              <PersonCard key={m.user.userName} user={m.user} percent={m.percent}
+                favorites={m.favorites} />
             ))}
           </div>
           <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
@@ -93,13 +96,13 @@ function Matches() {
   )
 }
 
-function Notice({ text }: { text: string }) {
+function Notice({ text, to = '/onboarding', label }: { text: string; to?: string; label?: string }) {
   const { t } = useTranslation()
   return (
     <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6">
       <Sparkles className="size-6 text-brand" />
       <p className="max-w-md text-muted-foreground">{text}</p>
-      <Button asChild className="min-h-11"><Link to="/onboarding">{t('discover.rateMore')}</Link></Button>
+      <Button asChild className="min-h-11"><Link to={to}>{label ?? t('discover.rateMore')}</Link></Button>
     </div>
   )
 }

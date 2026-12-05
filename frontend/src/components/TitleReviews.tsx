@@ -1,4 +1,4 @@
-import { Heart, MessageSquare } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -41,7 +41,7 @@ export function TitleReviews({ titleId }: { titleId: string }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span className="text-muted-foreground">
-                  <Link to={`/reviews/${r.logId}`} className="hover:text-foreground">{t('reviews.reviewBy')}</Link>{' '}
+                  {t('reviews.reviewBy')}{' '}
                   <Link to={`/u/${r.user.userName}`} className="font-semibold text-foreground hover:underline">{r.user.displayName}</Link>
                 </span>
                 {isMine(r.user.userName) && (
@@ -50,12 +50,6 @@ export function TitleReviews({ titleId }: { titleId: string }) {
                 <Stars value={r.rating} />
                 {r.authorLikedTitle && (
                   <Heart className="size-4 fill-like text-like" role="img" aria-label={t('reviews.likedFilm')} />
-                )}
-                {r.commentCount > 0 && (
-                  <Link to={`/reviews/${r.logId}`} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                    aria-label={t('comments.title', { count: r.commentCount })}>
-                    <MessageSquare className="size-4 fill-current" aria-hidden />{r.commentCount}
-                  </Link>
                 )}
               </div>
               <div className="mt-2 font-serif text-[15px] leading-relaxed text-foreground/85">

@@ -59,10 +59,6 @@
     "ratingCinelog": "Cinelog {{value}}★+",
     "ratingImdbGroup": "IMDb",
     "ratingCinelogGroup": "Cinelog members",
-    "bannerCommunity": "Your watchlist doesn't have enough films for this selection, so we picked highly rated films on Cinelog that you haven't watched yet.",
-    "bannerMatches": "Your watchlist doesn't have enough films for this selection, so we picked from films most liked by people who match you that you haven't watched yet.",
-    "bannerPopular": "Your watchlist doesn't have enough films for this selection, so we picked from popular films.",
-    "discover": "Discover →",
     "count": "{{count}} films on the wheel",
     "count_one": "{{count}} film on the wheel",
     "countHint": "Press the button in the middle and let the wheel decide.",
@@ -100,9 +96,6 @@
   "theme": {
     "toDark": "Dark theme",
     "toLight": "Light theme"
-  },
-  "tmdb": {
-    "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB."
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -162,6 +155,10 @@
     "rememberMe": "Remember me",
     "forgotLink": "Forgot password?",
     "or": "or",
+    "googleContinue": "Continue with Google",
+    "tabLogin": "Sign in",
+    "tabRegister": "Sign up",
+    "tabsLabel": "Sign in or sign up",
     "googleUnavailable": "Sign-in with Google is unavailable right now.",
     "checkEmailTitle": "Check your email",
     "checkEmailSubtitle": "One more step to activate your account.",
@@ -191,7 +188,7 @@
     "title": "People who match you",
     "needRatings": "Rate at least 5 films to find people who match you ({{count}} / 5).",
     "rateMore": "Rate films",
-    "empty": "No one matches you yet. Rate more films and the list will update.",
+    "empty": "You don't share 5 rated films with anyone yet — that's what a match needs. Search for films you've seen and rate them, or find people by name above.",
     "sharedCount": "{{count}} films in common",
     "sharedCount_one": "{{count}} film in common",
     "more": "More",
@@ -206,7 +203,8 @@
     "statFilms": "films",
     "statFollowers": "followers",
     "topGenres": "Favorite genres",
-    "favorites": "Favorite films"
+    "favorites": "Favorite films",
+    "findFilms": "Find films"
   },
   "profile": {
     "title": "Profile",
@@ -439,6 +437,7 @@
     "rating": "Rating",
     "star": "{{value}} stars",
     "noRating": "No rating",
+    "clearRating": "Remove rating",
     "review": "Review",
     "reviewPlaceholder": "What did you think?",
     "save": "Save",
@@ -546,7 +545,12 @@
     "senderRating": "{{name}}: ★ {{rating}}",
     "addWatchlist": "Watchlist",
     "inWatchlist": "In watchlist",
-    "openFilm": "View film"
+    "openFilm": "View film",
+    "wallpaper": "Chat background",
+    "wallpaperHint": "Pick a still from a film you rated. Only you see this background.",
+    "wallpaperNone": "None",
+    "wallpaperEmpty": "No rated films with a still yet.",
+    "activeNow": "Active now"
   },
   "moderation": {
     "more": "More",
@@ -686,7 +690,8 @@
     "login": "Sign in",
     "register": "Sign up",
     "navRegister": "Sign up",
-    "navAbout": "About me",
+    "navHome": "Home",
+    "navAbout": "About",
     "navHow": "How it works",
     "navFaq": "FAQ",
     "navMenu": "Menu",
@@ -719,12 +724,19 @@
       "step3Text": "Write a message, share a film you love as a card. Getting to know someone starts with shared taste."
     },
     "about": {
-      "kicker": "About me",
-      "title": "Cinelog is built by a student",
-      "hello": "👋 Hi!",
-      "p1": "Hi! I'll write this part in my own words soon.",
-      "p2": "I'm building Cinelog on my own, in my free time. Every review and suggestion means a lot to me.",
-      "favorites": "My favorite films",
+      "kicker": "About",
+      "title": "What is Cinelog",
+      "p1": "Cinelog is a social platform for people who love films, series and anime. Rate and log what you watch — and meet the people whose taste is closest to yours.",
+      "p2": "Our goal is simple: you shouldn't have to search for someone to talk films with. The films you both love are the best way to start a conversation.",
+      "note": "Cinelog is built independently by a student and improves every day. Every review and suggestion means a lot to us.",
+      "f1": "Rate and remember",
+      "f1Text": "Give stars and likes to everything you watch — your taste profile builds itself.",
+      "f2": "Lists and watchlist",
+      "f2Text": "Create your own collections and keep what you want to watch in one place.",
+      "f3": "What to watch tonight?",
+      "f3Text": "Can't decide? Spin the wheel and let Cinelog pick for you.",
+      "f4": "Notifications",
+      "f4Text": "Hear about new matches, messages and likes right away.",
       "github": "GitHub",
       "contact": "Write to me"
     },

@@ -1,7 +1,5 @@
-import { Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { exclusionKey, MAX_EXCLUDE, useTonight, type TonightFilters, type TonightRating, type TonightType } from '@/api/tonight'
 import type { TonightCandidateDto } from '@/api/types'
@@ -50,8 +48,6 @@ export function TonightPage() {
 
   const source = tonight.data?.source ?? 'none'
   const fallback = source === 'matches' || source === 'popular' || source === 'community'
-  const banner = source === 'matches' ? 'tonight.bannerMatches'
-    : source === 'community' ? 'tonight.bannerCommunity' : 'tonight.bannerPopular'
   const visible = useMemo(
     () => (tonight.data?.items ?? []).filter(c => !removed.includes(candidateKey(c))),
     [tonight.data, removed])
@@ -144,16 +140,6 @@ export function TonightPage() {
           </Select>
         </div>
       </header>
-
-      {fallback && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl bg-brand/10 px-4 py-3 text-sm ring-1 ring-brand/35">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground">
-            <Sparkles className="size-4" aria-hidden />
-          </span>
-          <span>{t(banner)}</span>
-          <Link to="/discover" className="ml-auto shrink-0 font-medium text-brand">{t('tonight.discover')}</Link>
-        </div>
-      )}
 
       {tonight.isError ? <ErrorState message={errorMessage(tonight.error, t)} /> : (
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,480px)_minmax(0,1fr)] md:gap-12">

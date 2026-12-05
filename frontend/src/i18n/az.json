@@ -58,10 +58,6 @@
     "ratingCinelog": "Cinelog {{value}}★+",
     "ratingImdbGroup": "IMDb",
     "ratingCinelogGroup": "Cinelog istifadəçiləri",
-    "bannerCommunity": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə Cinelog-da yüksək qiymətləndirilən, sənin hələ izləmədiyin filmlərdən seçdik.",
-    "bannerMatches": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə sənə uyğun insanların ən çox bəyəndiyi, sənin hələ izləmədiyin filmlərdən seçdik.",
-    "bannerPopular": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə populyar filmlərdən seçdik.",
-    "discover": "Kəşf et →",
     "count": "Çarxda {{count}} film var",
     "countHint": "Ortadakı düyməyə bas, qalanını çarx həll etsin.",
     "spinning": "Fırlanır…",
@@ -98,9 +94,6 @@
   "theme": {
     "toDark": "Qaranlıq tema",
     "toLight": "İşıqlı tema"
-  },
-  "tmdb": {
-    "attribution": "Bu məhsul TMDB API-dən istifadə edir, lakin TMDB tərəfindən təsdiqlənməyib."
   },
   "auth": {
     "loginTitle": "Xoş gəldin",
@@ -160,6 +153,10 @@
     "rememberMe": "Məni xatırla",
     "forgotLink": "Şifrəni unutdun?",
     "or": "və ya",
+    "googleContinue": "Google ilə davam et",
+    "tabLogin": "Daxil ol",
+    "tabRegister": "Qeydiyyat",
+    "tabsLabel": "Daxil ol və ya qeydiyyat",
     "googleUnavailable": "Google ilə giriş hazırda əlçatan deyil.",
     "checkEmailTitle": "Emailini yoxla",
     "checkEmailSubtitle": "Hesabını aktivləşdirmək üçün bir addım qaldı.",
@@ -189,7 +186,7 @@
     "title": "Səninlə uyğun gələnlər",
     "needRatings": "Uyğun insanları tapmaq üçün ən azı 5 film qiymətləndir ({{count}} / 5).",
     "rateMore": "Filmləri qiymətləndir",
-    "empty": "Hələ sənə uyğun kimsə tapılmadı. Daha çox film qiymətləndir, siyahı yenilənəcək.",
+    "empty": "Hələ heç kimlə 5 ortaq filmin yoxdur — uyğunluq üçün bu lazımdır. Film axtar, izlədiklərini qiymətləndir və ya yuxarıdan adla istifadəçi tap.",
     "sharedCount": "{{count}} ortaq film",
     "more": "Daha çox",
     "searchLabel": "İstifadəçi axtar",
@@ -203,7 +200,8 @@
     "statFilms": "film",
     "statFollowers": "izləyici",
     "topGenres": "Sevimli janrlar",
-    "favorites": "Sevimli filmlər"
+    "favorites": "Sevimli filmlər",
+    "findFilms": "Film axtar"
   },
   "profile": {
     "title": "Profil",
@@ -433,6 +431,7 @@
     "rating": "Reytinq",
     "star": "{{value}} ulduz",
     "noRating": "Reytinqsiz",
+    "clearRating": "Reytinqi sil",
     "review": "Rəy",
     "reviewPlaceholder": "Nə düşünürsən?",
     "save": "Yadda saxla",
@@ -538,7 +537,12 @@
     "senderRating": "{{name}}: ★ {{rating}}",
     "addWatchlist": "İzləyəcəyəm",
     "inWatchlist": "İzləyəcəklərimdədir",
-    "openFilm": "Filmə bax"
+    "openFilm": "Filmə bax",
+    "wallpaper": "Söhbət fonu",
+    "wallpaperHint": "Qiymətləndirdiyin filmlərin kadrlarından birini seç. Fonu yalnız sən görürsən.",
+    "wallpaperNone": "Fonsuz",
+    "wallpaperEmpty": "Kadrı olan qiymətləndirilmiş film yoxdur.",
+    "activeNow": "İndi aktivdir"
   },
   "moderation": {
     "more": "Daha çox",
@@ -678,7 +682,8 @@
     "login": "Daxil ol",
     "register": "Qeydiyyatdan keç",
     "navRegister": "Qeydiyyat",
-    "navAbout": "Haqqımda",
+    "navHome": "Ana səhifə",
+    "navAbout": "Haqqında",
     "navHow": "Necə işləyir",
     "navFaq": "Suallar",
     "navMenu": "Menyu",
@@ -711,12 +716,19 @@
       "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır."
     },
     "about": {
-      "kicker": "Haqqımda",
-      "title": "Cinelog-u bir tələbə qurur",
-      "hello": "👋 Salam!",
-      "p1": "Salam! Bu hissəni tezliklə öz sözlərimlə yazacağam.",
-      "p2": "Cinelog-u tək başıma, boş vaxtlarımda qururam. Hər rəy və təklif mənim üçün dəyərlidir.",
-      "favorites": "Sevimli filmlərim",
+      "kicker": "Haqqında",
+      "title": "Cinelog nədir",
+      "p1": "Cinelog film, serial və anime sevənlər üçün sosial platformadır. İzlədiklərini qiymətləndirir, qeyd edir — və zövqü sənə ən yaxın insanlarla tanış olursan.",
+      "p2": "Məqsədimiz sadədir: kino haqqında danışmağa adam axtarmaq lazım olmasın. Ortaq sevdiyiniz filmlər söhbətin ən yaxşı başlanğıcıdır.",
+      "note": "Cinelog-u bir tələbə müstəqil qurur və hər gün inkişaf etdirir. Hər rəy və təklif bizim üçün dəyərlidir.",
+      "f1": "Qiymətləndir və yadda saxla",
+      "f1Text": "İzlədiyin hər şeyə ulduz ver, bəyən — zövq profilin özü formalaşsın.",
+      "f2": "Siyahılar və izləmə siyahısı",
+      "f2Text": "Öz kolleksiyalarını yarat, sonra baxacaqlarını bir yerdə saxla.",
+      "f3": "Bu axşam nə izləyək?",
+      "f3Text": "Qərar verə bilmirsən? Çarxı fırlat — Cinelog səndən əvvəl seçsin.",
+      "f4": "Bildirişlər",
+      "f4Text": "Yeni uyğunluq, mesaj və bəyənmələrdən dərhal xəbərdar ol.",
       "github": "GitHub",
       "contact": "Yaz mənə"
     },

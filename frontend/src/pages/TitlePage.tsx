@@ -16,6 +16,7 @@ import { TitleActions } from '@/components/title/TitleActions'
 import { TitleRatings } from '@/components/title/TitleRatings'
 import { compactNumber } from '@/lib/displayNames'
 import { backdropUrl } from '@/lib/tmdbImage'
+import { bleedMask } from '@/lib/bleedMask'
 
 export function TitlePage() {
   const { id = '' } = useParams()
@@ -39,7 +40,7 @@ export function TitlePage() {
 
   return (
     <article>
-      <div className="relative -mx-4 -mt-6 h-48 overflow-hidden bg-card md:-mx-8 md:-mt-10 md:h-72 md:rounded-b-2xl">
+      <div className="relative -mx-4 -mt-6 h-56 overflow-hidden bg-card md:-mx-8 md:-mt-10 md:h-96" style={bleedMask}>
         {backdrop && <img src={backdrop} alt="" className="size-full object-cover opacity-60" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       </div>

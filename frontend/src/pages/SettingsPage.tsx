@@ -12,6 +12,8 @@ import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { FormField } from '@/components/FormField'
+import { PasswordField } from '@/components/PasswordField'
+import { toast } from '@/components/Toaster'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -114,7 +116,10 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
     const name = userName.trim()
     update.mutate({ userName: name, bio: bio.trim() || null, link: link.trim() || null, gender: gender || null }, {
       // Ad dəyişibsə: menyudakı istifadəçi və profil linkləri yeni adla yenilənsin
-      onSuccess: () => (name !== profile.userName ? refreshUser() : undefined),
+      onSuccess: () => {
+        toast(t('settings.saved'))
+        if (name !== profile.userName) return refreshUser()
+      },
     })
   }
 
@@ -150,7 +155,6 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
           <span className="self-end text-xs text-muted-foreground tabular-nums">{t('settings.bioHint', { count: bio.length })}</span>
         </div>
         {update.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(update.error, t)}</p>}
-        {update.isSuccess && <p role="status" className="text-sm text-brand">{t('settings.saved')}</p>}
         <Button type="submit" disabled={update.isPending} className="min-h-11 self-start bg-brand text-brand-foreground hover:bg-brand/90">
           {t('settings.saveProfile')}
         </Button>
@@ -283,21 +287,20 @@ function PasswordForm() {
     setTried(true)
     if (mismatch) return
     change.mutate({ currentPassword, newPassword }, {
-      onSuccess: () => { setCurrent(''); setNew(''); setConfirm(''); setTried(false) },
+      onSuccess: () => { setCurrent(''); setNew(''); setConfirm(''); setTried(false); toast(t('settings.passwordChanged')) },
     })
   }
 
   return (
     <Section title={t('settings.password')}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <FormField id="currentPassword" type="password" autoComplete="current-password" label={t('settings.currentPassword')}
+        <PasswordField id="currentPassword" autoComplete="current-password" label={t('settings.currentPassword')}
           value={currentPassword} onChange={e => setCurrent(e.target.value)} error={errors.currentPassword} className={FIELD} />
-        <FormField id="newPassword" type="password" autoComplete="new-password" label={t('settings.newPassword')}
+        <PasswordField id="newPassword" autoComplete="new-password" label={t('settings.newPassword')}
           value={newPassword} onChange={e => setNew(e.target.value)} error={errors.newPassword} className={FIELD} />
-        <FormField id="confirmPassword" type="password" autoComplete="new-password" label={t('settings.confirmPassword')}
+        <PasswordField id="confirmPassword" autoComplete="new-password" label={t('settings.confirmPassword')}
           value={confirmPassword} onChange={e => setConfirm(e.target.value)} error={confirmError} className={FIELD} />
         {general && <p role="alert" className="text-sm text-destructive">{general}</p>}
-        {change.isSuccess && <p role="status" className="text-sm text-brand">{t('settings.passwordChanged')}</p>}
         <Button type="submit" variant="secondary" disabled={change.isPending || !currentPassword || !newPassword || !confirmPassword}
           className="min-h-11 self-start">{t('settings.changePassword')}</Button>
       </form>

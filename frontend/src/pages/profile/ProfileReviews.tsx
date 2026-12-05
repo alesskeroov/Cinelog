@@ -37,7 +37,6 @@ export function ProfileReviews() {
               <div className="mt-1 flex items-center gap-3">
                 <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={profile.isMe}
                   className="-ml-1.5" />
-                <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>
               </div>
             </div>
           </li>

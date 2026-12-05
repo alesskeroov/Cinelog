@@ -7,7 +7,7 @@ import { isEmailNotConfirmed } from '@/api/problem'
 import { loginSchema, type LoginForm } from '@/auth/schemas'
 import { useAuth } from '@/auth/useAuth'
 import { useServerErrors } from '@/auth/useServerErrors'
-import { AuthLayout, authSubmitClass, authSwitchClass } from '@/components/AuthLayout'
+import { AuthLayout, authSubmitClass } from '@/components/AuthLayout'
 import { CheckEmail } from '@/components/CheckEmail'
 import { FormField } from '@/components/FormField'
 import { GoogleButton } from '@/components/GoogleButton'
@@ -60,7 +60,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
+    <AuthLayout tabs title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
       <div className="flex flex-col gap-6">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           {formError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
@@ -81,10 +81,6 @@ export function LoginPage() {
         </form>
         <GoogleButton onCredential={onGoogle} />
       </div>
-      <p className={authSwitchClass}>
-        {t('auth.noAccount')}{' '}
-        <Link to={`/register${params.size ? `?${params}` : ''}`} className="font-medium text-brand hover:underline">{t('auth.toRegister')}</Link>
-      </p>
     </AuthLayout>
   )
 }

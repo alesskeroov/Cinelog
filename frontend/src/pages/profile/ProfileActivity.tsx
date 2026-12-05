@@ -51,7 +51,7 @@ export function ProfileActivity() {
                 <p className="min-w-0 flex-1 text-muted-foreground">
                   <Link to={userUrl} className="font-semibold text-foreground hover:text-brand">{r.user.displayName}</Link>{' '}
                   {t(`profile.activity.${verb}`)}{' '}
-                  <Link to={r.review ? `/reviews/${r.logId}` : `/titles/${r.title.id}`} className="font-medium text-foreground hover:text-brand">{r.title.name}</Link>{' '}
+                  <Link to={`/titles/${r.title.id}`} className="font-medium text-foreground hover:text-brand">{r.title.name}</Link>{' '}
                   {r.rating !== null && r.rating !== undefined && <Stars value={r.rating} className="text-muted-foreground" />}{' '}
                   <span className="text-muted-foreground/80">· {date}</span>
                 </p>

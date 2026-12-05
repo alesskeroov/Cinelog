@@ -1,0 +1,11 @@
+**/bin
+**/obj
+**/node_modules
+frontend/dist
+backend/src/Cinelog.Api/uploads
+backend/tests
+**/*.user
+.git
+.claude
+.superpowers
+docs

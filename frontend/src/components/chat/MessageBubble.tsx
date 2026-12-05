@@ -17,12 +17,15 @@ type Props = {
   message: MessageDto
   /** Film kartı (Task 6) — mətndən əvvəl göstərilir. */
   attachment?: ReactNode
+  /** Əvvəlki/növbəti mesaj eyni adamındır — künclər birləşir, aralıq kiçilir. */
+  joinPrev?: boolean
+  joinNext?: boolean
   onEdit: (message: MessageDto) => void
   onDelete: (message: MessageDto) => void
 }
 
 /** WhatsApp üslublu balon: saat və ✓ balonun içində; öz mesajımda ⋯ menyusu (telefonda uzun basma). */
-export function MessageBubble({ message: m, attachment, onEdit, onDelete }: Props) {
+export function MessageBubble({ message: m, attachment, joinPrev = false, joinNext = false, onEdit, onDelete }: Props) {
   const { t } = useTranslation()
   const [menuOpen, setMenuOpenState] = useState(false)
   const [canEdit, setCanEdit] = useState(false)
@@ -52,7 +55,7 @@ export function MessageBubble({ message: m, attachment, onEdit, onDelete }: Prop
   )
 
   return (
-    <li className={cn('group flex items-center gap-1', m.isMine ? 'justify-end' : 'justify-start')}>
+    <li className={cn('group flex items-center gap-1', m.isMine ? 'justify-end' : 'justify-start', joinPrev ? 'mt-0.5' : 'mt-2.5')}>
       {canAct && (
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
@@ -77,10 +80,12 @@ export function MessageBubble({ message: m, attachment, onEdit, onDelete }: Prop
       )}
 
       <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onContextMenu={e => canAct && e.preventDefault()}
-        className={cn('max-w-[80%] rounded-[1.125rem] px-3 py-1.5 text-sm break-words select-text',
-          m.isDeleted ? 'border border-dashed border-border bg-transparent italic text-muted-foreground'
-            : m.isMine ? 'rounded-br-md bg-brand text-brand-foreground' : 'rounded-bl-md bg-card',
-          m.isDeleted && (m.isMine ? 'rounded-br-md' : 'rounded-bl-md'))}>
+        className={cn('max-w-[80%] rounded-[1.375rem] px-3.5 py-2 text-sm break-words select-text md:max-w-[62%]',
+          m.isDeleted ? 'border border-dashed border-border bg-background/60 italic text-muted-foreground'
+            : m.isMine ? 'bg-brand text-brand-foreground shadow-sm shadow-brand/20' : 'border border-border/70 bg-card/90 backdrop-blur-sm',
+          // Qrup daxilində qonşu tərəfdəki künclər kiçilir (son mesajın "quyruğu" da kiçik qalır)
+          m.isMine ? cn(joinPrev && 'rounded-tr-md', 'rounded-br-md') : cn(joinPrev && 'rounded-tl-md', 'rounded-bl-md'),
+          joinNext && (m.isMine ? 'rounded-br-md' : 'rounded-bl-md'))}>
         {m.isDeleted ? (
           <p><Ban className="mr-1 inline size-3.5 -translate-y-px" />{t('messages.deleted')}{meta}</p>
         ) : (

@@ -11,8 +11,6 @@ import { CONTAINER, TopNav } from './TopNav'
 
 /** Çərçivə: kompüterdə yuxarıda başlıq menyusu (məzmun ortada, sabit en), telefonda yuxarıda loqo + altda tab menyusu. */
 export function AppShell({ children }: { children?: ReactNode }) {
-  const { t } = useTranslation()
-
   return (
     <div className="min-h-svh">
       <TopNav />
@@ -27,9 +25,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <main className={`${CONTAINER} flex-1 py-6 md:py-10`}>
           {children ?? <Outlet />}
         </main>
-        <footer className="px-4 py-6 text-center text-xs text-muted-foreground md:px-8">
-          {t('tmdb.attribution')}
-        </footer>
       </div>
       <BottomTabs />
     </div>

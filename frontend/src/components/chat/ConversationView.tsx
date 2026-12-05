@@ -8,6 +8,7 @@ import {
 import { errorMessage } from '@/api/problem'
 import type { MessageDto } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
+import { backdropUrl } from '@/lib/tmdbImage'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,8 @@ import { FilmCard } from './FilmCard'
 import { FilmPickerDialog, type PickedTitle } from './FilmPickerDialog'
 import { MessageBubble } from './MessageBubble'
 import { useChatScroll } from './useChatScroll'
+import { useChatWallpaper } from './chatWallpaper'
+import { WallpaperDialog } from './WallpaperDialog'
 
 export function ConversationView({ id }: { id: string }) {
   const { t } = useTranslation()
@@ -39,6 +42,8 @@ export function ConversationView({ id }: { id: string }) {
   const [film, setFilm] = useState<PickedTitle | null>(null)
   const [picking, setPicking] = useState(false)
   const { user } = useAuth()
+  const [wallpaper, setWallpaper] = useChatWallpaper(user?.userName, id)
+  const [choosingWallpaper, setChoosingWallpaper] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)
 
   const list = messages.data?.pages.flat() ?? []
@@ -128,22 +133,39 @@ export function ConversationView({ id }: { id: string }) {
   }
 
   const error = send.error ?? edit.error ?? remove.error
+  const wallpaperSrc = backdropUrl(wallpaper?.path)
+
+  // Ardıcıl mesajlar (eyni adam, eyni gün, araya "oxunmamış" xətti düşmür) bir qrup kimi birləşir
+  const joins = (a: MessageDto | undefined, b: MessageDto | undefined, bIndex: number) =>
+    !!a && !!b && a.isMine === b.isMine && sameDay(a.sentAt, b.sentAt) && bIndex !== unreadFrom
 
   return (
-    <div className="flex h-full flex-col">
-      <ChatHeader conversation={c} />
+    <div className="relative isolate flex h-full flex-col">
+      {/* Fon: seçilmiş filmin kadrı, mesajlar oxunaqlı qalsın deyə səhifə rəngi ilə örtülür */}
+      {wallpaperSrc ? (
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+          <img src={wallpaperSrc} alt="" className="size-full scale-105 object-cover blur-[2px]" />
+          <div className="absolute inset-0"
+            style={{ background: 'linear-gradient(to bottom, color-mix(in oklab, var(--background) 78%, transparent), color-mix(in oklab, var(--background) 88%, transparent))' }} />
+        </div>
+      ) : (
+        <div aria-hidden className="absolute inset-0 -z-10"
+          style={{ background: 'radial-gradient(ellipse at top, color-mix(in oklab, var(--brand) 7%, transparent), transparent 60%)' }} />
+      )}
+
+      <ChatHeader conversation={c} onWallpaper={user ? () => setChoosingWallpaper(true) : undefined} />
 
       <div className="relative min-h-0 flex-1">
-        <div ref={scrollRef} onScroll={onScroll} className="h-full overflow-y-auto px-3 py-4">
+        <div ref={scrollRef} onScroll={onScroll} className="h-full overflow-y-auto px-3 py-4 md:px-[6%]">
           {messages.isError && <ErrorState message={errorMessage(messages.error, t)} />}
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col">
             <li ref={top} aria-hidden className="h-px" />
             {isFetchingPreviousPage && <li className="text-center text-xs text-muted-foreground">{t('common.loading')}</li>}
             {list.map((m, i) => (
               <Fragment key={m.id}>
                 {(i === 0 || !sameDay(list[i - 1].sentAt, m.sentAt)) && <DaySeparator iso={m.sentAt} />}
                 {i === unreadFrom && <UnreadLine count={unreadCount} />}
-                <MessageBubble message={m} onEdit={startEdit} onDelete={msg => remove.mutate(msg.id)}
+                <MessageBubble message={m} joinPrev={joins(list[i - 1], m, i)} joinNext={joins(m, list[i + 1], i + 1)} onEdit={startEdit} onDelete={msg => remove.mutate(msg.id)}
                   attachment={m.title && (
                     <FilmCard title={m.title} isMine={m.isMine} senderName={m.isMine ? t('messages.me') : c.other.displayName} />
                   )} />
@@ -161,7 +183,7 @@ export function ConversationView({ id }: { id: string }) {
       </div>
 
       {incomingRequest && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card/60 px-3 py-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 border-t border-border bg-background/80 backdrop-blur-md px-3 py-3 text-sm">
           <p className="flex-1">{t('messages.requestIncoming', { name: c.other.displayName })}</p>
           <Button variant="ghost" className="min-h-10 text-destructive" disabled={decline.isPending}
             onClick={() => decline.mutate(c.id, { onSuccess: () => navigate('/messages', { replace: true }) })}>
@@ -170,14 +192,14 @@ export function ConversationView({ id }: { id: string }) {
         </div>
       )}
       {outgoingRequest && (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+        <p className="border-t border-border bg-background/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur-md">
           <span>{t('messages.requestOutgoing', { count: c.requestMessagesLeft ?? 0 })}</span>
           {locked && <span className="block">{t('messages.requestLimit')}</span>}
         </p>
       )}
 
       {editing && (
-        <div className="flex items-center gap-2 border-t border-border bg-card/60 px-3 py-1.5 text-xs">
+        <div className="flex items-center gap-2 border-t border-border bg-background/80 backdrop-blur-md px-3 py-1.5 text-xs">
           <span className="font-medium text-brand">{t('messages.editing')}</span>
           <span className="min-w-0 flex-1 truncate text-muted-foreground">{editing.body}</span>
           <button type="button" onClick={cancelEdit} aria-label={t('messages.cancelEdit')}
@@ -186,7 +208,7 @@ export function ConversationView({ id }: { id: string }) {
       )}
 
       {film && !editing && (
-        <div aria-label={t('messages.selectedFilm')} className="flex items-center gap-2 border-t border-border bg-card/60 px-3 py-1.5 text-sm">
+        <div aria-label={t('messages.selectedFilm')} className="flex items-center gap-2 border-t border-border bg-background/80 backdrop-blur-md px-3 py-1.5 text-sm">
           <Poster path={film.posterPath} name={film.name} year={film.releaseYear} className="w-7 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{film.name}{film.releaseYear ? ` (${film.releaseYear})` : ''}</span>
           <button type="button" onClick={() => setFilm(null)} aria-label={t('messages.removeFilm')}
@@ -194,23 +216,27 @@ export function ConversationView({ id }: { id: string }) {
         </div>
       )}
 
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+      <form onSubmit={submit} className="mx-3 mt-2 mb-3 flex items-end gap-1 rounded-3xl border border-border bg-card/85 p-1.5 backdrop-blur-md md:mx-[6%]">
         {!editing && user && (
           <Button type="button" variant="ghost" size="icon" aria-label={t('messages.shareFilm')} disabled={locked}
-            onClick={() => setPicking(true)} className="size-11 shrink-0 rounded-full text-brand hover:bg-card">
+            onClick={() => setPicking(true)} className="size-10 shrink-0 rounded-full text-brand hover:bg-background/60">
             <Clapperboard />
           </Button>
         )}
         <Textarea ref={input} aria-label={t('messages.input')} placeholder={t('messages.placeholder')} value={text} rows={1}
           maxLength={2000} disabled={locked} onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
-          className="max-h-32 min-h-11 resize-none rounded-2xl" />
+          className="max-h-32 min-h-10 resize-none border-0 bg-transparent px-2 py-2.5 shadow-none focus-visible:ring-0 dark:bg-transparent" />
         <Button type="submit" size="icon" aria-label={t('messages.send')}
           disabled={(!text.trim() && !(editing ? editing.title : film)) || send.isPending || edit.isPending || locked}
-          className="size-11 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
+          className="size-10 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
           <SendHorizontal />
         </Button>
       </form>
       {error && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{errorMessage(error, t)}</p>}
+      {user && (
+        <WallpaperDialog userName={user.userName} open={choosingWallpaper} onOpenChange={setChoosingWallpaper}
+          value={wallpaper} onPick={setWallpaper} />
+      )}
       {user && (
         <FilmPickerDialog userName={user.userName} open={picking} onOpenChange={setPicking}
           onPick={title => { setFilm(title); setPicking(false); input.current?.focus() }} />

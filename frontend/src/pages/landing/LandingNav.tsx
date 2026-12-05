@@ -1,5 +1,5 @@
 import { Menu } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -40,16 +40,27 @@ function useActiveSection() {
   return active
 }
 
-/** Səhifə aşağı sürüşdürüləndə başlığa fon və alt xətt verilir. */
+/** scrolled: başlığa fon/alt xətt verilsin; nearTop: hələ ilk ekrandayıq ("Ana səhifə" aktivdir). */
 function useScrolled() {
-  const [scrolled, setScrolled] = useState(false)
+  const [state, setState] = useState({ scrolled: false, nearTop: true })
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => {
+      const scrolled = window.scrollY > 8
+      const nearTop = window.scrollY < window.innerHeight / 2
+      setState(s => (s.scrolled === scrolled && s.nearTop === nearTop ? s : { scrolled, nearTop }))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  return scrolled
+  return state
+}
+
+/** Səhifənin ən başına yumşaq sürüşdürür və ünvandakı #bölmə hissəsini silir. */
+function scrollToTop(e: MouseEvent) {
+  e.preventDefault()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search)
 }
 
 /**
@@ -61,20 +72,24 @@ function useScrolled() {
 export function LandingNav() {
   const { t } = useTranslation()
   const active = useActiveSection()
-  const scrolled = useScrolled()
+  const { scrolled, nearTop } = useScrolled()
+  const homeActive = !active && nearTop
+  const linkClass = (on: boolean) => cn('flex h-9 items-center rounded-full px-4 whitespace-nowrap transition-colors',
+    on ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground hover:text-foreground')
 
   return (
     <header className={cn('sticky top-0 z-30 border-b transition-colors duration-300',
       scrolled ? 'border-foreground/10 bg-background/80 backdrop-blur-md' : 'border-transparent')}>
       <div className={cn(container, 'grid h-[4.5rem] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]')}>
-        <Link to="/" className="flex min-h-11 items-center justify-self-start"><Logo className="text-xl" /></Link>
+        <Link to="/" onClick={scrollToTop} className="flex min-h-11 items-center justify-self-start"><Logo className="text-xl" /></Link>
 
         <nav aria-label={t('nav.main')}
           className="hidden items-center gap-1 rounded-full border border-foreground/10 bg-foreground/[0.03] p-1 text-sm lg:flex">
+          <a href="/" onClick={scrollToTop} aria-current={homeActive ? 'location' : undefined} className={linkClass(homeActive)}>
+            {t('landing.navHome')}
+          </a>
           {SECTIONS.map(({ id, labelKey }) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}
-              className={cn('flex h-9 items-center rounded-full px-4 whitespace-nowrap transition-colors',
-                active === id ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} className={linkClass(active === id)}>
               {t(labelKey)}
             </a>
           ))}
@@ -107,6 +122,7 @@ export function LandingNav() {
               <Menu className="size-5" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">
+              <DropdownMenuItem asChild><a href="/" onClick={scrollToTop}>{t('landing.navHome')}</a></DropdownMenuItem>
               {SECTIONS.map(({ id, labelKey }) => (
                 <DropdownMenuItem key={id} asChild><a href={`#${id}`}>{t(labelKey)}</a></DropdownMenuItem>
               ))}

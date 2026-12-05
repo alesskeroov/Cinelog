@@ -132,12 +132,18 @@ app.UseExceptionHandler();   // xətaları GlobalExceptionHandler ProblemDetails
 app.UseStatusCodePages();
 
 
+// Lokalda həmişə; serverdə (Render) Database:MigrateOnStartup=true olanda bazanı start zamanı yeniləyir
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+    await app.Services.ApplyMigrationsAsync();
+
 if (app.Environment.IsDevelopment())
 {
-    await app.Services.ApplyMigrationsAsync();   // lokal bazanı avtomatik yeniləyir
     app.MapOpenApi();               // /openapi/v1.json
     app.MapScalarApiReference();    // /scalar/v1 — API-ni brauzerdə sınamaq üçün
 }
+
+// Frontend-in statik faylları (yalnız production image-də wwwroot var)
+app.UseStaticFiles();
 
 // Yüklənmiş şəkillər: /uploads/... (yalnız bu qovluq, kataloq siyahısı bağlıdır)
 var storage = app.Services.GetRequiredService<IOptions<StorageOptions>>().Value;
@@ -149,6 +155,26 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff",
 });
 
+// Cloudflare Worker proxy: bütün sorğular Cloudflare IP-sindən gəlir, IP-yə görə limitlər hamını bir yerə yığar.
+// Worker real IP-ni X-Client-IP ilə ötürür; ona yalnız X-Proxy-Secret Proxy:SharedSecret ilə üst-üstə düşəndə inanırıq.
+var proxySecret = app.Configuration["Proxy:SharedSecret"];
+if (!string.IsNullOrEmpty(proxySecret))
+{
+    var expected = Encoding.UTF8.GetBytes(proxySecret);
+    app.Use((context, next) =>
+    {
+        var headers = context.Request.Headers;
+        if (System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(headers["X-Proxy-Secret"].ToString()), expected) &&
+            System.Net.IPAddress.TryParse(headers["X-Client-IP"].ToString(), out var clientIp))
+        {
+            context.Connection.RemoteIpAddress = clientIp;
+        }
+        headers.Remove("X-Proxy-Secret");
+        return next(context);
+    });
+}
+
 app.UseCors(FrontendCorsPolicy);
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -157,6 +183,25 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
 app.MapHealthChecks("/health");
+
+// Production: frontend build-i (Dockerfile-da wwwroot-a kopyalanır) eyni ünvandan verilir.
+// Eyni mənbə → refresh cookie (SameSite=Lax) və SignalR CORS-suz işləyir. Lokalda wwwroot yoxdur — Vite işləyir.
+var spaIndex = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "index.html");
+if (File.Exists(spaIndex))
+{
+    app.MapFallback("{*path:nonfile}", async context =>
+    {
+        // Naməlum API ünvanları HTML yox, 404 qaytarsın
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        await context.Response.SendFileAsync(spaIndex);
+    });
+}
 
 await app.RunAsync();
 

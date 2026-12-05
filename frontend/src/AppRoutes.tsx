@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
+import { AuthShell } from '@/components/AuthLayout'
+import { Toaster } from '@/components/Toaster'
 import { useAuth } from '@/auth/useAuth'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { FeedPage } from '@/pages/FeedPage'
@@ -24,7 +26,6 @@ import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
 // import { ProfileStats } from '@/pages/profile/ProfileStats' // statistika tabı müvəqqəti gizlədilib
 import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
-import { ReviewPage } from '@/pages/ReviewPage'
 import { ReviewsPage } from '@/pages/ReviewsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -36,19 +37,22 @@ import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
 export function AppRoutes() {
   return (
+    <>
+    <Toaster />
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route element={<AuthShell />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+      </Route>
       <Route index element={<HomeGate />} />
       <Route element={<AppShell />}>
         <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
         <Route path="reviews" element={<ReviewsPage />} />
-        <Route path="reviews/:id" element={<ReviewPage />} />
         <Route path="lists" element={<ListsPage />} />
         <Route path="lists/new" element={<RequireAuth><ListEditorPage /></RequireAuth>} />
         <Route path="lists/:id" element={<ListPage />} />
@@ -78,6 +82,7 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   )
 }
 
