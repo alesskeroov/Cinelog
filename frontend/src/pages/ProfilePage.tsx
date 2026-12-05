@@ -43,7 +43,9 @@ export function ProfilePage() {
   // Yalnız əsas bölmələr. Bəyəndikləri → Filmlər tabının alt-seçimi;
   // İzləyicilər/İzlədikləri → başlıqdakı sayğaclardan açılır.
   const tabs: [string, string, boolean?][] = [
-    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'], ['/stats', 'stats'],
+    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'],
+    // Statistika tabı müvəqqəti gizlədilib (ProfileStats kodu qalır):
+    // ['/stats', 'stats'],
   ]
   const onLikes = pathname.startsWith(`${base}/likes`)
 

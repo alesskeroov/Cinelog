@@ -33,7 +33,7 @@ describe('ProfilePage', () => {
     expect(within(stat('Bu il')).getByText('50')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /9\s*İzləyicilər/ })).toHaveAttribute('href', '/u/nigar/followers')
     const tabs = screen.getByRole('navigation', { name: 'Profil bölmələri' })
-    for (const name of ['Profil', 'Filmlər', 'Gündəlik', 'Rəylər', 'Siyahılar', 'İzləyəcəyəm', 'Statistika'])
+    for (const name of ['Profil', 'Filmlər', 'Gündəlik', 'Rəylər', 'Siyahılar', 'İzləyəcəyəm'])
       expect(within(tabs).getByRole('link', { name })).toBeInTheDocument()
     // İzləyicilər/İzlədikləri və Bəyəndikləri artıq əsas tab deyil
     for (const name of ['İzləyicilər', 'İzlədikləri', 'Bəyəndikləri'])

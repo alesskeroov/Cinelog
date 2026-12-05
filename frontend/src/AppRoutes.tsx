@@ -20,7 +20,7 @@ import { ProfileLikes } from '@/pages/profile/ProfileLikes'
 import { ProfileLists } from '@/pages/profile/ProfileLists'
 import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
-import { ProfileStats } from '@/pages/profile/ProfileStats'
+// import { ProfileStats } from '@/pages/profile/ProfileStats' // statistika tabı müvəqqəti gizlədilib
 import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
 import { ReviewPage } from '@/pages/ReviewPage'
 import { ReviewsPage } from '@/pages/ReviewsPage'
@@ -59,7 +59,8 @@ export function AppRoutes() {
           <Route path="lists" element={<ProfileLists />} />
           <Route path="watchlist" element={<ProfileWatchlist />} />
           <Route path="likes" element={<ProfileLikes />} />
-          <Route path="stats" element={<ProfileStats />} />
+          {/* Statistika tabı müvəqqəti gizlədilib: */}
+          {/* <Route path="stats" element={<ProfileStats />} /> */}
           <Route path="followers" element={<ProfileFollowList kind="followers" />} />
           <Route path="following" element={<ProfileFollowList kind="following" />} />
         </Route>
