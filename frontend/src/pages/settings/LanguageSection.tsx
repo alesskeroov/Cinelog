@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES, LANGUAGES, setLanguage } from '@/i18n'
+import { LanguageFlag } from '@/components/LanguageFlag'
 import { cn } from '@/lib/utils'
 
 /** Ayarlar → "Görünüş": interfeys dili. Seçim dərhal tətbiq olunur və brauzerdə yadda saxlanır. */
@@ -20,7 +21,7 @@ export function LanguageSection() {
             <button key={lng} type="button" role="radio" aria-checked={selected} lang={lng} onClick={() => setLanguage(lng)}
               className={cn('flex min-h-11 items-center gap-2 rounded-xl px-3 text-left ring-1 ring-border transition outline-none hover:ring-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50',
                 selected && 'ring-2 ring-brand hover:ring-brand')}>
-              <span className="w-6 text-xs font-semibold text-muted-foreground uppercase">{lng}</span>
+              <LanguageFlag lang={lng} className="h-5 w-[30px]" />
               <span className="flex-1 text-sm font-medium">{LANGUAGE_NAMES[lng]}</span>
               <span className={cn('flex size-5 items-center justify-center rounded-full ring-1 ring-border',
                 selected && 'bg-brand text-brand-foreground ring-brand')}>
