@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
-import { useFollowList, useUserRatings } from '@/api/users'
+import { useFollowList, useUserActivity } from '@/api/users'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { cn } from '@/lib/utils'
@@ -24,35 +24,38 @@ function shortAgo(iso: string) {
   return `${Math.round(days / 7)}h`
 }
 
-/** Profil tabı: bu istifadəçinin son fəaliyyəti cümlə kimi; sağda izlədikləri. */
+/** Profil tabı: bu istifadəçinin və izlədiklərinin son fəaliyyəti cümlə kimi; sağda izlədikləri. */
 export function ProfileActivity() {
   const { t } = useTranslation()
   const profile = useProfileContext()
-  const ratings = useUserRatings(profile.userName)
-  const pager = usePager(ratings, profile.userName)
+  const activity = useUserActivity(profile.userName)
+  const pager = usePager(activity, profile.userName)
   const items = pager.items
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
       <section className="min-w-0">
         <SectionHeading>{t('profile.tabs.activity')}</SectionHeading>
-        {ratings.isError && <ErrorState message={errorMessage(ratings.error, t)} />}
-        {ratings.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.activityEmpty')}</p>}
+        {activity.isError && <ErrorState message={errorMessage(activity.error, t)} />}
+        {activity.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.activityEmpty')}</p>}
         <ul className="flex flex-col">
           {items.map(r => {
-            const date = longDate(new Date(r.loggedAt))
-            const verb = r.review ? 'reviewed' : r.rating !== null ? 'rated' : 'watched'
+            const date = longDate(new Date(r.createdAt))
+            const verb = r.review ? 'reviewed' : r.rating !== null && r.rating !== undefined ? 'rated' : 'watched'
+            const userUrl = `/u/${r.user.userName}`
             return (
-              <li key={`${r.title.id}-${r.loggedAt}`} className="flex items-start gap-3 border-b border-border px-2 py-3 text-[15px]">
-                <Avatar name={profile.displayName} src={profile.avatarUrl} className="size-8 shrink-0" />
+              <li key={r.logId} className="flex items-start gap-3 border-b border-border px-2 py-3 text-[15px]">
+                <Link to={userUrl} tabIndex={-1} aria-hidden className="shrink-0">
+                  <Avatar name={r.user.displayName} src={r.user.avatarUrl} className="size-8" />
+                </Link>
                 <p className="min-w-0 flex-1 text-muted-foreground">
-                  <span className="font-semibold">{profile.displayName}</span>{' '}
+                  <Link to={userUrl} className="font-semibold text-foreground hover:text-brand">{r.user.displayName}</Link>{' '}
                   {t(`profile.activity.${verb}`)}{' '}
-                  <Link to={`/titles/${r.title.id}`} className="font-medium text-foreground hover:text-brand">{r.title.name}</Link>{' '}
-                  {r.rating !== null && <Stars value={r.rating} className="text-muted-foreground" />}{' '}
+                  <Link to={r.review ? `/reviews/${r.logId}` : `/titles/${r.title.id}`} className="font-medium text-foreground hover:text-brand">{r.title.name}</Link>{' '}
+                  {r.rating !== null && r.rating !== undefined && <Stars value={r.rating} className="text-muted-foreground" />}{' '}
                   <span className="text-muted-foreground/80">· {date}</span>
                 </p>
-                <time dateTime={r.loggedAt} className="shrink-0 pt-0.5 text-xs text-muted-foreground/70">{shortAgo(r.loggedAt)}</time>
+                <time dateTime={r.createdAt} className="shrink-0 pt-0.5 text-xs text-muted-foreground/70">{shortAgo(r.createdAt)}</time>
               </li>
             )
           })}

@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, DiaryPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto, UserStatsDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, DiaryPage, FeedPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto, UserStatsDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -8,6 +8,17 @@ export function useProfile(userName: string) {
   return useQuery<ProfileDto, ApiError>({
     queryKey: profileKey(userName),
     queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}`, { signal }),
+  })
+}
+
+/** Profilin "Fəaliyyət" tabı: istifadəçinin və izlədiklərinin son qeydləri. */
+export function useUserActivity(userName: string) {
+  return useInfiniteQuery<FeedPage, ApiError>({
+    queryKey: [...profileKey(userName), 'activity'],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/activity?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
   })
 }
 
