@@ -633,5 +633,11 @@
     "signIn": "Bəyənmək üçün daxil ol",
     "count_one": "{{count}} bəyənmə",
     "count_other": "{{count}} bəyənmə"
+  },
+  "reviewPage": {
+    "by": "{{name}} tərəfindən rəy",
+    "rewatch": "Yenidən baxış",
+    "watchedOn": "{{date}} izləyib",
+    "open": "Rəyə bax"
   }
 }

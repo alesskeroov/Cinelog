@@ -20,6 +20,7 @@ import { ProfileLists } from '@/pages/profile/ProfileLists'
 import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
 import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
+import { ReviewPage } from '@/pages/ReviewPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
@@ -36,6 +37,7 @@ export function AppRoutes() {
         <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
+        <Route path="reviews/:id" element={<ReviewPage />} />
         <Route path="lists" element={<ListsPage />} />
         <Route path="lists/new" element={<RequireAuth><ListEditorPage /></RequireAuth>} />
         <Route path="lists/:id" element={<ListPage />} />

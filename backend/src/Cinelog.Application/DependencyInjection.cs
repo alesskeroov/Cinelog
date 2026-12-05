@@ -1,6 +1,7 @@
 using Cinelog.Application.Features.Notifications;
 using Cinelog.Application.Features.Watchlist;
 using Cinelog.Application.Features.Likes;
+using Cinelog.Application.Features.Reviews;
 using Cinelog.Application.Features.Lists;
 using Cinelog.Application.Features.Auth;
 using Cinelog.Application.Features.Conversations;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ListService>();
         services.AddScoped<WatchlistService>();
         services.AddScoped<LikeService>();
+        services.AddScoped<ReviewService>();
         services.AddScoped<NotificationService>();
         services.AddScoped<TonightService>();
 

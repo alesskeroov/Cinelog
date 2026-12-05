@@ -35,8 +35,11 @@ export function TitleReviews({ titleId }: { titleId: string }) {
               <span className="ml-auto"><RatingBadge value={r.rating} /></span>
             </div>
             <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
-            <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
-              className="-ml-1.5 mt-2" />
+            <div className="mt-2 flex items-center gap-3">
+              <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
+                className="-ml-1.5" />
+              <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>
+            </div>
           </li>
         ))}
       </ul>

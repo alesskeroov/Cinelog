@@ -63,3 +63,23 @@ export type LikedTitleDto = S['LikedTitleDto']
 export type LikedFilmsPage = S['PagedResultOfLikedTitleDto']
 export type TonightDto = S['TonightDto']
 export type TonightCandidateDto = S['TonightCandidateDto']
+
+/**
+ * Tək rəy səhifəsi (GET /api/reviews/{logId}). Əl ilə yazılıb — baza işləmədiyindən sxem yenilənmədi;
+ * növbəti `pnpm gen:api`-dən sonra `S['ReviewDetailsDto']` ilə əvəz et.
+ */
+export type ReviewDetailsDto = {
+  logId: string
+  user: UserSummaryDto
+  title: TitleRefDto
+  rating: number | null
+  review: string
+  containsSpoilers: boolean
+  isRewatch: boolean
+  watchedOn: string | null
+  createdAt: string
+  updatedAt: string
+  likeCount: number
+  likedByMe: boolean
+  isMine: boolean
+}

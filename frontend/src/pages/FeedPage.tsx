@@ -92,6 +92,7 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
         </div>
         {hasRating && <Stars value={item.rating!} />}
         {item.review && <div className="mt-2 line-clamp-3 text-sm leading-relaxed"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
+        {item.review && <Link to={`/reviews/${item.logId}`} className="mt-1 inline-block text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>}
 
         <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted-foreground">
           <button type="button" onClick={() => setListsOpen(true)}
