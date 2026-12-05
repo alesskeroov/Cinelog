@@ -101,7 +101,7 @@ function SectionHead({ id, title, action }: { id: string; title: string; action?
 
 /** "Dostlardan yeni": poster, altında dostun avatarı (posterə minir), adı və boz ulduzlar. */
 function FriendPoster({ item }: { item: FeedItemDto }) {
-  const to = item.review ? `/reviews/${item.logId}` : `/titles/${item.title.id}`
+  const to = `/titles/${item.title.id}`
   const isWatched = useWatched()
   return (
     <li className="min-w-0">
@@ -180,7 +180,6 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
         </div>
         {hasRating && <Stars value={item.rating!} />}
         {item.review && <div className="mt-1 line-clamp-3 text-sm"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
-        {item.review && <Link to={`/reviews/${item.logId}`} className="mt-1 inline-block text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>}
 
         <div className="mt-auto flex items-center gap-4 pt-1.5 text-xs text-muted-foreground">
           <button type="button" onClick={() => setListsOpen(true)}

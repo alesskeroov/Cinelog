@@ -1,7 +1,7 @@
 // Token göndərilir ki, "mən bəyənmişəm" (likedByMe) və blok süzgəci işləsin
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { PopularReviewPage, ReviewDetailsDto, ReviewPage } from './types'
+import type { PopularReviewPage, ReviewPage } from './types'
 
 /** Rəy sıralaması: populyar (ən çox bəyənilən) və ya ən yeni. */
 export type ReviewSort = 'popular' | 'recent'
@@ -13,15 +13,6 @@ export function useTitleReviews(titleId: string, sort: ReviewSort = 'popular') {
       apiFetch(`/api/titles/${encodeURIComponent(titleId)}/reviews?page=${pageParam}&sort=${sort}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
-  })
-}
-
-export const reviewKey = (logId: string) => ['reviews', logId] as const
-
-export function useReview(logId: string) {
-  return useQuery<ReviewDetailsDto, ApiError>({
-    queryKey: reviewKey(logId),
-    queryFn: ({ signal }) => apiFetch(`/api/reviews/${encodeURIComponent(logId)}`, { signal }),
   })
 }
 

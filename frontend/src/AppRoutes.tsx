@@ -26,7 +26,6 @@ import { ProfileOverview } from '@/pages/profile/ProfileOverview'
 import { ProfileReviews } from '@/pages/profile/ProfileReviews'
 // import { ProfileStats } from '@/pages/profile/ProfileStats' // statistika tabı müvəqqəti gizlədilib
 import { ProfileWatchlist } from '@/pages/profile/ProfileWatchlist'
-import { ReviewPage } from '@/pages/ReviewPage'
 import { ReviewsPage } from '@/pages/ReviewsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -54,7 +53,6 @@ export function AppRoutes() {
         <Route path="search" element={<SearchPage />} />
         <Route path="titles/:id" element={<TitlePage />} />
         <Route path="reviews" element={<ReviewsPage />} />
-        <Route path="reviews/:id" element={<ReviewPage />} />
         <Route path="lists" element={<ListsPage />} />
         <Route path="lists/new" element={<RequireAuth><ListEditorPage /></RequireAuth>} />
         <Route path="lists/:id" element={<ListPage />} />
