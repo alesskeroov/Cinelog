@@ -155,6 +155,7 @@
     "tabs": {
       "overview": "Profil",
       "films": "Filmlər",
+      "diary": "Gündəlik",
       "reviews": "Rəylər",
       "followers": "İzləyicilər",
       "following": "İzlədikləri",
@@ -186,7 +187,8 @@
     },
     "listsEmpty": "Hələ siyahı yoxdur.",
     "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur.",
-    "likesEmpty": "Hələ bəyənilən film yoxdur."
+    "likesEmpty": "Hələ bəyənilən film yoxdur.",
+    "diaryEmpty": "Gündəlik boşdur. Tarixlə qeyd etdiyin filmlər burada ay-ay görünəcək."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",

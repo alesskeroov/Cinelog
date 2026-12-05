@@ -93,3 +93,14 @@ export type CommentDto = {
   canDelete: boolean
 }
 export type CommentPage = { items: CommentDto[]; page: number; hasMore: boolean }
+
+/** Gündəlik sətri. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['DiaryEntryDto']` ilə əvəz et. */
+export type DiaryEntryDto = {
+  logId: string
+  title: TitleRefDto
+  watchedOn: string
+  rating: number | null
+  isRewatch: boolean
+  hasReview: boolean
+}
+export type DiaryPage = { items: DiaryEntryDto[]; page: number; hasMore: boolean }

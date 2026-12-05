@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, DiaryPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -167,5 +167,15 @@ export function useUnblock() {
   return useMutation<void, ApiError, string>({
     mutationFn: userName => apiFetch(`/api/users/${encodeURIComponent(userName)}/block`, { method: 'DELETE' }),
     onSuccess: () => client.invalidateQueries(),   // profillər, uyğunluqlar, söhbətlər yenidən görünə bilər
+  })
+}
+
+/** Gündəlik: tarixli qeydlər, ən son izlənən yuxarıda (səhifə nömrəsi ilə). */
+export function useUserDiary(userName: string, page: number) {
+  return useQuery<DiaryPage, ApiError>({
+    // Qeyd əlavə olunanda/dəyişəndə profil sorğuları ilə birlikdə yenilənsin
+    queryKey: [...profileKey(userName), 'diary', page],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/diary?page=${page}`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }

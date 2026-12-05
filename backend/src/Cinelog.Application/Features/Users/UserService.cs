@@ -33,6 +33,7 @@ public sealed class UserService(
     private const int SearchLimit = 20;
     private const int FollowPageSize = 30;
     private const int ReviewsPageSize = 20;
+    private const int DiaryPageSize = 50;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -215,6 +216,22 @@ public sealed class UserService(
                 viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer)))
             .ToListAsync(ct);
         return new PagedResult<UserReviewDto>(rows.Take(ReviewsPageSize).ToList(), page, rows.Count > ReviewsPageSize);
+    }
+
+    /// <summary>Gündəlik: yalnız tarixli qeydlər, ən son izlənən yuxarıda (Letterboxd "Diary").</summary>
+    public async Task<PagedResult<DiaryEntryDto>> GetDiaryAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id && l.WatchedOn != null)
+            .OrderByDescending(l => l.WatchedOn).ThenByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Skip((page - 1) * DiaryPageSize).Take(DiaryPageSize + 1)
+            .Select(l => new DiaryEntryDto(l.Id,
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                l.WatchedOn!.Value, l.Rating, l.IsRewatch, l.Review != null))
+            .ToListAsync(ct);
+        return new PagedResult<DiaryEntryDto>(rows.Take(DiaryPageSize).ToList(), page, rows.Count > DiaryPageSize);
     }
 
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)

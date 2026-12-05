@@ -92,6 +92,14 @@ public sealed class UsersController(UserService users, ModerationService moderat
     public Task<PagedResult<FollowUserDto>> Following(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
         users.GetFollowListAsync(userName, followers: false, page, ct);
 
+    /// <summary>Gündəlik: tarixli qeydlər, ən son izlənən yuxarıda, 50-lik səhifələr.</summary>
+    [HttpGet("diary")]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<DiaryEntryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PagedResult<DiaryEntryDto>> Diary(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
+        users.GetDiaryAsync(userName, page, ct);
+
     /// <summary>İstifadəçinin rəyləri.</summary>
     [HttpGet("reviews")]
     [AllowAnonymous]

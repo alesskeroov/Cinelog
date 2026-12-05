@@ -13,6 +13,7 @@ import { MessagesPage } from '@/pages/MessagesPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
+import { ProfileDiary } from '@/pages/profile/ProfileDiary'
 import { ProfileFilms } from '@/pages/profile/ProfileFilms'
 import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
 import { ProfileLikes } from '@/pages/profile/ProfileLikes'
@@ -50,6 +51,7 @@ export function AppRoutes() {
         <Route path="u/:userName" element={<ProfilePage />}>
           <Route index element={<ProfileOverview />} />
           <Route path="films" element={<ProfileFilms />} />
+          <Route path="diary" element={<ProfileDiary />} />
           <Route path="reviews" element={<ProfileReviews />} />
           <Route path="lists" element={<ProfileLists />} />
           <Route path="watchlist" element={<ProfileWatchlist />} />

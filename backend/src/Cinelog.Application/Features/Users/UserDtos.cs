@@ -43,6 +43,9 @@ public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Ratin
     int LikeCount, bool LikedByMe);
 
 /// <summary>Ayarlardakı "Bloklananlar" siyahısı.</summary>
+/// <summary>Gündəlik sətri: tarixli bir izləmə (rəy varsa HasReview, rəy səhifəsinə keçid üçün).</summary>
+public sealed record DiaryEntryDto(Guid LogId, TitleRefDto Title, DateOnly WatchedOn, decimal? Rating, bool IsRewatch, bool HasReview);
+
 public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
 
 /// <summary>Yeni profil şəklinin ünvanı.</summary>
