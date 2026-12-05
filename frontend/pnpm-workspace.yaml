@@ -1,0 +1,4 @@
+# pnpm build skriptlərini yalnız icazə verilən paketlər üçün işlədir (Docker-də --frozen-lockfile bunsuz düşür)
+allowBuilds:
+  esbuild: true
+  workerd: true

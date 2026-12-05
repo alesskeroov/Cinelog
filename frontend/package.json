@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:api": "openapi-typescript http://localhost:5080/openapi/v1.json -o src/api/schema.d.ts",
-    "deploy:cf": "pnpm build && wrangler deploy"
+    "dev:pages": "pnpm build && wrangler pages dev"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
