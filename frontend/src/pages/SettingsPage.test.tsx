@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -136,11 +136,17 @@ describe('SettingsPage', () => {
     await waitFor(() => expect(body).toEqual({ bannerTitleId: 't1', accentColor: 'violet' }))
   })
 
-  it('saves favorites in selection order', async () => {
+  it('picks a favorite by searching its name', async () => {
     let body: unknown
     serveMe()
     server.use(
-      http.get('/api/users/aysel/ratings', () => HttpResponse.json({ items: [rated(1), rated(2), rated(3)], page: 1, hasMore: false })),
+      http.get('/api/titles/search', () => HttpResponse.json([
+        { tmdbId: 438631, mediaType: 'Movie', name: 'Dune', releaseYear: 2021, posterPath: null },
+        { tmdbId: 841, mediaType: 'Movie', name: 'Dune', releaseYear: 1984, posterPath: null },
+      ])),
+      http.get('/api/titles/tmdb/:type/:tmdbId', ({ params }) => HttpResponse.json({
+        ...titleRef(9, 'Dune'), id: 'dune84', tmdbId: Number(params.tmdbId), releaseYear: 1984,
+      })),
       http.put('/api/me/favorites', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
     )
     renderApp('/settings', { loggedIn: true })
@@ -148,11 +154,31 @@ describe('SettingsPage', () => {
 
     await user.click((await screen.findAllByRole('button', { name: 'Sevimli film əlavə et' }))[0])
     const dialog = await screen.findByRole('dialog')
-    await user.click(await within(dialog).findByRole('button', { name: /Film 3/ }))
-    await user.click(within(dialog).getByRole('button', { name: /Film 1/ }))
-    await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
+    await user.type(within(dialog).getByLabelText('Filmin adı'), 'dune')
+    await user.click(await within(dialog).findByRole('button', { name: /Dune.*1984/ }))
 
-    await waitFor(() => expect(body).toEqual({ titleIds: ['t3', 't1'] }))
+    await waitFor(() => expect(body).toEqual({ titleIds: ['dune84'] }))
+  })
+
+  it('reorders favorites by dragging a poster', async () => {
+    let body: unknown
+    server.use(
+      http.get('/api/users/aysel', () => HttpResponse.json(profile({
+        userName: 'aysel', displayName: 'Aysel', isMe: true, isDiscoverable: true, isFollowing: null,
+        favorites: [titleRef(1), titleRef(2), titleRef(3)],
+      }))),
+      http.put('/api/me/favorites', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+
+    await screen.findByRole('button', { name: 'Sevimliləri dəyiş: Film 3' })
+    const slots = screen.getAllByTestId('favorite-slot')
+    const dataTransfer = { effectAllowed: '' }
+    fireEvent.dragStart(slots[2], { dataTransfer })
+    fireEvent.dragOver(slots[0], { dataTransfer })
+    fireEvent.drop(slots[0], { dataTransfer })
+
+    await waitFor(() => expect(body).toEqual({ titleIds: ['t3', 't1', 't2'] }))
   })
 
   it('removes a favorite with the × button', async () => {

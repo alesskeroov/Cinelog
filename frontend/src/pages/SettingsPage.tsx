@@ -3,7 +3,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { errorMessage, fieldErrors } from '@/api/problem'
-import type { ProfileDto } from '@/api/types'
+import type { ProfileDto, TitleRefDto } from '@/api/types'
 import {
   useBlocks, useChangePassword, useProfile, useRemoveAvatar, useSetFavorites, useUnblock, useUpdateProfile, useUpdateSettings, useUploadAvatar,
 } from '@/api/users'
@@ -157,13 +157,48 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
   )
 }
 
-/** Sağ sütun: 4 sevimli film; plakata və ya boş yerə klik seçim pəncərəsini açır. */
+/**
+ * Sağ sütun: 4 sevimli film; plakata və ya boş yerə klik seçim pəncərəsini açır.
+ * Letterboxd kimi plakatları siçanla sürüşdürüb yerini dəyişmək olur — yeni sıra dərhal saxlanır.
+ */
 function FavoritesPicker({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  // Hansı yer üçün film seçilir (dolu plakat → əvəz olunur, boş yer → əlavə olunur)
+  const [slot, setSlot] = useState<number | null>(null)
   const save = useSetFavorites(profile.userName)
-  const slots = Array.from({ length: 4 }, (_, i) => profile.favorites[i])
-  const remove = (id: string) => save.mutate(profile.favorites.filter(f => f.id !== id).map(f => f.id))
+  // Saxlanana qədər yeni sıranı göstəririk ki, plakat köhnə yerinə "geri tullanmasın"
+  const [pending, setPending] = useState<TitleRefDto[] | null>(null)
+  const favorites = pending ?? profile.favorites
+  const slots = Array.from({ length: 4 }, (_, i) => favorites[i])
+
+  const commit = (next: TitleRefDto[]) => {
+    setPending(next)
+    save.mutate(next.map(f => f.id), { onSettled: () => setPending(null) })
+  }
+  const remove = (id: string) => commit(favorites.filter(f => f.id !== id))
+  const place = (title: TitleRefDto, at: number) => {
+    const next = [...favorites]
+    const existing = next.findIndex(f => f.id === title.id)
+    if (at < next.length) {
+      // Artıq sevimlidirsə, iki plakat yer dəyişir; deyilsə, bu yerdəki əvəz olunur
+      if (existing >= 0) [next[existing], next[at]] = [next[at], next[existing]]
+      else next[at] = title
+    } else if (existing < 0) next.push(title)
+    commit(next)
+  }
+
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [dragOver, setDragOver] = useState<number | null>(null)
+  const endDrag = () => { setDragFrom(null); setDragOver(null) }
+  const drop = (to: number) => {
+    if (dragFrom !== null && dragFrom !== to) {
+      const next = [...favorites]
+      const [moved] = next.splice(dragFrom, 1)
+      next.splice(to, 0, moved)
+      commit(next)
+    }
+    endDrag()
+  }
 
   return (
     <section aria-labelledby="settings-favorites" className="flex flex-col gap-4 lg:pt-14">
@@ -173,21 +208,28 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
       <div className="grid grid-cols-4 gap-3">
         {slots.map((f, i) => f
           ? (
-            // Letterboxd kimi: plakatın üstündə × — sevimlidən çıxarır
-            <div key={f.id} className="group relative">
-              <button type="button" onClick={() => setOpen(true)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
-                className="w-full rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
+            // Letterboxd kimi: plakatın üstündə × — sevimlidən çıxarır; plakatı sürüşdürüb sıranı dəyişmək olur
+            <div key={f.id} draggable={!save.isPending} data-testid="favorite-slot"
+              onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; setDragFrom(i) }}
+              onDragOver={e => { if (dragFrom === null) return; e.preventDefault(); if (dragOver !== i) setDragOver(i) }}
+              onDrop={e => { e.preventDefault(); drop(i) }}
+              onDragEnd={endDrag}
+              className={cn('group relative cursor-grab rounded-md transition-opacity active:cursor-grabbing [&_img]:pointer-events-none',
+                dragFrom === i && 'opacity-40',
+                dragOver === i && dragFrom !== null && dragFrom !== i && 'ring-2 ring-brand ring-offset-2 ring-offset-background')}>
+              <button type="button" onClick={() => setSlot(i)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
+                className="w-full cursor-[inherit] rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
                 <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
               </button>
               <button type="button" onClick={() => remove(f.id)} disabled={save.isPending}
                 aria-label={`${t('settings.favoritesRemove')}: ${f.name}`}
-                className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-secondary text-foreground opacity-0 shadow-md ring-1 ring-border transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+                className="absolute -top-2 -right-2 flex size-6 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground opacity-0 shadow-md ring-1 ring-border transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                 <X className="size-3.5" strokeWidth={3} />
               </button>
             </div>
           )
           : (
-            <button key={`empty-${i}`} type="button" onClick={() => setOpen(true)} aria-label={t('settings.favoritesAdd')}
+            <button key={`empty-${i}`} type="button" onClick={() => setSlot(i)} aria-label={t('settings.favoritesAdd')}
               className="flex aspect-[2/3] items-center justify-center rounded-md border border-dashed border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand">
               <Plus className="size-6" />
             </button>
@@ -195,7 +237,9 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
       </div>
       <p className="text-sm text-muted-foreground">{t('settings.favoritesHint')}</p>
       {save.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(save.error, t)}</p>}
-      {open && <FavoritesDialog userName={profile.userName} current={profile.favorites} open={open} onOpenChange={setOpen} />}
+      {slot !== null && (
+        <FavoritesDialog open onOpenChange={o => { if (!o) setSlot(null) }} onPick={title => place(title, slot)} />
+      )}
     </section>
   )
 }

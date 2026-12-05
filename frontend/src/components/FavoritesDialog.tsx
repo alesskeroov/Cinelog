@@ -1,67 +1,88 @@
-import { Check } from 'lucide-react'
-import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/api/problem'
-import type { TitleRefDto } from '@/api/types'
-import { useSetFavorites, useUserRatings } from '@/api/users'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { MIN_SEARCH_LENGTH, useImportTitle, useTitleSearch } from '@/api/titles'
+import type { TitleRefDto, TitleSummaryDto } from '@/api/types'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { Poster } from './Poster'
 
-const MAX = 4
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; onPick: (title: TitleRefDto) => void }
 
-type Props = { userName: string; current: TitleRefDto[]; open: boolean; onOpenChange: (open: boolean) => void }
-
-/** Qiymətləndirilmiş filmlərdən 4-ə qədər seçim; sıra = seçim sırası. */
-export function FavoritesDialog({ userName, current, open, onOpenChange }: Props) {
+/**
+ * Letterboxd kimi "Sevimli film seç": adı yaz, açılan siyahıdan birini seç (siçan və ya ↑ ↓ Enter).
+ * Nəticə TMDB-dəndir: seçiləndə bazaya gətirilir (idxal), sonra onPick.
+ */
+export function FavoritesDialog({ open, onOpenChange, onPick }: Props) {
   const { t } = useTranslation()
-  const ratings = useUserRatings(userName, open)
-  const save = useSetFavorites(userName)
-  const [selected, setSelected] = useState<string[]>(() => current.map(c => c.id))
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  const search = useTitleSearch(query)
+  const importer = useImportTitle()
 
-  const titles = ratings.data?.pages.flatMap(p => p.items.map(i => i.title)) ?? []
+  const searching = query.trim().length >= MIN_SEARCH_LENGTH
+  const results = searching ? (search.data ?? []) : []
 
-  const toggle = (id: string) =>
-    setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : prev.length < MAX ? [...prev, id] : prev)
+  const pick = (r: TitleSummaryDto) => {
+    if (importer.isPending) return
+    importer.mutate({ mediaType: r.mediaType, tmdbId: r.tmdbId }, {
+      onSuccess: title => {
+        onPick({ id: title.id, tmdbId: title.tmdbId, mediaType: title.mediaType, name: title.name,
+          posterPath: title.posterPath, releaseYear: title.releaseYear })
+        onOpenChange(false)
+      },
+    })
+  }
 
-  const submit = () => save.mutate(selected, { onSuccess: () => onOpenChange(false) })
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (results.length === 0) return
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(a + 1, results.length - 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, 0)) }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(results[Math.min(active, results.length - 1)]) }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="top-[20%] translate-y-0 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('profile.favoritesTitle')}</DialogTitle>
-          <DialogDescription>{t('profile.favoritesHint')}</DialogDescription>
+          <DialogTitle className="text-sm font-semibold tracking-widest text-muted-foreground uppercase">
+            {t('settings.favoritesPickTitle')}
+          </DialogTitle>
         </DialogHeader>
 
-        {save.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(save.error, t)}</p>}
-        {ratings.isSuccess && titles.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.favoritesNone')}</p>}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="favorite-search" className="text-sm font-medium">{t('settings.favoritesFilmName')}</label>
+          <div className="relative">
+            <Input id="favorite-search" autoFocus autoComplete="off" value={query} onKeyDown={onKeyDown}
+              onChange={e => { setQuery(e.target.value); setActive(0) }}
+              className="min-h-11 bg-white text-base text-neutral-900 dark:bg-white" />
+            {(search.isFetching || importer.isPending) && (
+              <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-neutral-500" />
+            )}
+          </div>
 
-        <div className="grid max-h-[55svh] grid-cols-3 gap-3 overflow-y-auto sm:grid-cols-4">
-          {titles.map(title => {
-            const index = selected.indexOf(title.id)
-            const chosen = index >= 0
-            return (
-              <button key={title.id} type="button" aria-pressed={chosen} onClick={() => toggle(title.id)}
-                disabled={!chosen && selected.length >= MAX} className="relative flex flex-col gap-1 text-left disabled:opacity-40">
-                <Poster path={title.posterPath} name={title.name} year={title.releaseYear} mediaType={title.mediaType} className={cn(chosen && 'ring-2 ring-brand')} />
-                {chosen && (
-                  <span className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
-                    {index + 1}
-                  </span>
-                )}
-                <span className="line-clamp-1 text-xs">{title.name}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" className="min-h-11" onClick={() => onOpenChange(false)}>{t('profile.cancel')}</Button>
-          <Button onClick={submit} disabled={save.isPending} className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
-            <Check />{t('profile.save')}
-          </Button>
+          {results.length > 0 && (
+            <ul className="max-h-72 overflow-y-auto rounded-md border border-border bg-secondary py-1 shadow-lg">
+              {results.map((r, i) => (
+                <li key={`${r.mediaType}-${r.tmdbId}`}>
+                  <button type="button" aria-current={i === active || undefined} disabled={importer.isPending} onMouseEnter={() => setActive(i)} onClick={() => pick(r)}
+                    className={cn('w-full px-3 py-2 text-left text-sm disabled:opacity-60',
+                      i === active ? 'bg-brand text-brand-foreground' : 'text-foreground')}>
+                    <span className="font-medium">{r.name}</span>
+                    {r.releaseYear && <span> ({r.releaseYear})</span>}
+                    {r.mediaType === 'TvShow' && (
+                      <span className={cn('ml-1.5 text-xs', i === active ? 'opacity-80' : 'text-muted-foreground')}>{t('settings.favoritesSeries')}</span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {searching && search.isSuccess && results.length === 0 && (
+            <p className="text-sm text-muted-foreground">{t('settings.favoritesNoResults')}</p>
+          )}
+          {importer.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(importer.error, t)}</p>}
         </div>
       </DialogContent>
     </Dialog>
