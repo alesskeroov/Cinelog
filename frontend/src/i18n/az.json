@@ -127,7 +127,8 @@
       "passwordMin": "Parol ən azı 8 simvol olmalıdır.",
       "passwordMax": "Parol 128 simvoldan uzun ola bilməz.",
       "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
-      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
+      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır.",
+      "passwordMismatch": "Parollar eyni deyil."
     },
     "panelFrame": "Kadr: {{name}} ({{year}})",
     "backHome": "Ana səhifə",
@@ -154,7 +155,34 @@
         "title": "Bu gün nə izləyim?",
         "text": "Qərar verə bilmirsən? Çarxı fırlat, Cinelog sənin üçün seçsin."
       }
-    ]
+    ],
+    "rememberMe": "Məni xatırla",
+    "forgotLink": "Şifrəni unutdun?",
+    "or": "və ya",
+    "googleUnavailable": "Google ilə giriş hazırda əlçatan deyil.",
+    "checkEmailTitle": "Emailini yoxla",
+    "checkEmailSubtitle": "Hesabını aktivləşdirmək üçün bir addım qaldı.",
+    "checkEmailText": "Təsdiq linkini göndərdik:",
+    "unconfirmedText": "Emailin hələ təsdiqlənməyib. Təsdiq linki bu ünvana göndərilib:",
+    "checkSpam": "Məktub gəlmədisə, \"Spam\" qovluğuna da bax.",
+    "resend": "Linki yenidən göndər",
+    "resent": "Link yenidən göndərildi.",
+    "forgotTitle": "Şifrəni unutdun?",
+    "forgotSubtitle": "Emailini yaz, sənə yeni parol qoymaq üçün link göndərək.",
+    "forgotSubmit": "Link göndər",
+    "forgotSent": "Bu email qeydiyyatdadırsa, {{email}} ünvanına bərpa linki göndərdik. Link 1 saat etibarlıdır.",
+    "backToLogin": "Girişə qayıt",
+    "resetTitle": "Yeni parol",
+    "resetSubtitle": "Hesabın üçün yeni parol seç.",
+    "newPassword": "Yeni parol",
+    "confirmPassword": "Parolu təkrarla",
+    "resetSubmit": "Parolu yenilə",
+    "resetDone": "Parolun yeniləndi. İndi yeni parolla daxil ola bilərsən.",
+    "requestNewLink": "Yeni link istə",
+    "linkInvalid": "Link etibarsızdır və ya vaxtı keçib.",
+    "verifyTitle": "Email təsdiqi",
+    "verifying": "Emailin təsdiqlənir…",
+    "verifyFailed": "Email təsdiqlənmədi."
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",

@@ -32,6 +32,11 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             DomainException => new ProblemDetails { Status = StatusCodes.Status400BadRequest, Title = "Məlumatlar düzgün deyil.", Detail = exception.Message },
             NotFoundException => new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Tapılmadı.", Detail = exception.Message },
             ConflictException => new ProblemDetails { Status = StatusCodes.Status409Conflict, Title = "Konflikt.", Detail = exception.Message },
+            EmailNotConfirmedException => new ProblemDetails
+            {
+                Status = StatusCodes.Status403Forbidden, Title = "İcazə yoxdur.", Detail = exception.Message,
+                Extensions = { ["code"] = EmailNotConfirmedException.Code }
+            },
             UnauthorizedException => new ProblemDetails { Status = StatusCodes.Status401Unauthorized, Title = "İcazə yoxdur.", Detail = exception.Message },
             // Detalı (TMDB-nin daxili xətası) istifadəçiyə göstərmirik
             TmdbUnavailableException => new ProblemDetails { Status = StatusCodes.Status503ServiceUnavailable, Title = "Film xidməti hazırda əlçatan deyil." },

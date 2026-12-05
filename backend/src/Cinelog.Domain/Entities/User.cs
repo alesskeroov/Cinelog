@@ -15,7 +15,12 @@ public sealed class User : Entity
 
     public string UserName { get; private set; } = null!;
     public string Email { get; private set; } = null!;
+    /// <summary>Boş sətir = parolu yoxdur (yalnız Google ilə qeydiyyatdan keçib; "Şifrəni unutdum" ilə qoya bilər).</summary>
     public string PasswordHash { get; private set; } = null!;
+    /// <summary>Email təsdiqləndiyi an. Boşdursa — istifadəçi hələ linkə klikləməyib və parolla daxil ola bilmir.</summary>
+    public DateTime? EmailConfirmedAt { get; private set; }
+    /// <summary>Google hesabının daimi ID-si ("sub"). Email dəyişsə də eyni qalır.</summary>
+    public string? GoogleSubject { get; private set; }
     public string DisplayName { get; private set; } = null!;
     public string? Bio { get; private set; }
     public string? AvatarUrl { get; private set; }
@@ -90,6 +95,14 @@ public sealed class User : Entity
     }
 
     public void ChangePasswordHash(string passwordHash) => PasswordHash = passwordHash;
+
+    public bool HasPassword => !string.IsNullOrEmpty(PasswordHash);
+
+    public bool IsEmailConfirmed => EmailConfirmedAt is not null;
+
+    public void ConfirmEmail(DateTime now) => EmailConfirmedAt ??= now;
+
+    public void LinkGoogle(string subject) => GoogleSubject = subject;
 
     public void SetAvatar(string? url) => AvatarUrl = url;
 

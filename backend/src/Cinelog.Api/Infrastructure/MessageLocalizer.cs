@@ -40,6 +40,11 @@ public static class MessageLocalizer
         ("Email və ya istifadəçi adı boş ola bilməz.", "Email or username can't be empty.", "Email или имя пользователя не может быть пустым."),
         ("Hazırkı parolu daxil et.", "Enter your current password.", "Введи текущий пароль."),
         ("Hazırkı parol səhvdir.", "Current password is wrong.", "Текущий пароль неверный."),
+        ("Email hələ təsdiqlənməyib. Poçt qutundakı linkə klikləyin.", "Your email isn't confirmed yet. Click the link in your inbox.", "Email ещё не подтверждён. Перейди по ссылке из письма."),
+        ("Link etibarsızdır və ya vaxtı keçib.", "The link is invalid or has expired.", "Ссылка недействительна или устарела."),
+        ("Google ilə giriş hələ qurulmayıb.", "Sign-in with Google isn't set up yet.", "Вход через Google ещё не настроен."),
+        ("Google ilə giriş alınmadı.", "Google sign-in failed.", "Не удалось войти через Google."),
+        ("Google hesabının emaili təsdiqlənməyib.", "Your Google account's email isn't verified.", "Email Google-аккаунта не подтверждён."),
 
         // Tapılmadı
         ("İstifadəçi tapılmadı.", "User not found.", "Пользователь не найден."),

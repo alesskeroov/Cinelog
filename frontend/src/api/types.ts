@@ -2,9 +2,12 @@ import type { components } from './schema'
 
 // Backend OpenAPI sxemindən avtomatik yaradılan tiplərin qısa adları
 type S = components['schemas']
-export type AuthResponse = S['AuthResponse']
+// isNewUser / rememberMe: backend-də var, schema.d.ts yenilənənə qədər (npm run gen:api) əl ilə əlavə olunub
+export type AuthResponse = S['AuthResponse'] & { isNewUser?: boolean }
 export type UserDto = S['UserDto']
-export type LoginRequest = S['LoginRequest']
+export type LoginRequest = S['LoginRequest'] & { rememberMe?: boolean }
+/** Qeydiyyat qəbul olundu, email təsdiqlənməlidir (202). */
+export type RegisterPendingResponse = { email: string; requiresEmailConfirmation: true }
 export type RegisterRequest = S['RegisterRequest']
 export type TitleDto = S['TitleDto']
 export type TitleSummaryDto = S['TitleSummaryDto']

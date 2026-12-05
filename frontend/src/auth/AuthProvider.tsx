@@ -51,7 +51,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     status,
     user,
     login: async (request: LoginRequest) => signIn(await authApi.login(request)),
-    register: async (request: RegisterRequest) => signIn(await authApi.register(request)),
+    register: async (request: RegisterRequest) => {
+      const result = await authApi.register(request)
+      if ('accessToken' in result) {
+        signIn(result)
+        return 'signedIn' as const
+      }
+      return 'pending' as const
+    },
+    loginWithGoogle: async (idToken: string, rememberMe: boolean) => {
+      const session = await authApi.google(idToken, rememberMe)
+      signIn(session)
+      return session.isNewUser === true
+    },
+    confirmEmail: async (token: string) => signIn(await authApi.confirmEmail(token)),
     refreshUser: async () => setUser(await apiFetch<UserDto>('/api/auth/me')),
     logout: async () => {
       try {

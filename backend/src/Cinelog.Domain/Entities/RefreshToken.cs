@@ -16,11 +16,14 @@ public sealed class RefreshToken : Entity
     public DateTime CreatedAt { get; private set; }
     public DateTime ExpiresAt { get; private set; }
     public DateTime? RevokedAt { get; private set; }
+    /// <summary>"Məni xatırla": true → cookie brauzer bağlansa da qalır; false → sessiya cookie-si, ömrü qısa.</summary>
+    public bool IsPersistent { get; private set; } = true;
 
     public bool IsActive(DateTime now) => RevokedAt is null && ExpiresAt > now;
 
-    public static RefreshToken Create(Guid userId, string tokenHash, DateTime now, TimeSpan lifetime) => new()
+    public static RefreshToken Create(Guid userId, string tokenHash, DateTime now, TimeSpan lifetime, bool isPersistent = true) => new()
     {
+        IsPersistent = isPersistent,
         UserId = userId,
         TokenHash = tokenHash,
         CreatedAt = now,

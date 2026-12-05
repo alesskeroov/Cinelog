@@ -129,7 +129,8 @@
       "passwordMin": "Password must be at least 8 characters.",
       "passwordMax": "Password can't be longer than 128 characters.",
       "passwordLetter": "Password must contain at least one letter.",
-      "passwordDigit": "Password must contain at least one digit."
+      "passwordDigit": "Password must contain at least one digit.",
+      "passwordMismatch": "Passwords don't match."
     },
     "panelFrame": "Still: {{name}} ({{year}})",
     "backHome": "Home",
@@ -156,7 +157,34 @@
         "title": "What to watch tonight?",
         "text": "Can't decide? Spin the wheel and let Cinelog pick for you."
       }
-    ]
+    ],
+    "rememberMe": "Remember me",
+    "forgotLink": "Forgot password?",
+    "or": "or",
+    "googleUnavailable": "Sign-in with Google is unavailable right now.",
+    "checkEmailTitle": "Check your email",
+    "checkEmailSubtitle": "One more step to activate your account.",
+    "checkEmailText": "We sent a confirmation link to",
+    "unconfirmedText": "Your email isn't confirmed yet. The confirmation link was sent to",
+    "checkSpam": "Didn't get it? Check your Spam folder too.",
+    "resend": "Resend link",
+    "resent": "Link sent again.",
+    "forgotTitle": "Forgot your password?",
+    "forgotSubtitle": "Enter your email and we'll send you a link to set a new password.",
+    "forgotSubmit": "Send link",
+    "forgotSent": "If this email is registered, we sent a reset link to {{email}}. The link is valid for 1 hour.",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "New password",
+    "resetSubtitle": "Choose a new password for your account.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat password",
+    "resetSubmit": "Update password",
+    "resetDone": "Your password was updated. You can now sign in with the new password.",
+    "requestNewLink": "Request a new link",
+    "linkInvalid": "The link is invalid or has expired.",
+    "verifyTitle": "Email confirmation",
+    "verifying": "Confirming your email…",
+    "verifyFailed": "Email could not be confirmed."
   },
   "discover": {
     "title": "People who match you",

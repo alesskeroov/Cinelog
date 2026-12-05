@@ -7,6 +7,7 @@ import { z } from 'zod'
 export const loginSchema = (t: TFunction) => z.object({
   login: z.string().trim().min(1, t('auth.validation.loginRequired')),
   password: z.string().min(1, t('auth.validation.passwordRequired')),
+  rememberMe: z.boolean(),
 })
 
 export const registerSchema = (t: TFunction) => z.object({
@@ -22,5 +23,20 @@ export const registerSchema = (t: TFunction) => z.object({
     .regex(/[0-9]/, t('auth.validation.passwordDigit')),
 })
 
+export const emailSchema = (t: TFunction) => z.object({
+  email: z.email(t('auth.validation.email')).trim(),
+})
+
+export const resetPasswordSchema = (t: TFunction) => z.object({
+  password: z.string()
+    .min(8, t('auth.validation.passwordMin'))
+    .max(128, t('auth.validation.passwordMax'))
+    .regex(/[a-zA-Z]/, t('auth.validation.passwordLetter'))
+    .regex(/[0-9]/, t('auth.validation.passwordDigit')),
+  confirm: z.string(),
+}).refine(v => v.password === v.confirm, { path: ['confirm'], message: t('auth.validation.passwordMismatch') })
+
+export type EmailForm = z.infer<ReturnType<typeof emailSchema>>
+export type ResetPasswordForm = z.infer<ReturnType<typeof resetPasswordSchema>>
 export type LoginForm = z.infer<ReturnType<typeof loginSchema>>
 export type RegisterForm = z.infer<ReturnType<typeof registerSchema>>

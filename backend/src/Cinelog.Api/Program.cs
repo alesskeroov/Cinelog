@@ -33,6 +33,8 @@ builder.Host.UseSerilog((context, logger) => logger
 // Qatların servisləri
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<Cinelog.Application.Features.Auth.AuthOptions>(
+    builder.Configuration.GetSection(Cinelog.Application.Features.Auth.AuthOptions.SectionName));
 // Nisbi storage yolu Api layihəsinin qovluğuna görədir (dotnet run hansı qovluqdan işə salınmasından asılı olmasın)
 builder.Services.PostConfigure<StorageOptions>(o =>
     o.Root = Path.IsPathRooted(o.Root) ? o.Root : Path.Combine(builder.Environment.ContentRootPath, o.Root));

@@ -1,4 +1,5 @@
 using Cinelog.Application.Abstractions;
+using Cinelog.Infrastructure.Email;
 using Cinelog.Infrastructure.Identity;
 using Cinelog.Infrastructure.Imdb;
 using Cinelog.Infrastructure.Matching;
@@ -45,6 +46,14 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        // Təsdiq / parol bərpası məktubları (SMTP; qurulmayıbsa link loga yazılır)
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.AddSingleton<IAuthEmailSender, AuthEmailSender>();
+
+        // Google ilə giriş (Google:ClientId boşdursa bağlıdır)
+        services.Configure<GoogleOptions>(configuration.GetSection(GoogleOptions.SectionName));
+        services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 
         // TMDB: token yoxdursa tətbiq açılmır (user-secrets: Tmdb:ApiReadToken)
         services.AddOptions<TmdbOptions>()
