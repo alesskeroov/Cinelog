@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router'
 import { ApiError } from './api/client'
 import { AppRoutes } from './AppRoutes'
 import { AuthProvider } from './auth/AuthProvider'
+import i18n from './i18n'
 import { RealtimeProvider } from './realtime/RealtimeProvider'
 
 const queryClient = new QueryClient({
@@ -15,6 +16,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// Dil dəyişəndə serverdən gələn məlumat (film adları, təsvirlər) yeni dildə yenidən yüklənsin
+i18n.on('languageChanged', () => { void queryClient.invalidateQueries() })
 
 export default function App() {
   return (

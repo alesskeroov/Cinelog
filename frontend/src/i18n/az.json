@@ -10,6 +10,18 @@
     "comingSoon": "Tezliklə",
     "comingSoonText": "Bu bölmə üzərində işləyirik."
   },
+  "language": {
+    "title": "Dil",
+    "hint": "İnterfeys dilini seç. Dəyişiklik dərhal tətbiq olunur.",
+    "label": "Dil"
+  },
+  "time": {
+    "now": "indi",
+    "minutes": "{{count}} dəq əvvəl",
+    "hours": "{{count}} saat əvvəl",
+    "yesterday": "dünən",
+    "days": "{{count}} gün əvvəl"
+  },
   "nav": {
     "main": "Əsas menyu",
     "bottom": "Alt menyu",

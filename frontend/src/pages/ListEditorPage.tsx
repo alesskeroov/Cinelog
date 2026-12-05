@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { currentLanguage } from '@/i18n'
 
 const NAME_MAX = 100
 const DESCRIPTION_MAX = 1000
@@ -116,7 +117,7 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
   // Letterboxd kimi: sıralama bir dəfəlik əməliyyatdır — sətirlərin sırasını dəyişir, sonra əllə də dəyişmək olar
   const sortRows = (sort: Sort) => setRows(rows => {
     if (sort === 'reverse') return [...rows].reverse()
-    const byName = (a: EditorRow, b: EditorRow) => a.title.name.localeCompare(b.title.name, 'az')
+    const byName = (a: EditorRow, b: EditorRow) => a.title.name.localeCompare(b.title.name, currentLanguage())
     const byYear = (dir: 1 | -1) => (a: EditorRow, b: EditorRow) =>
       a.title.releaseYear == null ? 1 : b.title.releaseYear == null ? -1 : dir * (a.title.releaseYear - b.title.releaseYear)
     const cmp = { nameAsc: byName, nameDesc: (a: EditorRow, b: EditorRow) => byName(b, a),

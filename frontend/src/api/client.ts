@@ -1,3 +1,4 @@
+import { currentLanguage } from '@/i18n'
 import { ApiError, type Problem } from './problem'
 import type { AuthResponse } from './types'
 
@@ -44,6 +45,8 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
 function send(path: string, { json, auth, headers, ...init }: FetchOptions): Promise<Response> {
   const finalHeaders = new Headers(headers)
   if (json !== undefined) finalHeaders.set('Content-Type', 'application/json')
+  // Server xəta mesajlarını və film məlumatlarını (TMDB) bu dildə qaytarır
+  if (!finalHeaders.has('Accept-Language')) finalHeaders.set('Accept-Language', currentLanguage())
   if (auth !== false && accessToken) finalHeaders.set('Authorization', `Bearer ${accessToken}`)
 
   return fetch(path, {

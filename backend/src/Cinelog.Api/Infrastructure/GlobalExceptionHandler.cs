@@ -1,7 +1,9 @@
 using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common.Exceptions;
 using Cinelog.Domain.Common;
+using System.Globalization;
 using FluentValidation;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,6 +44,8 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             problem = new ProblemDetails { Status = StatusCodes.Status500InternalServerError, Title = "Serverdə xəta baş verdi." };
         }
 
+        Localize(problem, context);
+
         context.Response.StatusCode = problem.Status!.Value;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
@@ -49,6 +53,17 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             ProblemDetails = problem,
             Exception = exception
         });
+    }
+
+    /// <summary>Başlıq, detal və sahə xətaları sorğunun dilinə (Accept-Language) çevrilir.</summary>
+    private static void Localize(ProblemDetails problem, HttpContext context)
+    {
+        var culture = context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture ?? CultureInfo.CurrentUICulture;
+        problem.Title = MessageLocalizer.Localize(problem.Title, culture);
+        problem.Detail = MessageLocalizer.Localize(problem.Detail, culture);
+        if (problem is ValidationProblemDetails validation)
+            foreach (var key in validation.Errors.Keys.ToList())
+                validation.Errors[key] = validation.Errors[key].Select(m => MessageLocalizer.Localize(m, culture)!).ToArray();
     }
 
     private static string ToCamelCase(string name) =>

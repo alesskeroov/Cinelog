@@ -20,6 +20,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import { ProfileLookSection } from './settings/ProfileLookSection'
+import { LanguageSection } from './settings/LanguageSection'
 import { ThemeSection } from './settings/ThemeSection'
 
 const BIO_MAX = 300
@@ -68,6 +69,7 @@ export function SettingsPage() {
         {profile.data && tab === 'look' && (
           <div className="flex max-w-2xl flex-col gap-6">
             <ThemeSection />
+            <LanguageSection />
             <ProfileLookSection key={profile.data.look?.bannerTitleId ?? 'none'} profile={profile.data} />
           </div>
         )}

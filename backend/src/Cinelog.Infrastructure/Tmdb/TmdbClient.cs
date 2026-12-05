@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cinelog.Application.Abstractions;
+using Cinelog.Application.Common;
 using Cinelog.Domain.Enums;
 using Microsoft.Extensions.Options;
 
@@ -16,7 +17,8 @@ namespace Cinelog.Infrastructure.Tmdb;
 public sealed class TmdbClient : ITmdbClient
 {
     private const int AnimationGenreId = 16;
-    private const string Language = "en-US";
+    // Hər sorğuda: sorğunun dili (ru → ru-RU, qalanı → en-US), bax ContentLanguage
+    private static string Language => ContentLanguage.Tmdb;
 
     // TMDB JSON-u snake_case-dir: "release_date" → ReleaseDate
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };

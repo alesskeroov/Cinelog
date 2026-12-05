@@ -6,6 +6,7 @@ import type { TitleRefDto } from '@/api/types'
 import { useWatched } from '@/api/logs'
 import { Poster } from '@/components/Poster'
 import { cn } from '@/lib/utils'
+import { currentLanguage, currentLocale } from '@/i18n'
 
 /** 3.5 → "★★★½". Yalnız oxunur; ekran oxuyucu üçün rəqəm aria-label-dədir. */
 export function Stars({ value, className }: { value: number | null | undefined; className?: string }) {
@@ -100,15 +101,19 @@ const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avq
 const MONTHS_SHORT = ['YAN', 'FEV', 'MAR', 'APR', 'MAY', 'İYN', 'İYL', 'AVQ', 'SEN', 'OKT', 'NOY', 'DEK']
 const WEEKDAYS = ['bazar', 'bazar ertəsi', 'çərşənbə axşamı', 'çərşənbə', 'cümə axşamı', 'cümə', 'şənbə']
 
-/** "şənbə, 5 dekabr 2026" */
+/** "şənbə, 5 dekabr 2026" (az — əl ilə); başqa dillərdə brauzerin Intl-i. */
 export function longDate(d: Date) {
+  if (currentLanguage() !== 'az')
+    return new Intl.DateTimeFormat(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d)
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
 /** Gündəlikdə ayın ilk sətrindəki kiçik təqvim vərəqi: "NOY / 2026". */
 export function CalendarBadge({ iso, small }: { iso: string; small?: boolean }) {
   const d = diaryDate(iso)
-  const month = MONTHS_SHORT[d.getMonth()]
+  const month = currentLanguage() === 'az'
+    ? MONTHS_SHORT[d.getMonth()]
+    : new Intl.DateTimeFormat(currentLocale(), { month: 'short' }).format(d).replace('.', '').toLocaleUpperCase(currentLocale())
   return (
     <span className={cn('relative inline-flex flex-col items-center justify-center rounded-[3px] bg-secondary text-secondary-foreground',
       'shadow-[0_3px_0_-1px_var(--border)] before:absolute before:inset-x-2 before:-top-1 before:h-1.5 before:border-x-2 before:border-muted-foreground/50',

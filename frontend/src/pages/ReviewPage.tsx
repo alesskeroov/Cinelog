@@ -11,6 +11,7 @@ import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
 import { backdropUrl } from '@/lib/tmdbImage'
+import { currentLocale } from '@/i18n'
 
 const dateFormat: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
 
@@ -25,7 +26,7 @@ export function ReviewPage() {
   const r = review.data
   const backdrop = backdropUrl(r.title.backdropPath)
   const watched = r.watchedOn
-    ? new Date(`${r.watchedOn}T00:00:00`).toLocaleDateString('az-AZ', dateFormat)
+    ? new Date(`${r.watchedOn}T00:00:00`).toLocaleDateString(currentLocale(), dateFormat)
     : null
 
   return (

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { mergeFeedItems, relativeTime } from '@/lib/feed'
 import { usePager } from '@/lib/usePager'
 import { Pagination } from '@/components/Pagination'
+import { currentLocale } from '@/i18n'
 
 /** Daxil olmuş istifadəçinin ana səhifəsi: izlədiklərinin fəaliyyəti + yanda uyğunluqlar və populyarlar. */
 export function FeedPage() {
@@ -170,7 +171,7 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
           <Avatar name={item.user.displayName} src={item.user.avatarUrl} size="sm" className="size-6 text-xs" />
           <Link to={`/u/${item.user.userName}`} className="font-medium hover:underline">{item.user.displayName}</Link>
           <span className="text-muted-foreground">{t(verb)}</span>
-          <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString('az-AZ')}
+          <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString(currentLocale())}
             className="ml-auto text-xs text-muted-foreground">{relativeTime(item.createdAt)}</time>
         </div>
         <div className="mt-1 flex items-baseline gap-2">

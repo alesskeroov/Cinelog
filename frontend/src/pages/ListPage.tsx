@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
 import { cn } from '@/lib/utils'
+import { currentLanguage } from '@/i18n'
 
 type Item = ListDetailsDto['items'][number]
 const SORTS = ['listOrder', 'reverseOrder', 'nameAsc', 'releaseNewest', 'releaseOldest'] as const
@@ -48,7 +49,7 @@ export function ListPage() {
     .sort((a, b) => b - a), [items])
   const genres = useMemo(() => [...new Set((items ?? []).flatMap(i => i.genreIds))]
     .map(g => ({ id: g, name: t(`title.genres.${g}`, { defaultValue: '' }) }))
-    .filter(g => g.name).sort((a, b) => a.name.localeCompare(b.name, 'az')), [items, t])
+    .filter(g => g.name).sort((a, b) => a.name.localeCompare(b.name, currentLanguage())), [items, t])
 
   const shown = useMemo(() => {
     let out = (items ?? []).filter(i =>
@@ -58,7 +59,7 @@ export function ListPage() {
     const year = (dir: 1 | -1) => (a: Item, b: Item) =>
       a.title.releaseYear == null ? 1 : b.title.releaseYear == null ? -1 : dir * (a.title.releaseYear - b.title.releaseYear)
     if (sort === 'reverseOrder') out = [...out].reverse()
-    else if (sort === 'nameAsc') out = [...out].sort((a, b) => a.title.name.localeCompare(b.title.name, 'az'))
+    else if (sort === 'nameAsc') out = [...out].sort((a, b) => a.title.name.localeCompare(b.title.name, currentLanguage()))
     else if (sort === 'releaseNewest') out = [...out].sort(year(-1))
     else if (sort === 'releaseOldest') out = [...out].sort(year(1))
     return out

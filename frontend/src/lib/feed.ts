@@ -1,4 +1,5 @@
 import type { FeedItemDto } from '@/api/types'
+import i18n, { currentLocale } from '@/i18n'
 
 /** Eyni insanın eyni filmə bu müddət ərzində etdiyi qeydlər lentdə bir kart kimi görünür. */
 const MERGE_WINDOW_MS = 6 * 60 * 60 * 1000
@@ -29,12 +30,12 @@ export function mergeFeedItems(items: FeedItemDto[]): FeedItemDto[] {
 export function relativeTime(iso: string, now = new Date()): string {
   const diff = Math.max(0, now.getTime() - new Date(iso).getTime())
   const min = Math.floor(diff / 60000)
-  if (min < 1) return 'indi'
-  if (min < 60) return `${min} dəq əvvəl`
+  if (min < 1) return i18n.t('time.now')
+  if (min < 60) return i18n.t('time.minutes', { count: min })
   const hours = Math.floor(min / 60)
-  if (hours < 24) return `${hours} saat əvvəl`
+  if (hours < 24) return i18n.t('time.hours', { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return 'dünən'
-  if (days < 7) return `${days} gün əvvəl`
-  return new Date(iso).toLocaleDateString('az-AZ', { day: 'numeric', month: 'short' })
+  if (days === 1) return i18n.t('time.yesterday')
+  if (days < 7) return i18n.t('time.days', { count: days })
+  return new Date(iso).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' })
 }

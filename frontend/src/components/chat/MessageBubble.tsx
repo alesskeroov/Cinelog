@@ -5,12 +5,13 @@ import type { MessageDto } from '@/api/types'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { currentLocale } from '@/i18n'
 
 /** Backend ilə eyni: göndərildikdən sonra 15 dəqiqə ərzində redaktə olunur. */
 export const EDIT_WINDOW_MS = 15 * 60_000
 const LONG_PRESS_MS = 500
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' })
+const clock = (iso: string) => new Date(iso).toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })
 
 type Props = {
   message: MessageDto
