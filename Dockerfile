@@ -4,7 +4,7 @@
 FROM node:22-alpine AS frontend
 WORKDIR /src/frontend
 RUN corepack enable
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 # Vite dəyişənləri build zamanı koda yazılır (Render env dəyişənlərini build arg kimi ötürür)
