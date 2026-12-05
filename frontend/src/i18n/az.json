@@ -336,10 +336,11 @@
       "liked": "Bəyəndin",
       "addToList": "Siyahıya əlavə et",
       "addToLists": "Siyahılara əlavə et…",
-      "activity": "Fəaliyyətini göstər",
+      "editReview": "Rəyini dəyiş…",
       "reviewOrLog": "Rəy yaz və ya qeyd et…",
       "unwatch": "İzlədim işarəsini sil",
-      "unwatchBlocked": "Bu filmdə qiymət, rəy və ya tarix var — qeydlərindən silə bilərsən"
+      "unwatchTitle": "İzlədim işarəsi silinsin?",
+      "unwatchText": "Bu filmə verdiyin qiymət, rəy və tarixlər də silinəcək. Geri qaytarmaq olmur."
     }
   },
   "log": {

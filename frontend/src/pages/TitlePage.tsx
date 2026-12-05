@@ -9,7 +9,6 @@ import { useAuth } from '@/auth/useAuth'
 import type { MyLogDto, TitleDetailsDto, TitleDto } from '@/api/types'
 import { ErrorState } from '@/components/ErrorState'
 import { LogDialog } from '@/components/LogDialog'
-import { MyLogsList } from '@/components/MyLogsList'
 import { TitleReviews } from '@/components/TitleReviews'
 import { Poster } from '@/components/Poster'
 import { GenreChips, TitleCredits } from '@/components/title/TitleCredits'
@@ -78,7 +77,6 @@ export function TitlePage() {
 
       {authenticated && (
         <>
-          <MyLogsList titleId={data.id} onEdit={log => setDialog({ open: true, existing: log })} />
           <LogDialog title={data} existing={dialog.existing} hasLogs={(myLogs.data?.length ?? 0) > 0} open={dialog.open}
             onOpenChange={open => setDialog(open ? { ...dialog, open } : { open: false })} />
         </>
