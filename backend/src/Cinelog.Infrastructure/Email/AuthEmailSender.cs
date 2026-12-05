@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
 using System.Net.Mail;
 using Cinelog.Application.Abstractions;
 using Cinelog.Domain.Entities;
@@ -9,12 +10,17 @@ using Microsoft.Extensions.Options;
 namespace Cinelog.Infrastructure.Email;
 
 /// <summary>
-/// Təsdiq və parol bərpası məktubları (az / en / ru — sorğunun dili). SMTP ilə göndərilir;
-/// SMTP qurulmayıbsa link loga yazılır. Göndərmə xətası istifadəçiyə qaytarılmır — yalnız loga
+/// Təsdiq və parol bərpası məktubları (az / en / ru — sorğunun dili). Brevo API və ya SMTP ilə göndərilir;
+/// heç biri qurulmayıbsa link loga yazılır. Göndərmə xətası istifadəçiyə qaytarılmır — yalnız loga
 /// (istifadəçi "yenidən göndər" ilə təkrar cəhd edə bilər).
 /// </summary>
-internal sealed class AuthEmailSender(IOptions<EmailOptions> options, ILogger<AuthEmailSender> logger) : IAuthEmailSender
+internal sealed class AuthEmailSender(
+    IOptions<EmailOptions> options,
+    IHttpClientFactory httpClientFactory,
+    ILogger<AuthEmailSender> logger) : IAuthEmailSender
 {
+    public const string BrevoClientName = "brevo";
+
     private readonly EmailOptions _options = options.Value;
 
     public Task SendEmailConfirmationAsync(User user, string token, CancellationToken ct)
@@ -36,13 +42,60 @@ internal sealed class AuthEmailSender(IOptions<EmailOptions> options, ILogger<Au
 
     private async Task SendAsync(string to, string subject, string html, string link, CancellationToken ct)
     {
-        var smtp = _options.Smtp;
-        if (string.IsNullOrWhiteSpace(smtp.Host))
+        if (!string.IsNullOrWhiteSpace(_options.Brevo.ApiKey))
         {
-            logger.LogWarning("SMTP qurulmayıb — məktub göndərilmədi. {Subject} → {To}: {Link}", subject, to, link);
+            await SendViaBrevoAsync(to, subject, html, ct);
             return;
         }
 
+        if (!string.IsNullOrWhiteSpace(_options.Smtp.Host))
+        {
+            await SendViaSmtpAsync(to, subject, html, ct);
+            return;
+        }
+
+        logger.LogWarning("Email qurulmayıb (Brevo/SMTP) — məktub göndərilmədi. {Subject} → {To}: {Link}", subject, to, link);
+    }
+
+    /// <summary>Brevo transactional API: POST /smtp/email (göndərən ünvan Brevo-da təsdiqlənmiş olmalıdır).</summary>
+    private async Task SendViaBrevoAsync(string to, string subject, string html, CancellationToken ct)
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient(BrevoClientName);
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(_options.Brevo.BaseUrl), "smtp/email"))
+            {
+                Content = JsonContent.Create(new
+                {
+                    sender = new { name = _options.FromName, email = _options.FromAddress },
+                    to = new[] { new { email = to } },
+                    subject,
+                    htmlContent = html
+                })
+            };
+            request.Headers.Add("api-key", _options.Brevo.ApiKey);
+            request.Headers.Accept.ParseAdd("application/json");
+
+            using var response = await client.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                logger.LogError("Brevo məktubu qəbul etmədi ({Status}): {Subject} → {To}. Cavab: {Body}",
+                    (int)response.StatusCode, subject, to, body);
+                return;
+            }
+
+            logger.LogInformation("Məktub Brevo ilə göndərildi: {Subject} → {To}", subject, to);
+        }
+        catch (Exception ex) when ((ex is HttpRequestException or TaskCanceledException) && !ct.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Brevo-ya qoşulmaq alınmadı: {Subject} → {To}", subject, to);
+        }
+    }
+
+    private async Task SendViaSmtpAsync(string to, string subject, string html, CancellationToken ct)
+    {
+        var smtp = _options.Smtp;
         try
         {
             using var message = new MailMessage

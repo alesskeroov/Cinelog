@@ -3,7 +3,9 @@ namespace Cinelog.Infrastructure.Email;
 /// <summary>
 /// appsettings-dəki "Email" bölməsi. SMTP parolu kodda/git-də SAXLANMIR — user-secrets:
 ///   dotnet user-secrets set "Email:Smtp:Password" "..."
-/// Smtp:Host boşdursa məktub göndərilmir, link loga (konsola) yazılır — lokal inkişaf üçün.
+///   dotnet user-secrets set "Email:Brevo:ApiKey" "xkeysib-..."
+/// Brevo:ApiKey varsa Brevo API, yoxdursa Smtp:Host varsa SMTP işlənir.
+/// İkisi də boşdursa məktub göndərilmir, link loga (konsola) yazılır — lokal inkişaf üçün.
 /// </summary>
 public sealed class EmailOptions
 {
@@ -16,6 +18,16 @@ public sealed class EmailOptions
     public string FromName { get; init; } = "Cinelog";
 
     public SmtpOptions Smtp { get; init; } = new();
+
+    /// <summary>Brevo HTTP API. ApiKey doludursa SMTP-yə üstünlük verilir (hostinglərdə SMTP portları bağlı ola bilər).</summary>
+    public BrevoOptions Brevo { get; init; } = new();
+}
+
+public sealed class BrevoOptions
+{
+    /// <summary>Brevo → SMTP &amp; API → API keys (xkeysib-...). Git-də saxlanmır: user-secrets / env Email__Brevo__ApiKey.</summary>
+    public string? ApiKey { get; init; }
+    public string BaseUrl { get; init; } = "https://api.brevo.com/v3/";
 }
 
 public sealed class SmtpOptions

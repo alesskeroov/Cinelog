@@ -47,9 +47,10 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
-        // Təsdiq / parol bərpası məktubları (SMTP; qurulmayıbsa link loga yazılır)
+        // Təsdiq / parol bərpası məktubları (Brevo API və ya SMTP; qurulmayıbsa link loga yazılır)
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddSingleton<IAuthEmailSender, AuthEmailSender>();
+        services.AddHttpClient(AuthEmailSender.BrevoClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
 
         // Google ilə giriş (Google:ClientId boşdursa bağlıdır)
         services.Configure<GoogleOptions>(configuration.GetSection(GoogleOptions.SectionName));
