@@ -68,7 +68,8 @@ public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
 public sealed record AvatarDto(string? AvatarUrl);
 
 /// <summary>Gender: null = "Göstərmək istəmirəm".</summary>
-public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? Link, Gender? Gender = null);
+/// <summary>UserName — yeni istifadəçi adı (dəyişməyibsə köhnəsi). Ayrıca görünən ad yoxdur.</summary>
+public sealed record UpdateProfileRequest(string UserName, string? Bio, string? Link, Gender? Gender = null);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 

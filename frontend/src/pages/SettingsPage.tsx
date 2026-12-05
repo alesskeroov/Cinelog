@@ -100,24 +100,32 @@ function ProfileTab({ profile }: { profile: ProfileDto }) {
 
 function ProfileForm({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
-  const update = useUpdateProfile(profile.userName)
-  const [displayName, setDisplayName] = useState(profile.displayName)
+  const update = useUpdateProfile()
+  const { refreshUser } = useAuth()
+  const [userName, setUserName] = useState(profile.userName)
   const [gender, setGender] = useState<Gender | ''>(profile.gender ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
   const [link, setLink] = useState(profile.link ?? '')
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    update.mutate({ displayName, bio: bio.trim() || null, link: link.trim() || null, gender: gender || null })
+    const name = userName.trim()
+    update.mutate({ userName: name, bio: bio.trim() || null, link: link.trim() || null, gender: gender || null }, {
+      // Ad dəyişibsə: menyudakı istifadəçi və profil linkləri yeni adla yenilənsin
+      onSuccess: () => (name !== profile.userName ? refreshUser() : undefined),
+    })
   }
 
   return (
     <Section title={t('settings.profile')} className="max-w-none">
       <form onSubmit={submit} className="flex flex-col gap-5">
-        <FormField id="userName" label={t('settings.userName')} value={profile.userName} readOnly className={FIELD} />
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField id="displayName" label={t('settings.name')} value={displayName} maxLength={60}
-            onChange={e => setDisplayName(e.target.value)} className={FIELD} />
+          <div className="flex flex-col gap-2">
+            <FormField id="userName" label={t('settings.userName')} value={userName} minLength={3} maxLength={30}
+              pattern="[A-Za-z0-9_.]+" required autoComplete="username" aria-describedby="userName-hint"
+              onChange={e => setUserName(e.target.value)} className={FIELD} />
+            <p id="userName-hint" className="text-xs text-muted-foreground">{t('settings.userNameHint')}</p>
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="gender">{t('settings.gender')}</Label>
             <select id="gender" value={gender} onChange={e => setGender(e.target.value as Gender | '')}

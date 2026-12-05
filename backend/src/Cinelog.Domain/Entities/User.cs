@@ -41,9 +41,7 @@ public sealed class User : Entity
 
     public static User Create(string userName, string email, string passwordHash, DateTime createdAt)
     {
-        userName = userName.Trim();
-        if (userName.Length is < 3 or > UserNameMaxLength)
-            throw new DomainException($"İstifadəçi adı 3–{UserNameMaxLength} simvol olmalıdır.");
+        userName = ValidateUserName(userName);
 
         return new User
         {
@@ -55,19 +53,22 @@ public sealed class User : Entity
         };
     }
 
-    /// <summary>Ad, bio, link və cins. Link-də sxem yoxdursa https:// əlavə olunur; yalnız http/https qəbul edilir.</summary>
-    public void UpdateProfile(string displayName, string? bio, string? link, Gender? gender = null)
+    /// <summary>
+    /// İstifadəçi adı, bio, link və cins. Ayrıca "ad" yoxdur: görünən ad həmişə istifadəçi adıdır
+    /// (DisplayName sütunu qalır, amma ona bərabər saxlanılır). Adın tutulub-tutulmadığını servis yoxlayır.
+    /// Link-də sxem yoxdursa https:// əlavə olunur; yalnız http/https qəbul edilir.
+    /// </summary>
+    public void UpdateProfile(string userName, string? bio, string? link, Gender? gender = null)
     {
         if (gender is { } g && !Enum.IsDefined(g))
             throw new DomainException("Belə cins seçimi yoxdur.");
-        displayName = displayName.Trim();
-        if (displayName.Length is 0 or > DisplayNameMaxLength)
-            throw new DomainException($"Ad 1–{DisplayNameMaxLength} simvol olmalıdır.");
+        userName = ValidateUserName(userName);
         bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
         if (bio?.Length > BioMaxLength)
             throw new DomainException($"Bio {BioMaxLength} simvoldan uzun ola bilməz.");
 
-        DisplayName = displayName;
+        UserName = userName;
+        DisplayName = userName;
         Bio = bio;
         Link = NormalizeLink(link);
         Gender = gender;
@@ -104,5 +105,16 @@ public sealed class User : Entity
             throw new DomainException("Belə profil rəngi yoxdur.");
         BannerTitleId = bannerTitleId;
         AccentColor = accentColor;
+    }
+
+    /// <summary>3–30 simvol: latın hərfləri, rəqəmlər, '_' və '.' (URL-də /u/ad kimi işlənir).</summary>
+    private static string ValidateUserName(string? userName)
+    {
+        userName = userName?.Trim() ?? string.Empty;
+        if (userName.Length is < 3 or > UserNameMaxLength)
+            throw new DomainException($"İstifadəçi adı 3–{UserNameMaxLength} simvol olmalıdır.");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(userName, "^[a-zA-Z0-9_.]+$"))
+            throw new DomainException("İstifadəçi adında yalnız latın hərfləri, rəqəmlər, '_' və '.' ola bilər.");
+        return userName;
     }
 }

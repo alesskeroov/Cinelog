@@ -4575,7 +4575,7 @@ export interface components {
             isRewatch: boolean;
         };
         UpdateProfileRequest: {
-            displayName: string;
+            userName: string;
             bio: null | string;
             link: null | string;
             gender?: null | components["schemas"]["Gender"];

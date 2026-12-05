@@ -441,6 +441,7 @@
     },
     "profile": "Profil",
     "userName": "İstifadəçi adı",
+    "userNameHint": "Profilində və linkində görünür (/u/ad). 3–30 simvol: latın hərfləri, rəqəmlər, \"_\" və \".\".",
     "email": "E-poçt",
     "gender": "Cins",
     "genderHint": "Yalnız sən görürsən.",

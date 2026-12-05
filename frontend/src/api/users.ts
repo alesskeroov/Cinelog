@@ -114,11 +114,12 @@ export function useUpdateAppearance(myUserName: string) {
   })
 }
 
-export function useUpdateProfile(myUserName: string) {
+export function useUpdateProfile() {
   const client = useQueryClient()
   return useMutation<void, ApiError, UpdateProfileRequest>({
     mutationFn: body => apiFetch('/api/me/profile', { method: 'PUT', json: body }),
-    onSuccess: () => client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+    // Ad dəyişə bilər — köhnə və yeni adın bütün profil sorğuları yenilənsin
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
   })
 }
 

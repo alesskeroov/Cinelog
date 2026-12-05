@@ -281,8 +281,17 @@ public sealed class UserService(
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
-        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link, request.Gender);   // səhv → DomainException → 400
-        await db.SaveChangesAsync(ct);
+        var newName = (request.UserName ?? string.Empty).Trim();
+        // citext: böyük/kiçik hərf fərqi yoxdur — öz adının hərflərini dəyişmək olar, başqasının adını götürmək olmaz
+        if (await db.Users.AnyAsync(u => u.UserName == newName && u.Id != user.Id, ct))
+            throw new ConflictException("Bu istifadəçi adı artıq tutulub.");
+        user.UpdateProfile(newName, request.Bio, request.Link, request.Gender);   // səhv → DomainException → 400
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException)
+        {
+            // Eyni anda başqası bu adı götürdü (unikal indeks)
+            throw new ConflictException("Bu istifadəçi adı artıq tutulub.");
+        }
     }
 
     /// <summary>Parolu dəyişir (hazırkı parol düzgün olmalıdır). Digər cihazlardakı sessiyalar açıq qalır.</summary>

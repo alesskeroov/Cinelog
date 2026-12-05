@@ -21,11 +21,11 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
         var a = await api.NewUserAsync();
 
         var response = await a.Client.PutAsJsonAsync("/api/me/profile",
-            new { displayName = "Aysel M.", bio = "Sci-fi və anime", link = "instagram.com/aysel" });
+            new { userName = a.UserName, bio = "Sci-fi və anime", link = "instagram.com/aysel" });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var profile = await ProfileAsync(api.CreateClient(), a.UserName);
-        Assert.Equal(("Aysel M.", "Sci-fi və anime", "https://instagram.com/aysel"), (profile.DisplayName, profile.Bio, profile.Link));
+        Assert.Equal((a.UserName, "Sci-fi və anime", "https://instagram.com/aysel"), (profile.DisplayName, profile.Bio, profile.Link));
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
     {
         var (a, b) = (await api.NewUserAsync(), await api.NewUserAsync());
 
-        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { displayName = "A", bio = (string?)null, link = (string?)null, gender = "Female" });
+        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { userName = a.UserName, bio = (string?)null, link = (string?)null, gender = "Female" });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var own = await ProfileAsync(a.Client, a.UserName);
@@ -47,7 +47,7 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
     public async Task Rejects_unknown_gender()
     {
         var a = await api.NewUserAsync();
-        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { displayName = "A", gender = "Robot" });
+        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { userName = a.UserName, gender = "Robot" });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
@@ -55,7 +55,7 @@ public sealed class ProfileEditTests(CinelogApiFactory api)
     public async Task Rejects_bad_link()
     {
         var a = await api.NewUserAsync();
-        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { displayName = "A", bio = (string?)null, link = "javascript:alert(1)" });
+        var response = await a.Client.PutAsJsonAsync("/api/me/profile", new { userName = a.UserName, bio = (string?)null, link = "javascript:alert(1)" });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
