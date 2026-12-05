@@ -958,6 +958,39 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.ToTable("user_list_items", (string)null);
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserNameChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("OldUserName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("citext")
+                        .HasColumnName("old_user_name");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_name_changes");
+
+                    b.HasIndex("OldUserName")
+                        .HasDatabaseName("ix_user_name_changes_old_user_name");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_user_name_changes_user_id");
+
+                    b.ToTable("user_name_changes", (string)null);
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.WatchlistItem", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1351,6 +1384,18 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_list_items_titles_title_id");
 
                     b.Navigation("Title");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserNameChange", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_name_changes_users_user_id");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.WatchlistItem", b =>

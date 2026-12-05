@@ -278,6 +278,19 @@ public sealed class UserService(
                 .Select(g => new MediaTypeCountDto(g.Key, g.Count())).OrderByDescending(x => x.Count).ToList());
     }
 
+    /// <summary>
+    /// Linkdəki adın indiki forması: belə istifadəçi varsa — onun adı; yoxdursa, bu ad kiminsə köhnə adıdırsa — həmin
+    /// adamın indiki adı (ən son dəyişiklik). Heç biri deyilsə — 404.
+    /// </summary>
+    public async Task<UserNameDto> ResolveUserNameAsync(string userName, CancellationToken ct)
+    {
+        var current = await db.Users.Where(u => u.UserName == userName).Select(u => u.UserName).FirstOrDefaultAsync(ct)
+            ?? await db.UserNameChanges.Where(c => c.OldUserName == userName)
+                .OrderByDescending(c => c.ChangedAt).Select(c => c.User.UserName).FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException("İstifadəçi tapılmadı.");
+        return new UserNameDto(current);
+    }
+
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
@@ -285,7 +298,14 @@ public sealed class UserService(
         // citext: böyük/kiçik hərf fərqi yoxdur — öz adının hərflərini dəyişmək olar, başqasının adını götürmək olmaz
         if (await db.Users.AnyAsync(u => u.UserName == newName && u.Id != user.Id, ct))
             throw new ConflictException("Bu istifadəçi adı artıq tutulub.");
+        var oldName = user.UserName;
         user.UpdateProfile(newName, request.Bio, request.Link, request.Gender);   // səhv → DomainException → 400
+        if (!string.Equals(oldName, user.UserName, StringComparison.OrdinalIgnoreCase))
+        {
+            // Köhnə link yeni ada yönləndirsin; öz köhnə adına qayıdırsa, həmin qeyd artıq lazım deyil
+            db.UserNameChanges.Add(UserNameChange.Create(user.Id, oldName, Now));
+            await db.UserNameChanges.Where(c => c.UserId == user.Id && c.OldUserName == user.UserName).ExecuteDeleteAsync(ct);
+        }
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException)
         {

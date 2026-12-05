@@ -62,6 +62,8 @@ public sealed record StatCountDto(int Key, int Count);
 /// <summary>Anime ayrıca sayılır (MediaType-dan asılı olmayaraq).</summary>
 public sealed record MediaTypeCountDto(string Type, int Count);
 
+public sealed record UserNameDto(string UserName);
+
 public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
 
 /// <summary>Yeni profil şəklinin ünvanı.</summary>

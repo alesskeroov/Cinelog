@@ -187,3 +187,13 @@ export function useUserStats(userName: string) {
     queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/stats`, { signal }),
   })
 }
+
+/** Köhnə addan indiki ada (profil linki dəyişibsə yönləndirmək üçün). Yalnız profil tapılmayanda çağırılır. */
+export function useResolveUserName(userName: string, enabled: boolean) {
+  return useQuery<{ userName: string }, ApiError>({
+    queryKey: ['users', 'resolve', userName.toLowerCase()],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/resolve`, { signal }),
+    enabled,
+    retry: false,
+  })
+}

@@ -28,6 +28,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ListLike> ListLikes => Set<ListLike>();
     public DbSet<ReviewComment> ReviewComments => Set<ReviewComment>();
     public DbSet<ListComment> ListComments => Set<ListComment>();
+    public DbSet<UserNameChange> UserNameChanges => Set<UserNameChange>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

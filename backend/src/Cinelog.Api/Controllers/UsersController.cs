@@ -107,6 +107,13 @@ public sealed class UsersController(UserService users, ModerationService moderat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<UserStatsDto> Stats(string userName, CancellationToken ct) => users.GetStatsAsync(userName, ct);
 
+    /// <summary>Linkdəki adın indiki forması (köhnə ad → yeni ad). Köhnə profil linklərini yönləndirmək üçün.</summary>
+    [HttpGet("resolve")]
+    [AllowAnonymous]
+    [ProducesResponseType<UserNameDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<UserNameDto> Resolve(string userName, CancellationToken ct) => users.ResolveUserNameAsync(userName, ct);
+
     /// <summary>İstifadəçinin rəyləri.</summary>
     [HttpGet("reviews")]
     [AllowAnonymous]
