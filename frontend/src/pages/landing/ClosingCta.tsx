@@ -26,7 +26,6 @@ export function ClosingCta() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <a href="#about" className="hover:text-foreground">{t('landing.navAbout')}</a>
             <a href="#how" className="hover:text-foreground">{t('landing.navHow')}</a>
-            <span>{t('tmdb.attribution')}</span>
           </div>
         </div>
       </footer>

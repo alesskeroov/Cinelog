@@ -101,9 +101,6 @@
     "toDark": "Dark theme",
     "toLight": "Light theme"
   },
-  "tmdb": {
-    "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB."
-  },
   "auth": {
     "loginTitle": "Welcome back",
     "loginSubtitle": "Sign in to your account and pick up where you left off.",
@@ -162,7 +159,6 @@
     "rememberMe": "Remember me",
     "forgotLink": "Forgot password?",
     "or": "or",
-    "googleContinue": "Continue with Google",
     "googleUnavailable": "Sign-in with Google is unavailable right now.",
     "checkEmailTitle": "Check your email",
     "checkEmailSubtitle": "One more step to activate your account.",

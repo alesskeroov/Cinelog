@@ -29,7 +29,6 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
             {children}
           </div>
         </div>
-        <p className="text-center text-xs text-muted-foreground">{t('tmdb.attribution')}</p>
       </div>
       <CinemaPanel className="sticky top-0 hidden h-svh lg:block lg:rounded-l-[28px]" />
     </div>

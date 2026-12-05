@@ -102,9 +102,6 @@
     "toDark": "Тёмная тема",
     "toLight": "Светлая тема"
   },
-  "tmdb": {
-    "attribution": "Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB."
-  },
   "auth": {
     "loginTitle": "С возвращением",
     "loginSubtitle": "Войди в аккаунт и продолжи с того места, где остановился.",
@@ -163,7 +160,6 @@
     "rememberMe": "Запомнить меня",
     "forgotLink": "Забыли пароль?",
     "or": "или",
-    "googleContinue": "Продолжить с Google",
     "googleUnavailable": "Вход через Google сейчас недоступен.",
     "checkEmailTitle": "Проверь почту",
     "checkEmailSubtitle": "Остался один шаг, чтобы активировать аккаунт.",

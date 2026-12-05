@@ -99,9 +99,6 @@
     "toDark": "Qaranlıq tema",
     "toLight": "İşıqlı tema"
   },
-  "tmdb": {
-    "attribution": "Bu məhsul TMDB API-dən istifadə edir, lakin TMDB tərəfindən təsdiqlənməyib."
-  },
   "auth": {
     "loginTitle": "Xoş gəldin",
     "loginSubtitle": "Hesabına daxil ol və qaldığın yerdən davam et.",
@@ -160,7 +157,6 @@
     "rememberMe": "Məni xatırla",
     "forgotLink": "Şifrəni unutdun?",
     "or": "və ya",
-    "googleContinue": "Google ilə davam et",
     "googleUnavailable": "Google ilə giriş hazırda əlçatan deyil.",
     "checkEmailTitle": "Emailini yoxla",
     "checkEmailSubtitle": "Hesabını aktivləşdirmək üçün bir addım qaldı.",
