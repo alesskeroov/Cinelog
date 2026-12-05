@@ -1,11 +1,11 @@
-import { ImageUp, LogOut, Plus, Trash2 } from 'lucide-react'
+import { ImageUp, LogOut, Plus, Trash2, X } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { errorMessage, fieldErrors } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
 import {
-  useBlocks, useChangePassword, useProfile, useRemoveAvatar, useUnblock, useUpdateProfile, useUpdateSettings, useUploadAvatar,
+  useBlocks, useChangePassword, useProfile, useRemoveAvatar, useSetFavorites, useUnblock, useUpdateProfile, useUpdateSettings, useUploadAvatar,
 } from '@/api/users'
 import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
@@ -13,7 +13,6 @@ import { ErrorState } from '@/components/ErrorState'
 import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { FormField } from '@/components/FormField'
 import { Poster } from '@/components/Poster'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -21,6 +20,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import { ProfileLookSection } from './settings/ProfileLookSection'
+import { ThemeSection } from './settings/ThemeSection'
 
 const BIO_MAX = 300
 const TABS = ['profile', 'avatar', 'look', 'privacy', 'password', 'blocks'] as const
@@ -67,8 +67,8 @@ export function SettingsPage() {
         {profile.data && tab === 'avatar' && <AvatarSection profile={profile.data} />}
         {profile.data && tab === 'look' && (
           <div className="flex max-w-2xl flex-col gap-6">
+            <ThemeSection />
             <ProfileLookSection key={profile.data.look?.bannerTitleId ?? 'none'} profile={profile.data} />
-            <Section title={t('settings.appearance')}><ThemeToggle withLabel /></Section>
           </div>
         )}
         {profile.data && tab === 'privacy' && <PrivacySection profile={profile.data} />}
@@ -122,9 +122,8 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <FormField id="userName" label={t('settings.userName')} value={userName} minLength={3} maxLength={30}
-              pattern="[A-Za-z0-9_.]+" required autoComplete="username" aria-describedby="userName-hint"
+              pattern="[A-Za-z0-9_.]+" required autoComplete="username"
               onChange={e => setUserName(e.target.value)} className={FIELD} />
-            <p id="userName-hint" className="text-xs text-muted-foreground">{t('settings.userNameHint')}</p>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="gender">{t('settings.gender')}</Label>
@@ -162,7 +161,9 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
 function FavoritesPicker({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const save = useSetFavorites(profile.userName)
   const slots = Array.from({ length: 4 }, (_, i) => profile.favorites[i])
+  const remove = (id: string) => save.mutate(profile.favorites.filter(f => f.id !== id).map(f => f.id))
 
   return (
     <section aria-labelledby="settings-favorites" className="flex flex-col gap-4 lg:pt-14">
@@ -172,10 +173,18 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
       <div className="grid grid-cols-4 gap-3">
         {slots.map((f, i) => f
           ? (
-            <button key={f.id} type="button" onClick={() => setOpen(true)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
-              className="rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
-              <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
-            </button>
+            // Letterboxd kimi: plakatın üstündə × — sevimlidən çıxarır
+            <div key={f.id} className="group relative">
+              <button type="button" onClick={() => setOpen(true)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
+                className="w-full rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
+                <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
+              </button>
+              <button type="button" onClick={() => remove(f.id)} disabled={save.isPending}
+                aria-label={`${t('settings.favoritesRemove')}: ${f.name}`}
+                className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-secondary text-foreground opacity-0 shadow-md ring-1 ring-border transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:bg-destructive hover:text-white [@media(hover:none)]:opacity-100">
+                <X className="size-3.5" strokeWidth={3} />
+              </button>
+            </div>
           )
           : (
             <button key={`empty-${i}`} type="button" onClick={() => setOpen(true)} aria-label={t('settings.favoritesAdd')}
@@ -185,6 +194,7 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
           ))}
       </div>
       <p className="text-sm text-muted-foreground">{t('settings.favoritesHint')}</p>
+      {save.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(save.error, t)}</p>}
       {open && <FavoritesDialog userName={profile.userName} current={profile.favorites} open={open} onOpenChange={setOpen} />}
     </section>
   )
@@ -323,7 +333,6 @@ function BlockedSection() {
             <Avatar name={b.user.displayName} src={b.user.avatarUrl} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{b.user.displayName}</p>
-              <p className="truncate text-xs text-muted-foreground">@{b.user.userName}</p>
             </div>
             <Button variant="ghost" size="sm" className="min-h-9" disabled={unblock.isPending}
               onClick={() => unblock.mutate(b.user.userName)}>{t('settings.unblock')}</Button>

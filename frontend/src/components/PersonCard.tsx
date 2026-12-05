@@ -45,7 +45,7 @@ export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, fo
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold group-hover:underline">
-            {user.displayName} <span className="font-normal text-muted-foreground">@{user.userName}</span>
+            {user.displayName}
           </p>
           <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
             {stats.map(([value, label], i) => (

@@ -7,7 +7,7 @@ import { useAuth } from '@/auth/useAuth'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { applyTheme, getInitialTheme, type Theme } from '@/lib/theme'
+import { useTheme } from '@/hooks/useTheme'
 import { Avatar } from './Avatar'
 
 /** Siçan çıxandan sonra menyu bu qədər gözləyib bağlanır (düymədən menyuya keçmək üçün). */
@@ -24,8 +24,8 @@ export function UserMenu({ user }: { user: UserDto }) {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const navigate = useNavigate()
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
-  const next: Theme = theme === 'dark' ? 'light' : 'dark'
+  const [theme, setTheme] = useTheme()
+  const next = theme === 'dark' ? 'light' : 'dark'
 
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -67,7 +67,7 @@ export function UserMenu({ user }: { user: UserDto }) {
         <DropdownMenuItem className={item} onSelect={() => navigate(`/u/${user.userName}`)}>{t('userMenu.profile')}</DropdownMenuItem>
         <DropdownMenuItem className={item} onSelect={() => navigate('/settings')}>{t('userMenu.settings')}</DropdownMenuItem>
         <DropdownMenuSeparator className="mx-0 my-1.5" />
-        <DropdownMenuItem className={item} onSelect={e => { e.preventDefault(); applyTheme(next); setTheme(next) }}>
+        <DropdownMenuItem className={item} onSelect={e => { e.preventDefault(); setTheme(next) }}>
           {t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
         </DropdownMenuItem>
         <DropdownMenuItem className={item} onSelect={() => void signOut()}>{t('auth.logout')}</DropdownMenuItem>

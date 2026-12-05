@@ -76,33 +76,14 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('button', { name: 'İzlə' })).not.toBeInTheDocument()
   })
 
-  it('own profile links to settings and can edit favorites', async () => {
+  it('own profile links to settings and cannot edit favorites there', async () => {
     serve(profile({ userName: 'aysel', displayName: 'Aysel', isMe: true, isDiscoverable: true, isFollowing: null }))
     renderApp('/u/aysel', { loggedIn: true })
 
     expect(await screen.findByRole('link', { name: 'Profili redaktə et' })).toHaveAttribute('href', '/settings')
-    expect(screen.getByRole('button', { name: 'Dəyiş' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Sevimli filmlərini seçməyi unutma/ })).toHaveAttribute('href', '/settings')
+    expect(screen.queryByRole('button', { name: 'Dəyiş' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'İzlə' })).not.toBeInTheDocument()
-  })
-
-  it('saves favorites in selection order', async () => {
-    let body: unknown
-    serve(profile({ userName: 'aysel', displayName: 'Aysel', isMe: true, isDiscoverable: true, isFollowing: null }),
-      [rated(1), rated(2), rated(3)])
-    server.use(http.put('/api/me/favorites', async ({ request }) => {
-      body = await request.json()
-      return new HttpResponse(null, { status: 204 })
-    }))
-    renderApp('/u/aysel', { loggedIn: true })
-    const user = userEvent.setup()
-
-    await user.click(await screen.findByRole('button', { name: 'Dəyiş' }))
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: /Film 3/ }))
-    await user.click(within(dialog).getByRole('button', { name: /Film 1/ }))
-    await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }))
-
-    await waitFor(() => expect(body).toEqual({ titleIds: ['t3', 't1'] }))
   })
 
   it('lists followers on the followers tab', async () => {

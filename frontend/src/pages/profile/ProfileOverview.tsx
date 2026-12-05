@@ -1,11 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useWatched } from '@/api/logs'
 import type { ProfileDto } from '@/api/types'
 import { useUserDiary, useUserRatings } from '@/api/users'
 import { useUserWatchlist } from '@/api/watchlist'
-import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { Poster } from '@/components/Poster'
 import { useProfileContext } from './profileContext'
 import { CalendarBadge, diaryDate, HeadingLink, PosterTile, SectionHeading } from './ui'
@@ -71,20 +69,21 @@ function MatchSection({ profile }: { profile: ProfileDto }) {
   )
 }
 
+/** Letterboxd kimi: sevimlilər yalnız Ayarlarda dəyişir; profildə sadəcə göstərilir. */
 function FavoritesSection({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
   const isWatched = useWatched()
-  const [editing, setEditing] = useState(false)
   if (!profile.isMe && profile.favorites.length === 0) return null
 
   return (
     <section>
-      <SectionHeading action={profile.isMe && (
-        <button type="button" onClick={() => setEditing(true)}
-          className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase hover:text-foreground">{t('profile.editFavorites')}</button>
-      )}>{t('profile.favorites')}</SectionHeading>
+      <SectionHeading>{t('profile.favorites')}</SectionHeading>
       {profile.favorites.length === 0
-        ? <p className="text-sm text-muted-foreground">{t('profile.favoritesEmpty')}</p>
+        ? (
+          <p className="text-sm text-muted-foreground">
+            <Link to="/settings" className="hover:text-foreground">{t('profile.favoritesEmptyMine')}</Link>
+          </p>
+        )
         : (
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {profile.favorites.map(f => (
@@ -94,9 +93,6 @@ function FavoritesSection({ profile }: { profile: ProfileDto }) {
             ))}
           </div>
         )}
-      {profile.isMe && editing && (
-        <FavoritesDialog userName={profile.userName} current={profile.favorites} open={editing} onOpenChange={setEditing} />
-      )}
     </section>
   )
 }
