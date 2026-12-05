@@ -1,4 +1,4 @@
-import { AlignLeft, BookmarkPlus, Dices, Repeat, Rss, Star, Zap } from 'lucide-react'
+import { AlignLeft, BookmarkPlus, Repeat, Rss, Star, Zap } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -41,16 +41,13 @@ export function FeedPage() {
 
   return (
     <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <header className="flex flex-col items-center gap-4 text-center lg:col-span-2">
+      <header className="-mb-4 text-center lg:col-span-2">
         <h1 className="text-2xl font-light tracking-tight text-muted-foreground sm:text-3xl">
           {user ? (
             <Trans i18nKey="feed.welcomeLine" values={{ name: user.displayName }}
               components={{ name: <Link to={`/u/${user.userName}`} className="text-foreground underline decoration-border underline-offset-8 hover:decoration-foreground" /> }} />
           ) : t('feed.title')}
         </h1>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/tonight"><Dices className="size-4" aria-hidden />{t('tonight.homeButton')}</Link>
-        </Button>
       </header>
 
       <section aria-labelledby="friends-new" className="min-w-0 lg:col-span-2">
@@ -65,7 +62,7 @@ export function FeedPage() {
           </div>
         )}
         {friendsRow.length > 0 && (
-          <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
+          <ul className="grid grid-cols-3 gap-x-3.5 gap-y-5 sm:grid-cols-6">
             {friendsRow.map(item => <FriendPoster key={item.logId} item={item} />)}
           </ul>
         )}
@@ -107,19 +104,39 @@ function FriendPoster({ item }: { item: FeedItemDto }) {
   const isWatched = useWatched()
   return (
     <li className="min-w-0">
-      <Link to={to} className="group block" aria-label={`${item.title.name} — ${item.user.displayName}`}>
-        <Poster path={item.title.posterPath} name={item.title.name} year={item.title.releaseYear} mediaType={item.title.mediaType} watched={isWatched(item.title)} />
-      </Link>
-      <Link to={`/u/${item.user.userName}`} className="relative -mt-6 ml-1.5 block w-fit rounded-full ring-2 ring-background">
-        <Avatar name={item.user.displayName} src={item.user.avatarUrl} size="md" />
-      </Link>
-      <Link to={`/u/${item.user.userName}`} className="mt-1 block truncate text-sm font-semibold hover:text-brand">{item.user.displayName}</Link>
-      <div className="flex items-center gap-1.5 text-muted-foreground">
+      {/* Letterboxd kimi: avatar posterin sol alt küncünə minir */}
+      <div className="relative">
+        <Link to={to} className="group block" aria-label={`${item.title.name} — ${item.user.displayName}`}>
+          <Poster path={item.title.posterPath} name={item.title.name} year={item.title.releaseYear} mediaType={item.title.mediaType} watched={isWatched(item.title)} />
+        </Link>
+        <Link to={`/u/${item.user.userName}`} tabIndex={-1} aria-hidden
+          className="absolute -bottom-1 -left-0.5 block aspect-square w-[23%] max-w-11 min-w-8">
+          <PosterAvatar name={item.user.displayName} src={item.user.avatarUrl} />
+        </Link>
+      </div>
+      <Link to={`/u/${item.user.userName}`} className="mt-2 block truncate text-[13px] font-semibold text-muted-foreground hover:text-foreground">{item.user.displayName}</Link>
+      <div className="mt-1 flex items-center gap-1.5 text-muted-foreground/80">
         <GreyStars value={item.rating} />
         {item.review && <AlignLeft className="size-3.5" aria-hidden />}
         {item.isRewatch && <Repeat className="size-3.5" aria-hidden />}
       </div>
     </li>
+  )
+}
+
+/**
+ * Poster küncündəki avatar (Letterboxd kimi): dairəvi, tünd kontur + kölgə.
+ * Şəkil yoxdursa baş hərf yox, boz insan siluyeti göstərilir.
+ */
+function PosterAvatar({ name, src }: { name: string; src: string | null }) {
+  const [failed, setFailed] = useState(false)
+  const ring = 'size-full rounded-full shadow-[0_0_0_1px_rgba(0,0,0,.6),0_1px_4px_rgba(0,0,0,.6)]'
+  if (src && !failed) return <img src={src} alt={name} onError={() => setFailed(true)} className={`${ring} object-cover`} />
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className={`${ring} overflow-hidden bg-[#445566]`}>
+      <circle cx="20" cy="15.5" r="7" fill="#99aabb" />
+      <path d="M6 40c0-8.5 6.3-14 14-14s14 5.5 14 14z" fill="#99aabb" />
+    </svg>
   )
 }
 
@@ -129,7 +146,7 @@ function GreyStars({ value }: { value: number | null }) {
   if (value === null || value === undefined) return null
   const full = Math.floor(value)
   return (
-    <span className="text-sm leading-none tracking-tight" role="img" aria-label={t('feed.ratingLabel', { value })}>
+    <span className="text-[15px] leading-none tracking-tight" role="img" aria-label={t('feed.ratingLabel', { value })}>
       {'★'.repeat(full)}{value - full >= 0.5 ? '½' : ''}
     </span>
   )
