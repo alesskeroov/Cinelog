@@ -448,6 +448,7 @@
     "rating": "Оценка",
     "star": "{{value}} звёзд",
     "noRating": "Без оценки",
+    "clearRating": "Удалить оценку",
     "review": "Рецензия",
     "reviewPlaceholder": "Что думаешь?",
     "save": "Сохранить",

@@ -432,6 +432,7 @@
     "rating": "Rating",
     "star": "{{value}} stars",
     "noRating": "No rating",
+    "clearRating": "Remove rating",
     "review": "Review",
     "reviewPlaceholder": "What did you think?",
     "save": "Save",

@@ -426,6 +426,7 @@
     "rating": "Reytinq",
     "star": "{{value}} ulduz",
     "noRating": "Reytinqsiz",
+    "clearRating": "Reytinqi sil",
     "review": "Rəy",
     "reviewPlaceholder": "Nə düşünürsən?",
     "save": "Yadda saxla",
