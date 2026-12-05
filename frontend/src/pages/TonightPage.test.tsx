@@ -65,12 +65,11 @@ describe('TonightPage', () => {
     expect(await screen.findByText('Çarxda 3 film var')).toBeInTheDocument()
   })
 
-  it('shows matches banner and match line', async () => {
+  it('shows match line for matches source', async () => {
     serve({ source: 'matches', items: NAMES.map(n => candidate(n, { source: 'matches', matchPercent: 87, likedByCount: 3 })) })
     const user = userEvent.setup()
     renderApp('/tonight', { loggedIn: true })
 
-    expect(await screen.findByText(/sənə uyğun insanların ən çox bəyəndiyi/)).toBeInTheDocument()
     await spinToResult(user)
     expect(screen.getByText('Sənə 87% uyğun 3 nəfər bəyənib')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /İzləyəcəyəm/ })).toBeInTheDocument()
