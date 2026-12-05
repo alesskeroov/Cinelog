@@ -545,7 +545,8 @@
   },
   "feed": {
     "title": "Lent",
-    "subtitle": "İzlədiyin insanların son qiymətləndirmələri və rəyləri.",
+    "welcome": "Xoş gəldin, {{name}}!",
+    "subtitle": "Dostlarının son qiymətləndirmələri və rəyləri burada.",
     "rated": "qiymətləndirdi",
     "reviewed": "rəy yazdı",
     "rewatch": "yenidən baxdı",

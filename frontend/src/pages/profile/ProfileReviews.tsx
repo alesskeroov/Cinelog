@@ -20,19 +20,19 @@ export function ProfileReviews() {
     <section>
       {reviews.isError && <ErrorState message={errorMessage(reviews.error, t)} />}
       {reviews.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.reviewsEmpty')}</p>}
-      <ul className="flex flex-col gap-3">
+      <ul className="divide-y divide-border">
         {items.map(r => (
-          <li key={r.logId} className="flex gap-4 rounded-2xl border border-border bg-card p-4">
-            <Link to={`/titles/${r.title.id}`} className="w-16 shrink-0" tabIndex={-1} aria-hidden>
+          <li key={r.logId} className="flex gap-3 py-3 first:pt-0">
+            <Link to={`/titles/${r.title.id}`} className="w-11 shrink-0" tabIndex={-1} aria-hidden>
               <Poster path={r.title.posterPath} name={r.title.name} />
             </Link>
             <div className="min-w-0 flex-1">
-              <div className="mb-2 flex items-center gap-3">
-                <Link to={`/titles/${r.title.id}`} className="truncate font-medium hover:underline">{r.title.name}</Link>
-                <span className="ml-auto"><RatingBadge value={r.rating} /></span>
+              <div className="flex items-center gap-2">
+                <Link to={`/titles/${r.title.id}`} className="truncate text-sm font-medium hover:underline">{r.title.name}</Link>
+                <RatingBadge value={r.rating} />
               </div>
-              <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
-              <div className="mt-2 flex items-center gap-3">
+              <div className="mt-1 text-sm"><SpoilerText text={r.review} spoiler={r.containsSpoilers} /></div>
+              <div className="mt-1 flex items-center gap-3">
                 <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={profile.isMe}
                   className="-ml-1.5" />
                 <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>

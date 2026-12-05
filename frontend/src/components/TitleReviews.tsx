@@ -30,19 +30,19 @@ export function TitleReviews({ titleId }: { titleId: string }) {
       {reviews.isError && <div className="mt-3"><ErrorState message={errorMessage(reviews.error, t)} /></div>}
       {reviews.isSuccess && items.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{t('reviews.empty')}</p>}
 
-      <ul className="mt-4 flex flex-col gap-3">
+      <ul className="mt-3 divide-y divide-border">
         {items.map(r => (
-          <li key={r.logId} className="rounded-2xl border border-border bg-card p-4">
-            <div className="mb-2 flex items-center gap-3">
+          <li key={r.logId} className="py-3">
+            <div className="flex items-center gap-2 text-sm">
               <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="sm" />
               <Link to={`/u/${r.user.userName}`} className="font-medium hover:underline">{r.user.displayName}</Link>
               {isMine(r.user.userName) && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>
               )}
-              <span className="ml-auto"><RatingBadge value={r.rating} /></span>
+              <RatingBadge value={r.rating} />
             </div>
-            <SpoilerText text={r.review} spoiler={r.containsSpoilers} />
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-1 text-sm"><SpoilerText text={r.review} spoiler={r.containsSpoilers} /></div>
+            <div className="mt-1 flex items-center gap-3">
               <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
                 className="-ml-1.5" />
               <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>

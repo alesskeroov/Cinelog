@@ -54,7 +54,7 @@ export function UserMenu({ user }: { user: UserDto }) {
         onPointerEnter={onEnter} onPointerLeave={onLeave}
         // Siçanla basmaq həmişə açır (hover onsuz da açıb ola bilər — bağlamasın)
         onPointerDown={e => { if (e.pointerType === 'mouse') { e.preventDefault(); hoverOpen() } }}
-        className="group flex min-h-10 items-center gap-2 rounded-xl py-1 pr-2 pl-1 text-left text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:rounded-b-none data-[state=open]:bg-card data-[state=open]:text-foreground">
+        className="group flex min-h-10 items-center gap-2 rounded-xl py-1 pr-2 pl-1 text-left text-muted-foreground transition-colors hover:text-foreground outline-none focus-visible:bg-card focus-visible:text-foreground data-[state=open]:rounded-b-none data-[state=open]:bg-card data-[state=open]:text-foreground">
         <Avatar name={user.displayName} src={user.avatarUrl} size="sm" className="ring-1 ring-border" />
         <span lang="en" className="hidden max-w-36 truncate text-[13px] font-bold tracking-wider uppercase lg:inline">{user.userName}</span>
         <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden />

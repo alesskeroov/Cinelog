@@ -34,22 +34,22 @@ export function ReviewsPage() {
 
       <ul className="flex flex-col divide-y divide-border">
         {items.map(r => (
-          <li key={r.logId} className="flex gap-4 py-5">
-            <Link to={`/titles/${r.title.id}`} className="w-16 shrink-0 sm:w-20" tabIndex={-1} aria-hidden>
+          <li key={r.logId} className="flex gap-3 py-3">
+            <Link to={`/titles/${r.title.id}`} className="w-11 shrink-0" tabIndex={-1} aria-hidden>
               <Poster path={r.title.posterPath} name={r.title.name} year={r.title.releaseYear} mediaType={r.title.mediaType} />
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <Link to={`/titles/${r.title.id}`} className="font-semibold hover:text-brand">{r.title.name}</Link>
-                {r.title.releaseYear && <span className="text-sm text-muted-foreground">{r.title.releaseYear}</span>}
+                <Link to={`/titles/${r.title.id}`} className="text-sm font-medium hover:text-brand">{r.title.name}</Link>
+                {r.title.releaseYear && <span className="text-xs text-muted-foreground">{r.title.releaseYear}</span>}
               </div>
-              <div className="mt-1 mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="mt-0.5 mb-1 flex items-center gap-2 text-xs text-muted-foreground">
                 <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="sm" />
                 <Link to={`/u/${r.user.userName}`} className="font-medium text-foreground hover:underline">{r.user.displayName}</Link>
                 <RatingBadge value={r.rating} />
               </div>
-              <div className="line-clamp-6"><SpoilerText text={r.review} spoiler={r.containsSpoilers} /></div>
-              <div className="mt-2 flex items-center gap-3">
+              <div className="line-clamp-6 text-sm"><SpoilerText text={r.review} spoiler={r.containsSpoilers} /></div>
+              <div className="mt-1 flex items-center gap-3">
                 <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount}
                   own={user?.userName.toLowerCase() === r.user.userName.toLowerCase()} className="-ml-1.5" />
                 <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>

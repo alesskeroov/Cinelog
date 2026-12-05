@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { useFeed } from '@/api/feed'
 import { useMatches } from '@/api/matches'
 import { errorMessage } from '@/api/problem'
+import { useAuth } from '@/auth/useAuth'
 import { useNowPlaying, useOpenTmdbTitle, usePopularTitles } from '@/api/titles'
 import type { FeedItemDto } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
@@ -19,6 +20,7 @@ import { mergeFeedItems, relativeTime } from '@/lib/feed'
 /** Daxil olmuş istifadəçinin ana səhifəsi: izlədiklərinin fəaliyyəti + yanda uyğunluqlar və populyarlar. */
 export function FeedPage() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const feed = useFeed()
   const matches = useMatches()
   const items = useMemo(() => mergeFeedItems(feed.data?.pages.flatMap(p => p.items) ?? []), [feed.data])
@@ -30,7 +32,9 @@ export function FeedPage() {
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <header className="flex flex-wrap items-end justify-between gap-4 lg:col-span-2">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{t('feed.title')}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {user ? t('feed.welcome', { name: user.displayName }) : t('feed.title')}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('feed.subtitle')}</p>
         </div>
         <Button asChild variant="outline">
@@ -49,7 +53,7 @@ export function FeedPage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-3">
+        <div className="divide-y divide-border">
           {items.map(item => <FeedItem key={item.logId} item={item} percent={percents.get(item.user.userName) ?? null} />)}
         </div>
         {feed.hasNextPage && (
@@ -74,9 +78,9 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
   const titleUrl = `/titles/${item.title.id}`
 
   return (
-    <article className="flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-foreground/15 sm:gap-5">
-      <Link to={titleUrl} className="group w-20 shrink-0 sm:w-24" tabIndex={-1} aria-hidden>
-        <Poster path={item.title.posterPath} name={item.title.name} className="shadow-md" />
+    <article className="flex gap-3 py-3">
+      <Link to={titleUrl} className="group w-12 shrink-0" tabIndex={-1} aria-hidden>
+        <Poster path={item.title.posterPath} name={item.title.name} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -86,15 +90,15 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
           <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString('az-AZ')}
             className="ml-auto text-xs text-muted-foreground">{relativeTime(item.createdAt)}</time>
         </div>
-        <div className="mt-2.5 flex items-baseline gap-2">
-          <Link to={titleUrl} className="truncate text-lg leading-tight font-semibold hover:underline">{item.title.name}</Link>
-          {item.title.releaseYear && <span className="shrink-0 text-sm text-muted-foreground">{item.title.releaseYear}</span>}
+        <div className="mt-1 flex items-baseline gap-2">
+          <Link to={titleUrl} className="truncate text-sm font-semibold hover:underline">{item.title.name}</Link>
+          {item.title.releaseYear && <span className="shrink-0 text-xs text-muted-foreground">{item.title.releaseYear}</span>}
         </div>
         {hasRating && <Stars value={item.rating!} />}
-        {item.review && <div className="mt-2 line-clamp-3 text-sm leading-relaxed"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
+        {item.review && <div className="mt-1 line-clamp-3 text-sm"><SpoilerText text={item.review} spoiler={item.containsSpoilers} /></div>}
         {item.review && <Link to={`/reviews/${item.logId}`} className="mt-1 inline-block text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>}
 
-        <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted-foreground">
+        <div className="mt-auto flex items-center gap-4 pt-1.5 text-xs text-muted-foreground">
           <button type="button" onClick={() => setListsOpen(true)}
             className="-my-2 inline-flex min-h-9 items-center gap-1.5 rounded-md hover:text-foreground">
             <BookmarkPlus className="size-4" aria-hidden />{t('title.actions.addToList')}
@@ -115,23 +119,23 @@ function FeedItem({ item, percent }: { item: FeedItemDto; percent: number | null
 function Stars({ value }: { value: number }) {
   const { t } = useTranslation()
   return (
-    <div className="mt-1.5 flex items-center gap-1.5" role="img" aria-label={t('feed.ratingLabel', { value })}>
+    <div className="mt-0.5 flex items-center gap-1.5" role="img" aria-label={t('feed.ratingLabel', { value })}>
       <span className="flex gap-0.5" aria-hidden>
         {[1, 2, 3, 4, 5].map(n => {
           const fill = Math.max(0, Math.min(1, value - (n - 1)))
           return (
-            <span key={n} className="relative size-4">
-              <Star className="absolute inset-0 size-4 text-muted-foreground/40" />
+            <span key={n} className="relative size-3.5">
+              <Star className="absolute inset-0 size-3.5 text-muted-foreground/40" />
               {fill > 0 && (
                 <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                  <Star className="size-4 fill-brand text-brand" />
+                  <Star className="size-3.5 fill-brand text-brand" />
                 </span>
               )}
             </span>
           )
         })}
       </span>
-      <span className="text-sm font-medium text-brand tabular-nums" aria-hidden>{value}</span>
+      <span className="text-xs font-medium text-brand tabular-nums" aria-hidden>{value}</span>
     </div>
   )
 }
