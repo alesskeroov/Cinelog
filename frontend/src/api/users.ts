@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, DiaryPage, FeedPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto, UserStatsDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -8,6 +8,17 @@ export function useProfile(userName: string) {
   return useQuery<ProfileDto, ApiError>({
     queryKey: profileKey(userName),
     queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}`, { signal }),
+  })
+}
+
+/** Profilin "Fəaliyyət" tabı: istifadəçinin və izlədiklərinin son qeydləri. */
+export function useUserActivity(userName: string) {
+  return useInfiniteQuery<FeedPage, ApiError>({
+    queryKey: [...profileKey(userName), 'activity'],
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch(`/api/users/${encodeURIComponent(userName)}/activity?page=${pageParam}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
   })
 }
 
@@ -114,11 +125,12 @@ export function useUpdateAppearance(myUserName: string) {
   })
 }
 
-export function useUpdateProfile(myUserName: string) {
+export function useUpdateProfile() {
   const client = useQueryClient()
   return useMutation<void, ApiError, UpdateProfileRequest>({
     mutationFn: body => apiFetch('/api/me/profile', { method: 'PUT', json: body }),
-    onSuccess: () => client.invalidateQueries({ queryKey: profileKey(myUserName) }),
+    // Ad dəyişə bilər — köhnə və yeni adın bütün profil sorğuları yenilənsin
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
   })
 }
 
@@ -167,5 +179,32 @@ export function useUnblock() {
   return useMutation<void, ApiError, string>({
     mutationFn: userName => apiFetch(`/api/users/${encodeURIComponent(userName)}/block`, { method: 'DELETE' }),
     onSuccess: () => client.invalidateQueries(),   // profillər, uyğunluqlar, söhbətlər yenidən görünə bilər
+  })
+}
+
+/** Gündəlik: tarixli qeydlər, ən son izlənən yuxarıda (səhifə nömrəsi ilə). */
+export function useUserDiary(userName: string, page: number) {
+  return useQuery<DiaryPage, ApiError>({
+    // Qeyd əlavə olunanda/dəyişəndə profil sorğuları ilə birlikdə yenilənsin
+    queryKey: [...profileKey(userName), 'diary', page],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/diary?page=${page}`, { signal }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useUserStats(userName: string) {
+  return useQuery<UserStatsDto, ApiError>({
+    queryKey: [...profileKey(userName), 'stats'],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/stats`, { signal }),
+  })
+}
+
+/** Köhnə addan indiki ada (profil linki dəyişibsə yönləndirmək üçün). Yalnız profil tapılmayanda çağırılır. */
+export function useResolveUserName(userName: string, enabled: boolean) {
+  return useQuery<{ userName: string }, ApiError>({
+    queryKey: ['users', 'resolve', userName.toLowerCase()],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/resolve`, { signal }),
+    enabled,
+    retry: false,
   })
 }

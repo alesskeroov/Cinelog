@@ -3,13 +3,13 @@ import { apiFetch, type ApiError } from './client'
 import type { CreateListRequest, ListDetailsDto, ListSummaryPage, MyListOptionDto, UpdateListRequest } from './types'
 
 /** Bütün siyahı sorğuları 'lists' ilə başlayır ki, bir invalidasiya hamısını yeniləsin. */
-const LISTS = ['lists'] as const
+export const LISTS = ['lists'] as const
 export const listKey = (id: string) => [...LISTS, 'detail', id] as const
 
-export function useBrowseLists() {
+export function useBrowseLists(sort: 'popular' | 'recent' = 'popular') {
   return useInfiniteQuery<ListSummaryPage, ApiError>({
-    queryKey: [...LISTS, 'browse'],
-    queryFn: ({ pageParam, signal }) => apiFetch(`/api/lists?page=${pageParam}`, { signal }),
+    queryKey: [...LISTS, 'browse', sort],
+    queryFn: ({ pageParam, signal }) => apiFetch(`/api/lists?page=${pageParam}&sort=${sort}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: last => (last.hasMore ? last.page + 1 : undefined),
   })

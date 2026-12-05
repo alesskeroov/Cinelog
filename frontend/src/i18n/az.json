@@ -10,6 +10,18 @@
     "comingSoon": "Tezliklə",
     "comingSoonText": "Bu bölmə üzərində işləyirik."
   },
+  "language": {
+    "title": "Dil",
+    "hint": "İnterfeys dilini seç. Dəyişiklik dərhal tətbiq olunur.",
+    "label": "Dil"
+  },
+  "time": {
+    "now": "indi",
+    "minutes": "{{count}} dəq əvvəl",
+    "hours": "{{count}} saat əvvəl",
+    "yesterday": "dünən",
+    "days": "{{count}} gün əvvəl"
+  },
   "nav": {
     "main": "Əsas menyu",
     "bottom": "Alt menyu",
@@ -21,7 +33,67 @@
     "profileOf": "Profil",
     "home": "Lent",
     "lists": "Siyahılar",
-    "notifications": "Bildirişlər"
+    "reviews": "Rəylər",
+    "notifications": "Bildirişlər",
+    "tonight": "Bu gün nə izləyim?"
+  },
+  "tonight": {
+    "title": "Bu gün nə izləyim?",
+    "subWatchlist": "İzləyəcəklərindən biri seçilsin. İstəsən əvvəlcə daralt.",
+    "subFallback": "Sənin üçün seçdiyimiz filmlərdən biri çıxsın.",
+    "homeButton": "Bu gün nə izləyim?",
+    "spin": "Fırlat",
+    "wheelLabel": "Çarx: {{count}} film",
+    "type": "Növ",
+    "types": {
+      "all": "Hamısı",
+      "movie": "Film",
+      "tv": "Serial",
+      "anime": "Anime"
+    },
+    "anyDecade": "Bütün illər",
+    "rating": "Reytinq",
+    "anyRating": "İstənilən",
+    "ratingImdb": "IMDb {{value}}+",
+    "ratingCinelog": "Cinelog {{value}}★+",
+    "ratingImdbGroup": "IMDb",
+    "ratingCinelogGroup": "Cinelog istifadəçiləri",
+    "bannerCommunity": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə Cinelog-da yüksək qiymətləndirilən, sənin hələ izləmədiyin filmlərdən seçdik.",
+    "bannerMatches": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə sənə uyğun insanların ən çox bəyəndiyi, sənin hələ izləmədiyin filmlərdən seçdik.",
+    "bannerPopular": "İzləyəcəklər siyahında bu seçimə uyğun kifayət qədər film yoxdur, ona görə populyar filmlərdən seçdik.",
+    "discover": "Kəşf et →",
+    "count": "Çarxda {{count}} film var",
+    "countHint": "Ortadakı düyməyə bas, qalanını çarx həll etsin.",
+    "spinning": "Fırlanır…",
+    "spinningHint": "Gözlə, seçim edilir.",
+    "pick": "Bu günün seçimi",
+    "sources": {
+      "watchlist": "İzləyəcəklərindən",
+      "matches": "Uyğun insanlardan",
+      "popular": "Populyar",
+      "community": "Cinelog-da yüksək qiymətli"
+    },
+    "matchLine": "Sənə {{percent}}% uyğun {{count}} nəfər bəyənib",
+    "open": "Film səhifəsinə keç",
+    "addWatchlist": "+ İzləyəcəyəm",
+    "inWatchlist": "İzləyəcəklərimdədir ✓",
+    "another": "↻ Başqası",
+    "removed": "Bu dəfəlik çıxarılıb:",
+    "restore": "Hamısını qaytar",
+    "noneTitle": "Uyğun film tapılmadı",
+    "oneTitle": "Yalnız bir film qaldı",
+    "emptyHint": "Çarx üçün ən azı 2 film lazımdır. Filtrləri genişlət və ya izləyəcəklər siyahına film əlavə et.",
+    "newWheel": "↻ Yeni çarx",
+    "newWheelHint": "Bu filmlərin heç biri xoşuna gəlmir? Bunlar olmadan təzə çarx qurulsun.",
+    "allRemovedTitle": "Bu çarxdakı filmlərin hamısını çıxardın",
+    "allRemovedHint": "Yeni çarx qur — indiyə qədər göstərilən filmlər bir daha gəlməyəcək.",
+    "exhaustedTitle": "Bu seçimə uyğun yeni film qalmadı",
+    "exhaustedHint": "Uyğun filmlərin hamısı artıq göstərilib. Əvvəldən başla və ya filtrləri dəyiş.",
+    "startOver": "Əvvəldən başla",
+    "openOne": "{{name}} — səhifəsinə keç",
+    "movie": "Film",
+    "tv": "Serial",
+    "anime": "Anime"
   },
   "theme": {
     "toDark": "Qaranlıq tema",
@@ -32,7 +104,7 @@
   },
   "auth": {
     "loginTitle": "Xoş gəldin",
-    "loginSubtitle": "Film zövqünə uyğun insanları tap.",
+    "loginSubtitle": "Hesabına daxil ol və qaldığın yerdən davam et.",
     "registerTitle": "Hesab yarat",
     "registerSubtitle": "Bir neçə film qiymətləndir, uyğun insanları tap.",
     "login": "Email və ya istifadəçi adı",
@@ -55,8 +127,63 @@
       "passwordMin": "Parol ən azı 8 simvol olmalıdır.",
       "passwordMax": "Parol 128 simvoldan uzun ola bilməz.",
       "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
-      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
-    }
+      "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır.",
+      "passwordMismatch": "Parollar eyni deyil."
+    },
+    "panelFrame": "Kadr: {{name}} ({{year}})",
+    "goToSlide": "Slayd {{n}}",
+    "backHome": "Ana səhifə",
+    "showPassword": "Parolu göstər",
+    "hidePassword": "Parolu gizlət",
+    "slides": [
+      {
+        "title": "Qiymətləndir və yadda saxla",
+        "text": "İzlədiyin hər filmə ulduz ver, rəy yaz — gündəliyin özü formalaşır."
+      },
+      {
+        "title": "Eyni zövqdə dostlar tap",
+        "text": "Cinelog qiymətlərini müqayisə edir və sənə ən uyğun insanları faizlə göstərir."
+      },
+      {
+        "title": "Film göndər, söhbət et",
+        "text": "Sevdiyin filmi kart kimi paylaş — tanışlıq ortaq zövqdən başlayır."
+      },
+      {
+        "title": "Siyahılar və izləyəcəklər",
+        "text": "Öz siyahılarını yarat, sonra baxacağın filmləri bir yerdə topla."
+      },
+      {
+        "title": "Bu gün nə izləyim?",
+        "text": "Qərar verə bilmirsən? Çarxı fırlat, Cinelog sənin üçün seçsin."
+      }
+    ],
+    "rememberMe": "Məni xatırla",
+    "forgotLink": "Şifrəni unutdun?",
+    "or": "və ya",
+    "googleUnavailable": "Google ilə giriş hazırda əlçatan deyil.",
+    "checkEmailTitle": "Emailini yoxla",
+    "checkEmailSubtitle": "Hesabını aktivləşdirmək üçün bir addım qaldı.",
+    "checkEmailText": "Təsdiq linkini göndərdik:",
+    "unconfirmedText": "Emailin hələ təsdiqlənməyib. Təsdiq linki bu ünvana göndərilib:",
+    "checkSpam": "Məktub gəlmədisə, \"Spam\" qovluğuna da bax.",
+    "resend": "Linki yenidən göndər",
+    "resent": "Link yenidən göndərildi.",
+    "forgotTitle": "Şifrəni unutdun?",
+    "forgotSubtitle": "Emailini yaz, sənə yeni parol qoymaq üçün link göndərək.",
+    "forgotSubmit": "Link göndər",
+    "forgotSent": "Bu email qeydiyyatdadırsa, {{email}} ünvanına bərpa linki göndərdik. Link 1 saat etibarlıdır.",
+    "backToLogin": "Girişə qayıt",
+    "resetTitle": "Yeni parol",
+    "resetSubtitle": "Hesabın üçün yeni parol seç.",
+    "newPassword": "Yeni parol",
+    "confirmPassword": "Parolu təkrarla",
+    "resetSubmit": "Parolu yenilə",
+    "resetDone": "Parolun yeniləndi. İndi yeni parolla daxil ola bilərsən.",
+    "requestNewLink": "Yeni link istə",
+    "linkInvalid": "Link etibarsızdır və ya vaxtı keçib.",
+    "verifyTitle": "Email təsdiqi",
+    "verifying": "Emailin təsdiqlənir…",
+    "verifyFailed": "Email təsdiqlənmədi."
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
@@ -92,11 +219,7 @@
     "fewSharedHint": "Faiz ən azı 5 ortaq filmdən sonra görünür.",
     "sharedRatings": "Sən {{mine}} · {{name}} {{theirs}}",
     "favorites": "Ən sevdiyim 4 film",
-    "favoritesEmpty": "Hələ seçilməyib.",
-    "editFavorites": "Dəyiş",
-    "favoritesTitle": "Sevimli filmləri seç",
-    "favoritesHint": "Qiymətləndirdiyin filmlərdən 4-ə qədər seç. Sıra seçim sırasıdır.",
-    "favoritesNone": "Əvvəlcə bir neçə film qiymətləndir.",
+    "favoritesEmptyMine": "Sevimli filmlərini seçməyi unutma — Ayarlarda.",
     "save": "Yadda saxla",
     "cancel": "Ləğv et",
     "ratings": "Qiymətləndirdiyi filmlər",
@@ -111,17 +234,23 @@
     "tabs": {
       "overview": "Profil",
       "films": "Filmlər",
+      "diary": "Gündəlik",
       "reviews": "Rəylər",
-      "followers": "İzləyicilər",
+      "followers": "İzləyiciləri",
       "following": "İzlədikləri",
       "lists": "Siyahılar",
-      "watchlist": "İzləyəcəyəm"
+      "watchlist": "İzləyəcəyəm",
+      "likes": "Bəyəndikləri",
+      "stats": "Statistika",
+      "activity": "Fəaliyyət",
+      "network": "Şəbəkə"
     },
     "stats": {
       "films": "Film",
       "thisYear": "Bu il",
       "following": "İzlədikləri",
-      "followers": "İzləyicilər"
+      "followers": "İzləyicilər",
+      "lists": "Siyahı"
     },
     "recent": "Son qiymətləndirdikləri",
     "recentMine": "Son qiymətləndirdiklərim",
@@ -140,7 +269,40 @@
       "name": "Ad (A–Z)"
     },
     "listsEmpty": "Hələ siyahı yoxdur.",
-    "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur."
+    "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur.",
+    "likesEmpty": "Hələ bəyənilən film yoxdur.",
+    "diaryEmpty": "Gündəlik boşdur. Tarixlə qeyd etdiyin filmlər burada ay-ay görünəcək.",
+    "starsLabel": "{{value}} ulduz",
+    "recentActivity": "Son fəaliyyət",
+    "watched": "İzlədikləri",
+    "likedFilms": "Bəyəndiyi filmlər",
+    "watchlistHeading": "{{name}} bunlara baxmaq istəyir",
+    "watchlistHeadingMine": "Baxmaq istədiklərin",
+    "listsMine": "Siyahıların",
+    "newList": "Yeni siyahı yarat…",
+    "editList": "Siyahını redaktə et",
+    "diaryCols": {
+      "month": "Ay",
+      "day": "Gün",
+      "film": "Film",
+      "released": "Çıxış",
+      "rating": "Qiymət",
+      "like": "Bəyənmə",
+      "rewatch": "Təkrar"
+    },
+    "networkCols": {
+      "name": "Ad",
+      "watched": "Baxdığı",
+      "lists": "Siyahı",
+      "likes": "Bəyənmə"
+    },
+    "networkLine": "{{followers}} izləyici, {{following}} izlədiyi",
+    "activity": {
+      "watched": "izlədi",
+      "rated": "izlədi və qiymətləndirdi",
+      "reviewed": "izlədi və rəy yazdı"
+    },
+    "activityEmpty": "Hələ fəaliyyət yoxdur."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -256,7 +418,15 @@
       "signIn": "Qeyd etmək üçün daxil ol",
       "watchlistAdd": "İzləyəcəyəm",
       "watchlistRemove": "İzləyəcəklərimdədir",
-      "addToList": "Siyahıya əlavə et"
+      "like": "Bəyən",
+      "liked": "Bəyəndin",
+      "addToList": "Siyahıya əlavə et",
+      "addToLists": "Siyahılara əlavə et…",
+      "editReview": "Rəyini dəyiş…",
+      "reviewOrLog": "Rəy yaz və ya qeyd et…",
+      "unwatch": "İzlədim işarəsini sil",
+      "unwatchTitle": "İzlədim işarəsi silinsin?",
+      "unwatchText": "Bu filmə verdiyin qiymət, rəy və tarixlər də silinəcək. Geri qaytarmaq olmur."
     }
   },
   "log": {
@@ -279,7 +449,15 @@
     "pickStars": "Ulduz seç",
     "addReview": "Rəy əlavə et",
     "spoilerChip": "Spoiler",
-    "rewatchChip": "Yenidən baxış"
+    "rewatchChip": "Yenidən baxış",
+    "iWatched": "İzlədim…",
+    "editTitle": "Qeydi dəyiş",
+    "watchedOn": "İzləmə tarixi",
+    "watchedBefore": "Bunu əvvəl də izləmişəm",
+    "addReviewPlaceholder": "Rəy əlavə et…",
+    "containsSpoilers": "Rəydə spoiler var",
+    "like": "Bəyən",
+    "close": "Bağla"
   },
   "onboarding": {
     "title": "Bəyəndiyin filmləri qiymətləndir",
@@ -297,7 +475,12 @@
     "empty": "Hələ rəy yoxdur.",
     "spoiler": "Spoiler var · Göstər",
     "you": "Sən",
-    "more": "Daha çox"
+    "more": "Daha çox",
+    "reviewBy": "Rəy:",
+    "likeReview": "Rəyi bəyən",
+    "readMore": "daha çox",
+    "likedFilm": "Filmi bəyənib",
+    "rating": "{{value}} ulduz"
   },
   "messages": {
     "title": "Mesajlar",
@@ -319,7 +502,43 @@
     "start": "Mesaj yaz",
     "startTitle": "{{name}} ilə tanış ol",
     "startHint": "İlk mesaj sorğu kimi gedəcək. Cavab gələnə qədər 3 mesaj yaza bilərsən.",
-    "startPlaceholder": "Salam! ..."
+    "startPlaceholder": "Salam! ...",
+    "online": "onlayn",
+    "typing": "yazır…",
+    "match": "{{percent}}% uyğun",
+    "shared": "Ortaq:",
+    "today": "Bu gün",
+    "yesterday": "Dünən",
+    "unread": "{{count}} oxunmamış mesaj",
+    "status": {
+      "sent": "Göndərildi",
+      "delivered": "Çatdı",
+      "seen": "Görüldü"
+    },
+    "deleted": "Bu mesaj silindi",
+    "edited": "redaktə olunub",
+    "editing": "Redaktə edilir",
+    "cancelEdit": "Redaktəni ləğv et",
+    "actions": "Mesaj seçimləri",
+    "edit": "Redaktə et",
+    "delete": "Sil",
+    "deleteTitle": "Mesaj silinsin?",
+    "deleteText": "Mesaj hər iki tərəf üçün silinəcək. Bunu geri qaytarmaq olmaz.",
+    "newMessages": "Yeni mesaj",
+    "film": "Film",
+    "me": "Sən",
+    "shareFilm": "Film paylaş",
+    "pickerHint": "Qiymətləndirdiyin filmlərdən seç və ya axtar.",
+    "pickerSearch": "Film və ya serial axtar…",
+    "pickerMine": "Mənim qiymətlərim",
+    "pickerResults": "Axtarış nəticələri",
+    "pickerEmpty": "Heç nə tapılmadı.",
+    "selectedFilm": "Seçilmiş film",
+    "removeFilm": "Filmi çıxar",
+    "senderRating": "{{name}}: ★ {{rating}}",
+    "addWatchlist": "İzləyəcəyəm",
+    "inWatchlist": "İzləyəcəklərimdədir",
+    "openFilm": "Filmə bax"
   },
   "moderation": {
     "more": "Daha çox",
@@ -342,7 +561,35 @@
   },
   "settings": {
     "title": "Ayarlar",
+    "sections": "Ayarlar bölmələri",
+    "tabs": {
+      "profile": "Profil",
+      "avatar": "Şəkil",
+      "look": "Görünüş",
+      "privacy": "Gizlilik",
+      "password": "Parol",
+      "blocks": "Bloklananlar"
+    },
     "profile": "Profil",
+    "userName": "İstifadəçi adı",
+    "email": "E-poçt",
+    "gender": "Cins",
+    "genderHint": "Yalnız sən görürsən.",
+    "genders": {
+      "none": "Göstərmək istəmirəm",
+      "Male": "Kişi",
+      "Female": "Qadın",
+      "Other": "Digər"
+    },
+    "favorites": "Sevimli filmlər",
+    "favoritesHint": "Dəyişmək üçün plakata və ya boş yerə kliklə. Sıranı dəyişmək üçün plakatları sürüşdür.",
+    "favoritesAdd": "Sevimli film əlavə et",
+    "favoritesChange": "Sevimliləri dəyiş",
+    "favoritesRemove": "Sevimlilərdən çıxar",
+    "favoritesPickTitle": "Sevimli film seç",
+    "favoritesFilmName": "Filmin adı",
+    "favoritesSeries": "serial",
+    "favoritesNoResults": "Heç nə tapılmadı.",
     "name": "Ad",
     "bio": "Bio",
     "bioHint": "{{count}} / 300",
@@ -352,9 +599,17 @@
     "saved": "Yadda saxlanıldı.",
     "privacy": "Gizlilik",
     "appearance": "Görünüş",
+    "theme": {
+      "title": "Tema",
+      "hint": "Saytın işıqlı və ya qaranlıq görünüşünü seç. Dəyişiklik dərhal tətbiq olunur.",
+      "light": "İşıqlı",
+      "dark": "Qaranlıq"
+    },
     "password": "Parol",
     "currentPassword": "Hazırkı parol",
     "newPassword": "Yeni parol",
+    "confirmPassword": "Yeni parolun təkrarı",
+    "passwordMismatch": "Parollar uyğun gəlmir.",
     "changePassword": "Parolu dəyiş",
     "passwordChanged": "Parol dəyişdirildi.",
     "account": "Hesab",
@@ -372,6 +627,7 @@
       "hint": "Banner üçün qeyd etdiyin filmlərdən birinin kadrını, profilin üçün rəng seç. Kəşfdə kartın belə görünəcək.",
       "color": "Profil rəngi",
       "defaultColor": "Standart",
+      "noColor": "Rəngsiz (çərçivə yoxdur)",
       "banner": "Banner",
       "noBanner": "Bannersiz",
       "noFilms": "Banner seçmək üçün əvvəlcə bir neçə film qeyd et.",
@@ -394,7 +650,12 @@
   },
   "feed": {
     "title": "Lent",
-    "subtitle": "İzlədiyin insanların son qiymətləndirmələri və rəyləri.",
+    "welcome": "Xoş gəldin, {{name}}!",
+    "welcomeLine": "Xoş gəldin, <name>{{name}}</name>. Dostlarının son izlədikləri…",
+    "newFromFriends": "Dostlardan yeni",
+    "allActivity": "Bütün fəaliyyət",
+    "friendsReviews": "Dostlarının son rəyləri",
+    "subtitle": "Dostlarının son qiymətləndirmələri və rəyləri burada.",
     "rated": "qiymətləndirdi",
     "reviewed": "rəy yazdı",
     "rewatch": "yenidən baxdı",
@@ -414,30 +675,68 @@
     "next": "Növbəti filmlər"
   },
   "landing": {
-    "title": "Film zövqünə uyğun insanları tap",
-    "subtitle": "Filmləri və serialları qiymətləndir, Cinelog sənə zövqü sənə ən yaxın olan insanları göstərsin. Tanış ol, söhbət et, birlikdə yeni filmlər kəşf et.",
-    "register": "Qeydiyyatdan keç",
     "login": "Daxil ol",
-    "howTitle": "Necə işləyir?",
-    "step1": "Qiymətləndir",
-    "step1Text": "Bir neçə film və serialı ulduzla qiymətləndir. 5 film kifayətdir.",
-    "step2": "Uyğunluğu gör",
-    "step2Text": "Reytinqlərinə görə hər kəslə uyğunluq faizin hesablanır.",
-    "step3": "Tanış ol",
-    "step3Text": "Uyğun insanların profilinə bax, izlə və söhbətə başla.",
-    "cta": "Hazırsan? Bir dəqiqədə başla.",
-    "titleStart": "Film zövqünə",
-    "titleAccent": "uyğun insanları",
-    "titleEnd": "tap",
-    "tagline": "Qiymətləndir, uyğunluğunu gör, tanış ol.",
-    "demoTitle": "Özün sına",
-    "demoText": "Bu filmlərə ulduz ver: Cinelog uyğunluğu belə hesablayır.",
-    "demoProgress": "{{count}} / 3",
-    "demoSample": "Nümunə nəticə",
-    "demoMatch": "ən yüksək uyğunluq",
-    "demoHint": "Demo nümunədir. Qeydiyyatdan sonra real insanlarla uyğunluğunu görəcəksən.",
-    "demoCta": "Real uyğunluqlarını gör",
-    "sharedFilms": "{{count}} ortaq film"
+    "register": "Qeydiyyatdan keç",
+    "navRegister": "Qeydiyyat",
+    "navAbout": "Haqqımda",
+    "navHow": "Necə işləyir",
+    "navFaq": "Suallar",
+    "navMenu": "Menyu",
+    "eyebrow": "Zövqünə uyğun insanlar bu gün də burada",
+    "titleStart": "Eyni filmləri sevənlər",
+    "titleAccent": "danışmağa",
+    "titleEnd": "başlayır",
+    "subtitle": "Filmləri qiymətləndir — Cinelog sənə zövqcə ən yaxın insanları göstərsin. Sevdiyin filmi göndər, söhbət özü başlasın.",
+    "cta": "Pulsuz qoşul",
+    "chat": {
+      "name": "Fidan",
+      "active": "indi aktivdir",
+      "match": "92% uyğun",
+      "genre": "Elmi-fantastika",
+      "rating": "Fidan: 5",
+      "m1": "Bunu izləmisən? 🙌",
+      "m2": "Əlbəttə! Mən də 5 vermişəm",
+      "m3": "Sən «Interstellar»ı da sevərsən",
+      "m4": "Bu axşam baxıram, sağ ol ✨",
+      "input": "Mesaj yaz…"
+    },
+    "how": {
+      "kicker": "Necə işləyir",
+      "title": "Üç addım — və artıq kiminləsə danışırsan",
+      "step1": "Filmləri qiymətləndir",
+      "step1Text": "İzlədiyin film, serial və animelərə ulduz ver. Nə qədər çox, o qədər dəqiq.",
+      "step2": "Eyni zövqdə dostlar tap",
+      "step2Text": "Cinelog qiymətlərini müqayisə edir və zövqü sənə ən yaxın insanları uyğunluq faizi ilə göstərir.",
+      "step3": "Film göndər, söhbət et",
+      "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır."
+    },
+    "about": {
+      "kicker": "Haqqımda",
+      "title": "Cinelog-u bir tələbə qurur",
+      "hello": "👋 Salam!",
+      "p1": "Salam! Bu hissəni tezliklə öz sözlərimlə yazacağam.",
+      "p2": "Cinelog-u tək başıma, boş vaxtlarımda qururam. Hər rəy və təklif mənim üçün dəyərlidir.",
+      "favorites": "Sevimli filmlərim",
+      "github": "GitHub",
+      "contact": "Yaz mənə"
+    },
+    "faq": {
+      "kicker": "Suallar",
+      "title": "Bilmək istədiyin",
+      "q1": "Uyğunluq faizi necə hesablanır?",
+      "a1": "İkinizin də qiymətləndirdiyi filmlərə baxırıq: qiymətləriniz nə qədər yaxındırsa, faiz o qədər yüksək olur.",
+      "q2": "Pulsuzdur?",
+      "a2": "Bəli, Cinelog tamamilə pulsuzdur.",
+      "q3": "Neçə film qiymətləndirməliyəm?",
+      "a3": "Başlamaq üçün 5 film kifayətdir. Nə qədər çox qiymətləndirsən, uyğunluqlar o qədər dəqiq olur.",
+      "q4": "Mənə kim yaza bilər?",
+      "a4": "Səninlə ən azı 50% uyğun olan insanlar mesaj sorğusu göndərə bilər. Sən cavab verənə və ya bir-birinizi izləyənə qədər onlar ən çox 3 mesaj yaza bilər."
+    },
+    "closing": {
+      "title": "Sənin “92%”-in artıq buradadır",
+      "text": "Bir neçə filmi qiymətləndir və kimin səninlə eyni zövqdə olduğunu gör.",
+      "madeBy": "bir tələbə tərəfindən ❤ ilə"
+    }
   },
   "browse": {
     "title": "Kəşf et",
@@ -481,14 +780,72 @@
     "deleteBody": "\"{{name}}\" və içindəki qeydlər həmişəlik silinəcək.",
     "noItems": "Bu siyahıda hələ film yoxdur.",
     "notFound": "Siyahı tapılmadı.",
+    "page": {
+      "by": "Siyahı:",
+      "updated": "Yeniləndi: {{when}}",
+      "ago": {
+        "now": "indicə",
+        "minute": "{{count}} dəqiqə əvvəl",
+        "hour": "{{count}} saat əvvəl",
+        "day": "{{count}} gün əvvəl",
+        "week": "{{count}} həftə əvvəl",
+        "month": "{{count}} ay əvvəl",
+        "year": "{{count}} il əvvəl"
+      },
+      "decade": "Onillik",
+      "decadeValue": "{{decade}}-cı illər",
+      "genre": "Janr",
+      "sortBy": "Sırala",
+      "sorts": {
+        "listOrder": "Siyahı sırası",
+        "reverseOrder": "Tərs sıra",
+        "nameAsc": "Film adı",
+        "releaseNewest": "Ən yeni",
+        "releaseOldest": "Ən köhnə"
+      },
+      "seen": "İzlədiklərim",
+      "seenOptions": {
+        "all": "Hamısını göstər",
+        "hideWatched": "İzlədiklərimi gizlət",
+        "onlyWatched": "Yalnız izlədiklərim"
+      },
+      "noMatch": "Bu süzgəcə uyğun film yoxdur.",
+      "showing": "{{total}} filmdən {{shown}} göstərilir",
+      "like": "Bu siyahını bəyən?",
+      "liked": "Bəyəndin",
+      "likes": "Bəyənmələr",
+      "share": "Paylaş",
+      "link": "Siyahının linki",
+      "copy": "Linki kopyala",
+      "youWatched": "İzləmisən",
+      "watchedOf": "{{total}} filmdən {{watched}}"
+    },
     "editor": {
       "newTitle": "Yeni siyahı",
       "editTitle": "Siyahını redaktə et",
       "name": "Ad",
       "description": "Açıqlama",
-      "visibility": "Hamı görə bilsin (açıq siyahı)",
+      "visibility": "Kim görə bilər",
+      "public": "Hamı — açıq siyahı",
+      "private": "Yalnız sən — gizli siyahı",
       "films": "Filmlər",
-      "addFilm": "Film axtar və əlavə et…",
+      "add": "Əlavə et",
+      "addFilm": "Ada görə tap…",
+      "addNote": "Qeyd əlavə et",
+      "options": "Seçimlər",
+      "moveLeft": "Sola",
+      "moveRight": "Sağa",
+      "empty": "Hələ film yoxdur. Yuxarıdakı axtarışdan əlavə et.",
+      "viewList": "Siyahı görünüşü",
+      "viewGrid": "Plakat görünüşü",
+      "sortBy": "Sırala",
+      "sorts": {
+        "nameAsc": "Film adı (A–Z)",
+        "nameDesc": "Film adı (Z–A)",
+        "releaseNewest": "Buraxılış ili (ən yenisi əvvəl)",
+        "releaseOldest": "Buraxılış ili (ən köhnəsi əvvəl)",
+        "reverse": "Sıranı tərsinə çevir"
+      },
       "limitReached": "Siyahıda ən çox {{max}} film ola bilər.",
       "notePlaceholder": "Qeyd (istəyə görə)",
       "moveUp": "Yuxarı",
@@ -519,5 +876,59 @@
     "loadMore": "Daha çox",
     "seeAll": "Hamısına bax",
     "unreadCount": "{{count}} oxunmamış bildiriş"
+  },
+  "likes": {
+    "like": "Bəyən",
+    "unlike": "Bəyənməni geri al",
+    "signIn": "Bəyənmək üçün daxil ol",
+    "count_one": "{{count}} bəyənmə",
+    "count_other": "{{count}} bəyənmə"
+  },
+  "reviewPage": {
+    "by": "{{name}} tərəfindən rəy",
+    "rewatch": "Yenidən baxış",
+    "watchedOn": "{{date}} izləyib",
+    "open": "Rəyə bax"
+  },
+  "comments": {
+    "title_one": "{{count}} şərh",
+    "title_other": "{{count}} şərh",
+    "empty": "Hələ şərh yoxdur.",
+    "placeholder": "Şərh yaz…",
+    "post": "Göndər",
+    "delete": "Şərhi sil",
+    "more": "Daha çox şərh",
+    "signIn": "Şərh yazmaq üçün daxil ol"
+  },
+  "sort": {
+    "label": "Sırala",
+    "popular": "Populyar",
+    "recent": "Ən yeni"
+  },
+  "popularReviews": {
+    "title": "Populyar rəylər",
+    "period": "Dövr",
+    "empty": "Bu dövrdə rəy yoxdur.",
+    "periods": {
+      "week": "Bu həftə",
+      "month": "Bu ay",
+      "year": "Bu il",
+      "all": "Hamısı"
+    }
+  },
+  "stats": {
+    "empty": "Hələ qeyd yoxdur — statistika ilk qeyddən sonra görünəcək.",
+    "titles": "Başlıq",
+    "thisYear": "Bu il",
+    "logs": "Qeyd",
+    "reviews": "Rəy",
+    "likes": "Bəyənmə",
+    "average": "Orta qiymət",
+    "byYear": "İllər üzrə izləmələr",
+    "ratings": "Qiymətlər",
+    "genres": "Ən çox izlənən janrlar",
+    "decades": "Çıxış onillikləri",
+    "decade": "{{decade}}–{{end}}",
+    "types": "Növlər"
   }
 }

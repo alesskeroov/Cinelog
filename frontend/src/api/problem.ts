@@ -5,6 +5,8 @@ export type Problem = {
   title?: string
   detail?: string
   status?: number
+  /** Maşın üçün xəta kodu (məs. "email_not_confirmed"). */
+  code?: string
   errors?: Record<string, string[]>
 }
 
@@ -40,4 +42,9 @@ export function errorMessage(error: unknown, t: TFunction): string {
   }
   if (error instanceof TypeError) return t('errors.network')   // fetch şəbəkə xətası
   return t('errors.unknown')
+}
+
+/** Parol düzdür, amma email təsdiqlənməyib (403). */
+export function isEmailNotConfirmed(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403 && error.problem?.code === 'email_not_confirmed'
 }

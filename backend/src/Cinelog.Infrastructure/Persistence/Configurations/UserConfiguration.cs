@@ -19,6 +19,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.AvatarUrl).HasMaxLength(500);
         builder.Property(u => u.Link).HasMaxLength(User.LinkMaxLength);
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+        builder.Property(u => u.Gender).HasConversion<string>().HasMaxLength(20);
 
         builder.Property(u => u.IsDiscoverable).HasDefaultValue(true);
         builder.Property(u => u.AccentColor).HasMaxLength(20);
@@ -28,5 +29,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(u => u.UserName).IsUnique();
         builder.HasIndex(u => u.Email).IsUnique();
+
+        builder.Property(u => u.GoogleSubject).HasMaxLength(255);
+        builder.HasIndex(u => u.GoogleSubject).IsUnique().HasFilter("google_subject IS NOT NULL");
     }
 }

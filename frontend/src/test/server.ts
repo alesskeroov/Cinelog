@@ -16,9 +16,11 @@ export const server = setupServer(
   http.get('/api/feed', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/matches', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/titles/popular', () => HttpResponse.json([])),
+  http.get('/api/titles/onboarding', () => HttpResponse.json([])),
   http.get('/api/titles/now-playing', () => HttpResponse.json([])),
   http.get('/api/titles/discover', () => HttpResponse.json({ items: [], page: 1, hasMore: false })),
   http.get('/api/logs/me', () => HttpResponse.json([])),
   http.get('/api/me/watchlist/:titleId', () => HttpResponse.json({ inWatchlist: false })),
   http.get('/api/me/lists', () => HttpResponse.json([])),
+  http.get('/api/conversations/:id/match', () => HttpResponse.json({ percent: null, sharedCount: 0, titles: [] })),
 )

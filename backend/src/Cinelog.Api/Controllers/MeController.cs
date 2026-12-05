@@ -126,10 +126,14 @@ public sealed class MeController(UserService users, ConversationService conversa
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public Task<TonightDto> Tonight(
         [FromQuery] string type = "all", [FromQuery] int? genre = null, [FromQuery] int? decade = null,
+        [FromQuery] string? ratingSource = null, [FromQuery] decimal? minRating = null,
+        [FromQuery] string[]? exclude = null,
         CancellationToken ct = default)
     {
-        // Tanınmayan növ → validator-un tutması üçün mövcud olmayan enum dəyəri
+        // Tanınmayan növ/mənbə → validator-un tutması üçün mövcud olmayan enum dəyəri
         var parsed = Enum.TryParse<TonightType>(type, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : (TonightType)(-1);
-        return tonight.GetAsync(new TonightRequest(parsed, genre, decade), ct);
+        TonightRatingSource? source = ratingSource is null ? null
+            : Enum.TryParse<TonightRatingSource>(ratingSource, ignoreCase: true, out var s) && Enum.IsDefined(s) ? s : (TonightRatingSource)(-1);
+        return tonight.GetAsync(new TonightRequest(parsed, genre, decade, source, minRating, exclude), ct);
     }
 }

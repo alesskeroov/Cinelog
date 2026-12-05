@@ -7,7 +7,12 @@ export type AuthState = {
   status: AuthStatus
   user: UserDto | null
   login(request: LoginRequest): Promise<void>
-  register(request: RegisterRequest): Promise<void>
+  /** 'pending' → email təsdiqi gözlənilir (daxil olmayıb); 'signedIn' → dərhal daxil oldu. */
+  register(request: RegisterRequest): Promise<'pending' | 'signedIn'>
+  /** Google ID tokeni ilə giriş; true → yeni hesab yaradıldı. */
+  loginWithGoogle(idToken: string, rememberMe: boolean): Promise<boolean>
+  /** Emaildəki linkin tokeni: təsdiqləyir və daxil edir. */
+  confirmEmail(token: string): Promise<void>
   logout(): Promise<void>
   /** /api/auth/me-dən təzə məlumat (məs. profil şəkli dəyişəndə). */
   refreshUser(): Promise<void>

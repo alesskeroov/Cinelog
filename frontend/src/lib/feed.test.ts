@@ -5,7 +5,7 @@ import { mergeFeedItems, relativeTime } from './feed'
 
 const item = (logId: string, userName: string, titleNo: number, createdAt: string, extra: Partial<FeedItemDto> = {}): FeedItemDto => ({
   logId, user: { userName, displayName: userName, avatarUrl: null }, title: titleRef(titleNo, `T${titleNo}`),
-  rating: null, review: null, containsSpoilers: false, isRewatch: false, createdAt, ...extra,
+  rating: null, review: null, containsSpoilers: false, isRewatch: false, createdAt, likeCount: 0, likedByMe: false, ...extra,
 })
 
 describe('mergeFeedItems', () => {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -27,8 +27,28 @@ describe('SettingsPage', () => {
     await user.type(screen.getByLabelText('Link'), 'instagram.com/aysel')
     await user.click(screen.getByRole('button', { name: 'Profili yadda saxla' }))
 
-    await waitFor(() => expect(body).toEqual({ displayName: 'Aysel M.', bio: 'Köhnə bio', link: 'instagram.com/aysel' }))
+    await waitFor(() => expect(body).toEqual({ displayName: 'Aysel M.', bio: 'Köhnə bio', link: 'instagram.com/aysel', gender: null }))
     expect(await screen.findByText('Yadda saxlanıldı.')).toBeInTheDocument()
+  })
+
+  it('saves gender and shows email read-only', async () => {
+    let body: unknown
+    server.use(
+      http.get('/api/users/aysel', () => HttpResponse.json(profile({
+        userName: 'aysel', displayName: 'Aysel', isMe: true, email: 'aysel@example.com', gender: 'Female',
+      }))),
+      http.put('/api/me/profile', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+    const user = userEvent.setup()
+
+    const gender = await screen.findByLabelText('Cins')
+    await waitFor(() => expect(gender).toHaveValue('Female'))
+    expect(screen.getByLabelText('E-poçt')).toHaveAttribute('readonly')
+    await user.selectOptions(gender, 'Digər')
+    await user.click(screen.getByRole('button', { name: 'Profili yadda saxla' }))
+
+    await waitFor(() => expect(body).toMatchObject({ gender: 'Other' }))
   })
 
   it('shows server error for a bad link', async () => {
@@ -48,9 +68,9 @@ describe('SettingsPage', () => {
     let body: unknown
     serveMe()
     server.use(http.patch('/api/me/settings', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }))
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=privacy', { loggedIn: true })
 
-    const toggle = await screen.findByRole('checkbox', { name: 'Kəşfdə görün' })
+    const toggle = await screen.findByRole('switch', { name: 'Kəşfdə görün' })
     await waitFor(() => expect(toggle).toBeChecked())
     await userEvent.setup().click(toggle)
 
@@ -69,10 +89,19 @@ describe('SettingsPage', () => {
     renderApp('/settings', { loggedIn: true })
     const user = userEvent.setup()
 
+    await user.click(await screen.findByRole('tab', { name: 'Parol' }))
     await user.type(await screen.findByLabelText('Hazırkı parol'), 'Sehv1234')
     await user.type(screen.getByLabelText('Yeni parol'), 'YeniParol1')
+    await user.type(screen.getByLabelText('Yeni parolun təkrarı'), 'YeniParol2')
+    await user.click(screen.getByRole('button', { name: 'Parolu dəyiş' }))
+    expect(await screen.findByText('Parollar uyğun gəlmir.')).toBeInTheDocument()
+    expect(calls).toBe(0)   // uyğun gəlmirsə, sorğu getmir
+
+    await user.clear(screen.getByLabelText('Yeni parolun təkrarı'))
+    await user.type(screen.getByLabelText('Yeni parolun təkrarı'), 'YeniParol1')
     await user.click(screen.getByRole('button', { name: 'Parolu dəyiş' }))
     expect(await screen.findByText('Hazırkı parol səhvdir.')).toBeInTheDocument()
+    expect(screen.queryByText('Parollar uyğun gəlmir.')).not.toBeInTheDocument()
 
     await user.clear(screen.getByLabelText('Hazırkı parol'))
     await user.type(screen.getByLabelText('Hazırkı parol'), 'Duzgun123')
@@ -104,7 +133,7 @@ describe('SettingsPage', () => {
       })),
       http.put('/api/me/appearance', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
     )
-    renderApp('/settings', { loggedIn: true })
+    renderApp('/settings?tab=look', { loggedIn: true })
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Dune' }))
@@ -113,5 +142,67 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Yadda saxla' }))
 
     await waitFor(() => expect(body).toEqual({ bannerTitleId: 't1', accentColor: 'violet' }))
+  })
+
+  it('picks a favorite by searching its name', async () => {
+    let body: unknown
+    serveMe()
+    server.use(
+      http.get('/api/titles/search', () => HttpResponse.json([
+        { tmdbId: 438631, mediaType: 'Movie', name: 'Dune', releaseYear: 2021, posterPath: null },
+        { tmdbId: 841, mediaType: 'Movie', name: 'Dune', releaseYear: 1984, posterPath: null },
+      ])),
+      http.get('/api/titles/tmdb/:type/:tmdbId', ({ params }) => HttpResponse.json({
+        ...titleRef(9, 'Dune'), id: 'dune84', tmdbId: Number(params.tmdbId), releaseYear: 1984,
+      })),
+      http.put('/api/me/favorites', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await user.click((await screen.findAllByRole('button', { name: 'Sevimli film əlavə et' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Filmin adı'), 'dune')
+    await user.click(await within(dialog).findByRole('button', { name: /Dune.*1984/ }))
+
+    await waitFor(() => expect(body).toEqual({ titleIds: ['dune84'] }))
+  })
+
+  it('reorders favorites by dragging a poster', async () => {
+    let body: unknown
+    server.use(
+      http.get('/api/users/aysel', () => HttpResponse.json(profile({
+        userName: 'aysel', displayName: 'Aysel', isMe: true, isDiscoverable: true, isFollowing: null,
+        favorites: [titleRef(1), titleRef(2), titleRef(3)],
+      }))),
+      http.put('/api/me/favorites', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+
+    await screen.findByRole('button', { name: 'Sevimliləri dəyiş: Film 3' })
+    const slots = screen.getAllByTestId('favorite-slot')
+    const dataTransfer = { effectAllowed: '' }
+    fireEvent.dragStart(slots[2], { dataTransfer })
+    fireEvent.dragOver(slots[0], { dataTransfer })
+    fireEvent.drop(slots[0], { dataTransfer })
+
+    await waitFor(() => expect(body).toEqual({ titleIds: ['t3', 't1', 't2'] }))
+  })
+
+  it('removes a favorite with the × button', async () => {
+    let body: unknown
+    server.use(
+      http.get('/api/users/aysel', () => HttpResponse.json(profile({
+        userName: 'aysel', displayName: 'Aysel', isMe: true, isDiscoverable: true, isFollowing: null,
+        favorites: [titleRef(1), titleRef(2)],
+      }))),
+      http.put('/api/me/favorites', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }),
+    )
+    renderApp('/settings', { loggedIn: true })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Sevimlilərdən çıxar: Film 1' }))
+
+    await waitFor(() => expect(body).toEqual({ titleIds: ['t2'] }))
   })
 })

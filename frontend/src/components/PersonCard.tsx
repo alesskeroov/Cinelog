@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { ProfileLookDto, TitleRefDto, UserSummaryDto } from '@/api/types'
-import { accentColor } from '@/lib/accent'
+import { accentColor, showsAccent } from '@/lib/accent'
 import { Avatar } from './Avatar'
 import { Poster } from './Poster'
 
@@ -40,12 +40,14 @@ export function PersonCard({ user, percent, sharedCount, bio, ratedCount = 0, fo
       <Link to={`/u/${user.userName}`} aria-label={user.displayName} className="group flex items-center gap-4 py-4">
         <span className="relative shrink-0">
           <Avatar name={user.displayName} src={user.avatarUrl} className="size-12 text-lg" />
-          <span aria-hidden className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background" style={{ background: color }} />
+          {showsAccent(look?.accentColor) && (
+            <span aria-hidden className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background" style={{ background: color }} />
+          )}
         </span>
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold group-hover:underline">
-            {user.displayName} <span className="font-normal text-muted-foreground">@{user.userName}</span>
+            {user.displayName}
           </p>
           <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
             {stats.map(([value, label], i) => (

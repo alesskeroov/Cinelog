@@ -224,6 +224,66 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.ListComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("list_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_list_comments");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_list_comments_author_id");
+
+                    b.HasIndex("ListId", "CreatedAt")
+                        .HasDatabaseName("ix_list_comments_list_id_created_at");
+
+                    b.ToTable("list_comments", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.ListLike", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("ListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("list_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "ListId")
+                        .HasName("pk_list_likes");
+
+                    b.HasIndex("ListId")
+                        .HasDatabaseName("ix_list_likes_list_id");
+
+                    b.ToTable("list_likes", (string)null);
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.LogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -414,6 +474,12 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<bool>("IsPersistent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_persistent");
+
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
@@ -488,6 +554,66 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_reports_reporter_id");
 
                     b.ToTable("reports", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.ReviewComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("LogEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("log_entry_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_review_comments");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_review_comments_author_id");
+
+                    b.HasIndex("LogEntryId", "CreatedAt")
+                        .HasDatabaseName("ix_review_comments_log_entry_id_created_at");
+
+                    b.ToTable("review_comments", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.ReviewLike", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("LogEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("log_entry_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "LogEntryId")
+                        .HasName("pk_review_likes");
+
+                    b.HasIndex("LogEntryId")
+                        .HasDatabaseName("ix_review_likes_log_entry_id");
+
+                    b.ToTable("review_likes", (string)null);
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.Showtime", b =>
@@ -634,6 +760,32 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.ToTable("titles", (string)null);
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.TitleLike", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "TitleId")
+                        .HasName("pk_title_likes");
+
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_title_likes_title_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_title_likes_user_id_created_at");
+
+                    b.ToTable("title_likes", (string)null);
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -676,6 +828,20 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasColumnType("citext")
                         .HasColumnName("email");
 
+                    b.Property<DateTime?>("EmailConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_confirmed_at");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("gender");
+
+                    b.Property<string>("GoogleSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("google_subject");
+
                     b.Property<bool>("IsDiscoverable")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -713,6 +879,11 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasDatabaseName("ix_users_email");
+
+                    b.HasIndex("GoogleSubject")
+                        .IsUnique()
+                        .HasDatabaseName("ix_users_google_subject")
+                        .HasFilter("google_subject IS NOT NULL");
 
                     b.HasIndex("UserName")
                         .IsUnique()
@@ -805,6 +976,87 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_user_list_items_list_id_position");
 
                     b.ToTable("user_list_items", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserNameChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("OldUserName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("citext")
+                        .HasColumnName("old_user_name");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_name_changes");
+
+                    b.HasIndex("OldUserName")
+                        .HasDatabaseName("ix_user_name_changes_old_user_name");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_user_name_changes_user_id");
+
+                    b.ToTable("user_name_changes", (string)null);
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("purpose");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_tokens");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_tokens_token_hash");
+
+                    b.HasIndex("UserId", "Purpose")
+                        .HasDatabaseName("ix_user_tokens_user_id_purpose");
+
+                    b.ToTable("user_tokens", (string)null);
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.WatchlistItem", b =>
@@ -926,6 +1178,48 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.Navigation("Follower");
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.ListComment", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_list_comments_users_author_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.UserList", "List")
+                        .WithMany()
+                        .HasForeignKey("ListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_list_comments_user_lists_list_id");
+
+                    b.Navigation("Author");
+
+                    b.Navigation("List");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.ListLike", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.UserList", "List")
+                        .WithMany()
+                        .HasForeignKey("ListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_list_likes_user_lists_list_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_list_likes_users_user_id");
+
+                    b.Navigation("List");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.LogEntry", b =>
                 {
                     b.HasOne("Cinelog.Domain.Entities.Title", "Title")
@@ -1034,6 +1328,48 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_reports_users_reporter_id");
                 });
 
+            modelBuilder.Entity("Cinelog.Domain.Entities.ReviewComment", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_comments_users_author_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.LogEntry", "LogEntry")
+                        .WithMany()
+                        .HasForeignKey("LogEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_comments_log_entries_log_entry_id");
+
+                    b.Navigation("Author");
+
+                    b.Navigation("LogEntry");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.ReviewLike", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.LogEntry", "LogEntry")
+                        .WithMany()
+                        .HasForeignKey("LogEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_likes_log_entries_log_entry_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_likes_users_user_id");
+
+                    b.Navigation("LogEntry");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Cinelog.Domain.Entities.Showtime", b =>
                 {
                     b.HasOne("Cinelog.Domain.Entities.Cinema", "Cinema")
@@ -1053,6 +1389,27 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                     b.Navigation("Cinema");
 
                     b.Navigation("Title");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.TitleLike", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.Title", "Title")
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_title_likes_titles_title_id");
+
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_title_likes_users_user_id");
+
+                    b.Navigation("Title");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.User", b =>
@@ -1095,6 +1452,30 @@ namespace Cinelog.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_list_items_titles_title_id");
 
                     b.Navigation("Title");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserNameChange", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_name_changes_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Cinelog.Domain.Entities.UserToken", b =>
+                {
+                    b.HasOne("Cinelog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_tokens_users_user_id");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cinelog.Domain.Entities.WatchlistItem", b =>

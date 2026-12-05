@@ -736,6 +736,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/likes/titles/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    titleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LikeStatusDto"];
+                        "application/json": components["schemas"]["LikeStatusDto"];
+                        "text/json": components["schemas"]["LikeStatusDto"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    titleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    titleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/likes/reviews/{logId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    logId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    logId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/likes/lists/{listId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    listId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    listId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lists": {
         parameters: {
             query?: never;
@@ -747,6 +987,7 @@ export interface paths {
             parameters: {
                 query?: {
                     page?: number;
+                    sort?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1112,6 +1353,156 @@ export interface paths {
                         "application/json": components["schemas"]["ProblemDetails"];
                         "text/json": components["schemas"]["ProblemDetails"];
                     };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lists/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfCommentDto"];
+                        "application/json": components["schemas"]["PagedResultOfCommentDto"];
+                        "text/json": components["schemas"]["PagedResultOfCommentDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCommentRequest"];
+                    "text/json": components["schemas"]["CreateCommentRequest"];
+                    "application/*+json": components["schemas"]["CreateCommentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CommentDto"];
+                        "application/json": components["schemas"]["CommentDto"];
+                        "text/json": components["schemas"]["CommentDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lists/{id}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    commentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 /** @description Not Found */
                 404: {
@@ -1937,6 +2328,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                    genre?: number;
+                    decade?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TonightDto"];
+                        "application/json": components["schemas"]["TonightDto"];
+                        "text/json": components["schemas"]["TonightDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -2054,6 +2497,246 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    period?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfPopularReviewDto"];
+                        "application/json": components["schemas"]["PagedResultOfPopularReviewDto"];
+                        "text/json": components["schemas"]["PagedResultOfPopularReviewDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{logId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    logId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewDetailsDto"];
+                        "application/json": components["schemas"]["ReviewDetailsDto"];
+                        "text/json": components["schemas"]["ReviewDetailsDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{logId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    logId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfCommentDto"];
+                        "application/json": components["schemas"]["PagedResultOfCommentDto"];
+                        "text/json": components["schemas"]["PagedResultOfCommentDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    logId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCommentRequest"];
+                    "text/json": components["schemas"]["CreateCommentRequest"];
+                    "application/*+json": components["schemas"]["CreateCommentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CommentDto"];
+                        "application/json": components["schemas"]["CommentDto"];
+                        "text/json": components["schemas"]["CommentDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{logId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    logId: string;
+                    commentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2455,6 +3138,7 @@ export interface paths {
             parameters: {
                 query?: {
                     page?: number;
+                    sort?: string;
                 };
                 header?: never;
                 path: {
@@ -2676,6 +3360,58 @@ export interface paths {
                         "text/plain": components["schemas"]["PagedResultOfWatchlistEntryDto"];
                         "application/json": components["schemas"]["PagedResultOfWatchlistEntryDto"];
                         "text/json": components["schemas"]["PagedResultOfWatchlistEntryDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/likes/films": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfLikedTitleDto"];
+                        "application/json": components["schemas"]["PagedResultOfLikedTitleDto"];
+                        "text/json": components["schemas"]["PagedResultOfLikedTitleDto"];
                     };
                 };
                 /** @description Not Found */
@@ -2973,6 +3709,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{userName}/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfDiaryEntryDto"];
+                        "application/json": components["schemas"]["PagedResultOfDiaryEntryDto"];
+                        "text/json": components["schemas"]["PagedResultOfDiaryEntryDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserStatsDto"];
+                        "application/json": components["schemas"]["UserStatsDto"];
+                        "text/json": components["schemas"]["UserStatsDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserNameDto"];
+                        "application/json": components["schemas"]["UserNameDto"];
+                        "text/json": components["schemas"]["UserNameDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{userName}/reviews": {
         parameters: {
             query?: never;
@@ -3094,6 +3982,15 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        CommentDto: {
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["UserSummaryDto"];
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            canDelete: boolean;
+        };
         ConversationDto: {
             /** Format: uuid */
             id: string;
@@ -3128,6 +4025,9 @@ export interface components {
             /** Format: int32 */
             unreadNotifications: number;
         };
+        CreateCommentRequest: {
+            body: string;
+        };
         CreateListRequest: {
             name: string;
             description: null | string;
@@ -3159,6 +4059,18 @@ export interface components {
             role: null | string;
             profilePath: null | string;
         };
+        DiaryEntryDto: {
+            /** Format: uuid */
+            logId: string;
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: date */
+            watchedOn: string;
+            /** Format: double */
+            rating: null | number;
+            isRewatch: boolean;
+            hasReview: boolean;
+            liked?: boolean;
+        };
         EditMessageRequest: {
             body: string;
         };
@@ -3174,12 +4086,22 @@ export interface components {
             isRewatch: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
         };
         FollowUserDto: {
             user: components["schemas"]["UserSummaryDto"];
             bio: null | string;
             isFollowing: null | boolean;
+            watchedCount?: number;
+            listCount?: number;
+            likeCount?: number;
+            followers?: number;
+            following?: number;
         };
+        /** @enum {unknown} */
+        Gender: "Male" | "Female" | "Other" | null;
         GenreDto: {
             /** Format: int32 */
             id: number;
@@ -3192,6 +4114,14 @@ export interface components {
             rating: number;
             /** Format: int32 */
             votes: number;
+        };
+        LikedTitleDto: {
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: date-time */
+            likedAt: string;
+        };
+        LikeStatusDto: {
+            liked: boolean;
         };
         ListDetailsDto: {
             /** Format: uuid */
@@ -3208,12 +4138,17 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
         };
         ListItemDto: {
             /** Format: int32 */
             position: number;
             title: components["schemas"]["TitleRefDto"];
             note: null | string;
+            genreIds: number[];
+            watchedByMe: boolean;
         };
         ListItemInput: {
             /** Format: uuid */
@@ -3232,6 +4167,8 @@ export interface components {
             previewPosters: string[];
             /** Format: date-time */
             updatedAt: string;
+            /** Format: int32 */
+            likeCount: number;
         };
         LogDto: {
             /** Format: uuid */
@@ -3277,6 +4214,11 @@ export interface components {
         };
         /** @enum {unknown} */
         MediaType: "Movie" | "TvShow";
+        MediaTypeCountDto: {
+            type: string;
+            /** Format: int32 */
+            count: number;
+        };
         MessageDto: {
             /** Format: uuid */
             id: string;
@@ -3359,6 +4301,18 @@ export interface components {
             createdAt: string;
             isRead: boolean;
         };
+        PagedResultOfCommentDto: {
+            items: components["schemas"]["CommentDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfDiaryEntryDto: {
+            items: components["schemas"]["DiaryEntryDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
         PagedResultOfFeedItemDto: {
             items: components["schemas"]["FeedItemDto"][];
             /** Format: int32 */
@@ -3367,6 +4321,12 @@ export interface components {
         };
         PagedResultOfFollowUserDto: {
             items: components["schemas"]["FollowUserDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfLikedTitleDto: {
+            items: components["schemas"]["LikedTitleDto"][];
             /** Format: int32 */
             page: number;
             hasMore: boolean;
@@ -3385,6 +4345,12 @@ export interface components {
         };
         PagedResultOfNotificationDto: {
             items: components["schemas"]["NotificationDto"][];
+            /** Format: int32 */
+            page: number;
+            hasMore: boolean;
+        };
+        PagedResultOfPopularReviewDto: {
+            items: components["schemas"]["PopularReviewDto"][];
             /** Format: int32 */
             page: number;
             hasMore: boolean;
@@ -3418,6 +4384,21 @@ export interface components {
             /** Format: int32 */
             page: number;
             hasMore: boolean;
+        };
+        PopularReviewDto: {
+            /** Format: uuid */
+            logId: string;
+            user: components["schemas"]["UserSummaryDto"];
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            rating: null | number;
+            review: string;
+            containsSpoilers: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -3454,6 +4435,9 @@ export interface components {
              */
             thisYearCount: number;
             look?: null | components["schemas"]["ProfileLookDto"];
+            email?: null | string;
+            gender?: null | components["schemas"]["Gender"];
+            listCount?: number;
         };
         ProfileLookDto: {
             bannerPath: null | string;
@@ -3477,6 +4461,7 @@ export interface components {
             containsSpoilers: boolean;
             /** Format: date-time */
             loggedAt: string;
+            liked?: boolean;
         };
         RegisterRequest: {
             userName: string;
@@ -3485,6 +4470,27 @@ export interface components {
         };
         /** @enum {unknown} */
         ReportReason: "Spam" | "Harassment" | "FakeProfile" | "Other";
+        ReviewDetailsDto: {
+            /** Format: uuid */
+            logId: string;
+            user: components["schemas"]["UserSummaryDto"];
+            title: components["schemas"]["TitleRefDto"];
+            /** Format: double */
+            rating: null | number;
+            review: string;
+            containsSpoilers: boolean;
+            isRewatch: boolean;
+            /** Format: date */
+            watchedOn: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
+            isMine: boolean;
+        };
         ReviewDto: {
             /** Format: uuid */
             logId: string;
@@ -3495,6 +4501,12 @@ export interface components {
             containsSpoilers: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
+            authorLikedTitle: boolean;
+            /** Format: int32 */
+            commentCount: number;
         };
         SendMessageRequest: {
             body: null | string;
@@ -3516,6 +4528,12 @@ export interface components {
             body: null | string;
             /** Format: uuid */
             titleId?: null | string;
+        };
+        StatCountDto: {
+            /** Format: int32 */
+            key: number;
+            /** Format: int32 */
+            count: number;
         };
         TitleDetailsDto: {
             imdbId: null | string;
@@ -3564,6 +4582,8 @@ export interface components {
             /** Format: int32 */
             watchedCount: number;
             distribution: number[];
+            /** Format: int32 */
+            likeCount: number;
         };
         TitleSummaryDto: {
             /** Format: int32 */
@@ -3575,6 +4595,28 @@ export interface components {
             posterPath: null | string;
             /** Format: double */
             tmdbRating?: null | number;
+        };
+        TonightCandidateDto: {
+            /** Format: uuid */
+            titleId: null | string;
+            /** Format: int32 */
+            tmdbId: null | number;
+            mediaType: components["schemas"]["MediaType"];
+            isAnime: boolean;
+            name: string;
+            /** Format: int32 */
+            releaseYear: null | number;
+            posterPath: null | string;
+            genreIds: number[];
+            source: string;
+            /** Format: int32 */
+            matchPercent?: null | number;
+            /** Format: int32 */
+            likedByCount?: null | number;
+        };
+        TonightDto: {
+            source: string;
+            items: components["schemas"]["TonightCandidateDto"][];
         };
         UpdateAppearanceRequest: {
             /** Format: uuid */
@@ -3599,9 +4641,10 @@ export interface components {
             isRewatch: boolean;
         };
         UpdateProfileRequest: {
-            displayName: string;
+            userName: string;
             bio: null | string;
             link: null | string;
+            gender?: null | components["schemas"]["Gender"];
         };
         UpdateSettingsRequest: {
             isDiscoverable: boolean;
@@ -3615,6 +4658,9 @@ export interface components {
             avatarUrl: null | string;
             role: string;
         };
+        UserNameDto: {
+            userName: string;
+        };
         UserReviewDto: {
             /** Format: uuid */
             logId: string;
@@ -3625,6 +4671,9 @@ export interface components {
             containsSpoilers: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
         };
         UserSearchResultDto: {
             user: components["schemas"]["UserSummaryDto"];
@@ -3645,6 +4694,27 @@ export interface components {
             followers: number;
             look?: null | components["schemas"]["ProfileLookDto"];
             favorites?: null | components["schemas"]["TitleRefDto"][];
+        };
+        UserStatsDto: {
+            /** Format: int32 */
+            titleCount: number;
+            /** Format: int32 */
+            logCount: number;
+            /** Format: int32 */
+            reviewCount: number;
+            /** Format: int32 */
+            rewatchCount: number;
+            /** Format: int32 */
+            titleLikeCount: number;
+            /** Format: int32 */
+            thisYearCount: number;
+            /** Format: double */
+            averageRating: null | number;
+            ratingDistribution: number[];
+            byYear: components["schemas"]["StatCountDto"][];
+            byDecade: components["schemas"]["StatCountDto"][];
+            topGenres: components["schemas"]["StatCountDto"][];
+            byType: components["schemas"]["MediaTypeCountDto"][];
         };
         UserSummaryDto: {
             userName: string;

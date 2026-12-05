@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Backend ünvanı: standart 5080; ikinci nüsxə ilə yoxlamaq üçün API_TARGET=http://localhost:5081
+const api = process.env.API_TARGET ?? 'http://localhost:5080'
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -13,9 +16,9 @@ export default defineConfig({
     port: 5173,
     // Brauzer üçün frontend və API eyni mənbədir: refresh cookie və CORS problemsiz işləyir
     proxy: {
-      '/api': 'http://localhost:5080',
-      '/hubs': { target: 'http://localhost:5080', ws: true },   // SignalR (WebSocket)
-      '/uploads': 'http://localhost:5080',                       // yüklənmiş profil şəkilləri
+      '/api': api,
+      '/hubs': { target: api, ws: true },   // SignalR (WebSocket)
+      '/uploads': api,                       // yüklənmiş profil şəkilləri
     },
   },
   test: {

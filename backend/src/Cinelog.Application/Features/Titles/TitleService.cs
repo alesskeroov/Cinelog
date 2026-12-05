@@ -26,6 +26,10 @@ public sealed class TitleService(
 {
     private const int PopularMovieCount = 12;
     private const int PopularShowCount = 8;
+    private const int OnboardingCount = 20;
+    private const int CommunityCount = 8;
+    private const int CommunityMinRaters = 3;
+    private static readonly TimeSpan CommunityCacheDuration = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan SearchCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan PopularCacheDuration = TimeSpan.FromHours(6);
     private static readonly TimeSpan DetailsCacheDuration = TimeSpan.FromHours(24);
@@ -39,7 +43,7 @@ public sealed class TitleService(
         var query = request.Q.Trim();
 
         // "Inception" və "inception" eyni açardır
-        var result = await cache.GetOrCreateAsync($"titles:search:{query.ToLowerInvariant()}", async entry =>
+        var result = await cache.GetOrCreateAsync($"titles:search:{ContentLanguage.Tmdb}:{query.ToLowerInvariant()}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = SearchCacheDuration;
             var items = await tmdb.SearchAsync(query, ct);
@@ -50,7 +54,7 @@ public sealed class TitleService(
 
     public async Task<IReadOnlyList<TitleSummaryDto>> GetPopularAsync(CancellationToken ct)
     {
-        var result = await cache.GetOrCreateAsync("titles:popular", async entry =>
+        var result = await cache.GetOrCreateAsync($"titles:popular:{ContentLanguage.Tmdb}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = PopularCacheDuration;
             var movies = await tmdb.GetPopularAsync(MediaType.Movie, ct);
@@ -58,6 +62,73 @@ public sealed class TitleService(
             return Interleave(movies.Take(PopularMovieCount), shows.Take(PopularShowCount));
         });
         return result!;
+    }
+
+    /// <summary>
+    /// Onboarding üçün 20 başlıq. Məqsəd: yeni istifadəçinin reytinqləri başqaları ilə üst-üstə düşsün
+    /// (uyğunluq üçün ən azı 5 ortaq film lazımdır). TMDB-nin "indi populyar" siyahısı hər gün dəyişir,
+    /// ona görə əsas hissə sabitdir:
+    ///   1) Cinelog-da ən çox qiymətləndirilən başlıqlar (ən azı 3 nəfər) — başqaları artıq bunları qiymətləndirib;
+    ///   2) sabit "lövbər" başlıqlar — hamının tanıdığı, zövqə görə fikir ayrılan klassiklər;
+    ///   3) çatmayan yer TMDB populyar siyahısından doldurulur.
+    /// 1 və 2 növbə ilə düzülür, təkrarlar atılır.
+    /// </summary>
+    public async Task<IReadOnlyList<TitleSummaryDto>> GetOnboardingAsync(CancellationToken ct)
+    {
+        var community = await cache.GetOrCreateAsync("titles:onboarding:community", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = CommunityCacheDuration;
+            return await GetMostRatedAsync(ct);
+        }) ?? [];
+        var anchors = await cache.GetOrCreateAsync($"titles:onboarding:anchors:{ContentLanguage.Tmdb}", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
+            return await GetAnchorsAsync(ct);
+        }) ?? [];
+
+        var result = new List<TitleSummaryDto>();
+        var seen = new HashSet<(MediaType, int)>();
+        void Add(TitleSummaryDto t) { if (result.Count < OnboardingCount && seen.Add((t.MediaType, t.TmdbId))) result.Add(t); }
+
+        for (var i = 0; i < Math.Max(community.Count, anchors.Count); i++)
+        {
+            if (i < community.Count) Add(community[i]);
+            if (i < anchors.Count) Add(anchors[i]);
+        }
+        if (result.Count < OnboardingCount)
+            foreach (var t in await GetPopularAsync(ct)) Add(t);
+        return result;
+    }
+
+    /// <summary>Cinelog-da ən çox adamın qiymətləndirdiyi TMDB başlıqları (hər adam bir dəfə sayılır).</summary>
+    private async Task<IReadOnlyList<TitleSummaryDto>> GetMostRatedAsync(CancellationToken ct)
+    {
+        var top = await db.LogEntries.AsNoTracking()
+            .Where(l => l.Rating != null && l.Title.TmdbId != null)
+            .GroupBy(l => l.TitleId)
+            .Select(g => new { TitleId = g.Key, Raters = g.Select(l => l.UserId).Distinct().Count() })
+            .Where(x => x.Raters >= CommunityMinRaters)
+            .OrderByDescending(x => x.Raters).ThenBy(x => x.TitleId)
+            .Take(CommunityCount)
+            .ToListAsync(ct);
+        var ids = top.Select(x => x.TitleId).ToList();
+        var titles = await db.Titles.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct);
+        return top.Where(x => titles.ContainsKey(x.TitleId))
+            .Select(x => titles[x.TitleId])
+            .Select(t => new TitleSummaryDto(t.TmdbId!.Value, t.MediaType, t.Name, t.ReleaseYear, t.PosterPath, null))
+            .ToList();
+    }
+
+    /// <summary>Lövbər başlıqlar TMDB-dən (24 saat cache). TMDB-də tapılmayan atlanır.</summary>
+    private async Task<IReadOnlyList<TitleSummaryDto>> GetAnchorsAsync(CancellationToken ct)
+    {
+        var result = new List<TitleSummaryDto>();
+        foreach (var (mediaType, tmdbId) in OnboardingAnchors.All)
+        {
+            var d = await tmdb.GetDetailsAsync(tmdbId, mediaType, ct);
+            if (d is not null) result.Add(new TitleSummaryDto(d.TmdbId, d.MediaType, d.Name, d.ReleaseYear, d.PosterPath, null));
+        }
+        return result;
     }
 
     /// <summary>
@@ -69,7 +140,7 @@ public sealed class TitleService(
         await discoverValidator.ValidateAndThrowAsync(request, ct);
         var today = DateOnly.FromDateTime(Now);
 
-        var key = $"titles:discover:{request.MediaType}:{request.Genre}:{request.Year}:{request.Decade}:{request.MinRating}:{request.Sort}:{request.Page}:{today}";
+        var key = $"titles:discover:{ContentLanguage.Tmdb}:{request.MediaType}:{request.Genre}:{request.Year}:{request.Decade}:{request.MinRating}:{request.Sort}:{request.Page}:{today}";
         var result = await cache.GetOrCreateAsync(key, async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = DiscoverCacheDuration;
@@ -84,7 +155,7 @@ public sealed class TitleService(
     /// <summary>Lent üçün: hazırda kinoteatrlarda olan ən yeni filmlər (6 saat cache).</summary>
     public async Task<IReadOnlyList<TitleSummaryDto>> GetNowPlayingAsync(CancellationToken ct)
     {
-        var result = await cache.GetOrCreateAsync("titles:now-playing", async entry =>
+        var result = await cache.GetOrCreateAsync($"titles:now-playing:{ContentLanguage.Tmdb}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = PopularCacheDuration;
             var items = await tmdb.GetNowPlayingAsync(ct);
@@ -93,22 +164,29 @@ public sealed class TitleService(
         return result!;
     }
 
-    /// <summary>Mətni olan rəylər, yenidən köhnəyə (20-lik səhifələrlə).</summary>
-    public async Task<PagedResult<ReviewDto>> GetReviewsAsync(Guid titleId, int page, CancellationToken ct)
+    /// <summary>Mətni olan rəylər (20-lik səhifələrlə). popular = ən çox bəyənilən yuxarıda, əks halda yenidən köhnəyə.</summary>
+    public async Task<PagedResult<ReviewDto>> GetReviewsAsync(Guid titleId, int page, bool popular, CancellationToken ct)
     {
         page = Math.Max(1, page);
         const int pageSize = 20;
 
         var viewer = currentUser.Id;
-        var rows = await db.LogEntries.AsNoTracking()
+        var filtered = db.LogEntries.AsNoTracking()
             .Where(l => l.TitleId == titleId && l.Review != null)
             .Where(l => viewer == null || !db.Blocks.Any(b =>
-                (b.BlockerId == viewer && b.BlockedId == l.UserId) || (b.BlockerId == l.UserId && b.BlockedId == viewer)))
-            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+                (b.BlockerId == viewer && b.BlockedId == l.UserId) || (b.BlockerId == l.UserId && b.BlockedId == viewer)));
+        var ordered = popular
+            ? filtered.OrderByDescending(l => db.ReviewLikes.Count(x => x.LogEntryId == l.Id)).ThenByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            : filtered.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id);
+        var rows = await ordered
             .Skip((page - 1) * pageSize).Take(pageSize + 1)
             .Select(l => new ReviewDto(
                 l.Id, new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),
-                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt,
+                db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
+                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer),
+                db.TitleLikes.Any(x => x.TitleId == l.TitleId && x.UserId == l.UserId),
+                db.ReviewComments.Count(c => c.LogEntryId == l.Id)))
             .ToListAsync(ct);
 
         return new PagedResult<ReviewDto>(rows.Take(pageSize).ToList(), page, rows.Count > pageSize);
@@ -118,17 +196,19 @@ public sealed class TitleService(
     {
         var title = await db.Titles.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, ct)
             ?? throw new NotFoundException("Başlıq tapılmadı.");
-        return TitleDto.From(title);
+        return await LocalizeAsync(TitleDto.From(title), ct);
     }
 
     /// <summary>Başlıq bazadadırsa onu qaytarır; yoxdursa TMDB-dən gətirib yazır.</summary>
     public async Task<TitleDto> GetOrImportAsync(MediaType mediaType, int tmdbId, CancellationToken ct)
     {
         var existing = await FindByTmdbIdAsync(mediaType, tmdbId, ct);
-        if (existing is not null) return TitleDto.From(existing);
+        if (existing is not null) return await LocalizeAsync(TitleDto.From(existing), ct);
 
-        var details = await tmdb.GetDetailsAsync(tmdbId, mediaType, ct)
-            ?? throw new NotFoundException("Başlıq tapılmadı.");
+        TmdbTitleDetails? details;
+        using (ContentLanguage.UseDefault())   // bazaya həmişə ingiliscə yazılır
+            details = await tmdb.GetDetailsAsync(tmdbId, mediaType, ct);
+        if (details is null) throw new NotFoundException("Başlıq tapılmadı.");
 
         var title = Title.FromTmdb(
             details.TmdbId, details.MediaType, details.Name, details.OriginalName, details.Overview,
@@ -139,7 +219,7 @@ public sealed class TitleService(
         try
         {
             await db.SaveChangesAsync(ct);
-            return TitleDto.From(title);
+            return await LocalizeAsync(TitleDto.From(title), ct);
         }
         catch (DbUpdateException)
         {
@@ -148,7 +228,7 @@ public sealed class TitleService(
             db.Titles.Entry(title).State = EntityState.Detached;
             var winner = await FindByTmdbIdAsync(mediaType, tmdbId, ct);
             if (winner is null) throw;   // başqa səbəbdən xəta — gizlətmirik
-            return TitleDto.From(winner);
+            return await LocalizeAsync(TitleDto.From(winner), ct);
         }
     }
 
@@ -169,7 +249,9 @@ public sealed class TitleService(
 
         foreach (var title in batch)
         {
-            var details = await tmdb.GetDetailsAsync(title.TmdbId!.Value, title.MediaType, ct);
+            TmdbTitleDetails? details;
+            using (ContentLanguage.UseDefault())
+                details = await tmdb.GetDetailsAsync(title.TmdbId!.Value, title.MediaType, ct);
             if (details?.GenreIds is { Count: > 0 } genres) title.SetGenres(genres);
         }
         await db.SaveChangesAsync(ct);
@@ -191,11 +273,22 @@ public sealed class TitleService(
 
         // Əl ilə əlavə olunmuş (TMDB-də olmayan) başlıq
         if (title.TmdbId is not { } tmdbId) return TitleDetailsDto.Empty;
+        return await GetDetailsByTmdbAsync(title.MediaType, tmdbId, ct);
+    }
 
-        var result = await cache.GetOrCreateAsync($"titles:details:{title.MediaType}:{tmdbId}", async entry =>
+    /// <summary>
+    /// IMDb reytinqi TMDB id ilə (başlıq bazada olmaya bilər). Film səhifəsi ilə eyni 24 saatlıq cache-i işlədir.
+    /// Bilinmirsə (IMDb id yoxdur, OMDb açarı yoxdur, servis cavab vermədi) null.
+    /// </summary>
+    public async Task<ImdbRatingDto?> GetImdbRatingAsync(MediaType mediaType, int tmdbId, CancellationToken ct) =>
+        (await GetDetailsByTmdbAsync(mediaType, tmdbId, ct)).Imdb;
+
+    private async Task<TitleDetailsDto> GetDetailsByTmdbAsync(MediaType mediaType, int tmdbId, CancellationToken ct)
+    {
+        var result = await cache.GetOrCreateAsync($"titles:details:{ContentLanguage.Tmdb}:{mediaType}:{tmdbId}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
-            var extras = await tmdb.GetExtrasAsync(tmdbId, title.MediaType, ct);
+            var extras = await tmdb.GetExtrasAsync(tmdbId, mediaType, ct);
             if (extras is null) return TitleDetailsDto.Empty;
 
             var rating = extras.ImdbId is null ? null : await imdb.GetRatingAsync(extras.ImdbId, ct);
@@ -237,13 +330,41 @@ public sealed class TitleService(
         foreach (var r in ratings) distribution[(int)(r * 2) - 1]++;   // 0.5 → 0-cı xana, 5 → 9-cu
 
         decimal? average = ratings.Count == 0 ? null : Math.Round(ratings.Average(), 1);
-        return new TitleStatsDto(average, ratings.Count, watchedCount, distribution);
+        var likeCount = await db.TitleLikes.CountAsync(l => l.TitleId == id, ct);
+        return new TitleStatsDto(average, ratings.Count, watchedCount, distribution, likeCount);
     }
 
     private static CreditDto ToCreditDto(TmdbCredit c) => new(c.PersonId, c.Name, c.Role, c.ProfilePath);
 
     private Task<Title?> FindByTmdbIdAsync(MediaType mediaType, int tmdbId, CancellationToken ct) =>
         db.Titles.AsNoTracking().FirstOrDefaultAsync(t => t.TmdbId == tmdbId && t.MediaType == mediaType, ct);
+
+    /// <summary>
+    /// Film səhifəsi üçün: bazadakı ingiliscə ad və təsvir sorğunun dilindəki (məs. rusca) variantla əvəz olunur.
+    /// TMDB-də tərcümə yoxdursa və ya TMDB cavab vermirsə, ingiliscə qalır. 24 saat cache.
+    /// </summary>
+    private async Task<TitleDto> LocalizeAsync(TitleDto dto, CancellationToken ct)
+    {
+        if (ContentLanguage.IsDefault || dto.TmdbId is not { } tmdbId) return dto;
+        try
+        {
+            var localized = await cache.GetOrCreateAsync($"titles:localized:{ContentLanguage.Tmdb}:{dto.MediaType}:{tmdbId}", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
+                return await tmdb.GetDetailsAsync(tmdbId, dto.MediaType, ct);
+            });
+            if (localized is null) return dto;
+            return dto with
+            {
+                Name = string.IsNullOrWhiteSpace(localized.Name) ? dto.Name : localized.Name,
+                Overview = string.IsNullOrWhiteSpace(localized.Overview) ? dto.Overview : localized.Overview,
+            };
+        }
+        catch (TmdbUnavailableException)
+        {
+            return dto;   // tərcümə vacib deyil — səhifə ingiliscə açılsın
+        }
+    }
 
     private static TitleSummaryDto ToSummary(TmdbSearchItem i) =>
         new(i.TmdbId, i.MediaType, i.Name, i.ReleaseYear, i.PosterPath, i.VoteAverage);

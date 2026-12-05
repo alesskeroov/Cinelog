@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useMyLogs } from '@/api/logs'
 import { errorMessage } from '@/api/problem'
-import { usePopularTitles } from '@/api/titles'
+import { useOnboardingTitles } from '@/api/titles'
 import type { MyLogDto, TitleSummaryDto } from '@/api/types'
 import { ErrorState } from '@/components/ErrorState'
 import { OnboardingCard } from '@/components/OnboardingCard'
@@ -12,7 +12,7 @@ import { cardKey, ONBOARDING_MIN_RATINGS, useOnboardingRatings } from '@/onboard
 
 export function OnboardingPage() {
   const { t } = useTranslation()
-  const popular = usePopularTitles()
+  const popular = useOnboardingTitles()
   const myLogs = useMyLogs()
 
   if (popular.isError) return <ErrorState message={errorMessage(popular.error, t)} />

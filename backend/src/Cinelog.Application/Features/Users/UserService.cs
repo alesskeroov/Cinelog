@@ -33,6 +33,7 @@ public sealed class UserService(
     private const int SearchLimit = 20;
     private const int FollowPageSize = 30;
     private const int ReviewsPageSize = 20;
+    private const int DiaryPageSize = 50;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -52,6 +53,8 @@ public sealed class UserService(
             .Where(l => l.UserId == user.Id && l.Rating != null && l.CreatedAt >= yearStart)
             .Select(l => l.TitleId).Distinct().CountAsync(ct);
         var followers = await db.Follows.CountAsync(f => f.FolloweeId == user.Id, ct);
+        // Sahibi gizli siyahılarını da sayır, başqaları yalnız açıqları
+        var listCount = await db.UserLists.CountAsync(l => l.OwnerId == user.Id && (isMe || l.IsPublic), ct);
         var following = await db.Follows.CountAsync(f => f.FollowerId == user.Id, ct);
         var favorites = await db.FavoriteTitles.AsNoTracking()
             .Where(f => f.UserId == user.Id).OrderBy(f => f.Position)
@@ -93,7 +96,8 @@ public sealed class UserService(
 
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
-            user.Link, thisYear, look);
+            user.Link, thisYear, look,
+            isMe ? user.Email : null, isMe ? user.Gender : null, listCount);
     }
 
     /// <summary>
@@ -167,7 +171,8 @@ public sealed class UserService(
             .Select(l => new RatedTitleDto(
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear,
                     l.Title.BackdropPath),
-                l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt,
+                db.TitleLikes.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId)))
             .ToListAsync(ct);
 
         return new PagedResult<RatedTitleDto>(rows.Take(RatingsPageSize).ToList(), page, rows.Count > RatingsPageSize);
@@ -191,7 +196,12 @@ public sealed class UserService(
             .Skip((page - 1) * FollowPageSize).Take(FollowPageSize + 1)
             .Select(u => new FollowUserDto(
                 new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), u.Bio,
-                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id)))
+                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id),
+                db.LogEntries.Where(l => l.UserId == u.Id).Select(l => l.TitleId).Distinct().Count(),
+                db.UserLists.Count(l => l.OwnerId == u.Id && l.IsPublic),
+                db.TitleLikes.Count(x => x.UserId == u.Id),
+                db.Follows.Count(f => f.FolloweeId == u.Id),
+                db.Follows.Count(f => f.FollowerId == u.Id)))
             .ToListAsync(ct);
 
         return new PagedResult<FollowUserDto>(rows.Take(FollowPageSize).ToList(), page, rows.Count > FollowPageSize);
@@ -202,22 +212,115 @@ public sealed class UserService(
     {
         page = Math.Max(1, page);
         var user = await FindVisibleUserAsync(userName, ct);
+        var viewer = currentUser.Id;
         var rows = await db.LogEntries.AsNoTracking()
             .Where(l => l.UserId == user.Id && l.Review != null)
             .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
             .Skip((page - 1) * ReviewsPageSize).Take(ReviewsPageSize + 1)
             .Select(l => new UserReviewDto(l.Id,
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
-                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt,
+                db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
+                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer)))
             .ToListAsync(ct);
         return new PagedResult<UserReviewDto>(rows.Take(ReviewsPageSize).ToList(), page, rows.Count > ReviewsPageSize);
+    }
+
+    /// <summary>Gündəlik: yalnız tarixli qeydlər, ən son izlənən yuxarıda (Letterboxd "Diary").</summary>
+    public async Task<PagedResult<DiaryEntryDto>> GetDiaryAsync(string userName, int page, CancellationToken ct)
+    {
+        page = Math.Max(1, page);
+        var user = await FindVisibleUserAsync(userName, ct);
+        var rows = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id && l.WatchedOn != null)
+            .OrderByDescending(l => l.WatchedOn).ThenByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Skip((page - 1) * DiaryPageSize).Take(DiaryPageSize + 1)
+            .Select(l => new DiaryEntryDto(l.Id,
+                new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
+                l.WatchedOn!.Value, l.Rating, l.IsRewatch, l.Review != null,
+                db.TitleLikes.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId)))
+            .ToListAsync(ct);
+        return new PagedResult<DiaryEntryDto>(rows.Take(DiaryPageSize).ToList(), page, rows.Count > DiaryPageSize);
+    }
+
+    /// <summary>Profil statistikası (Letterboxd "Stats"). İstifadəçinin qeydləri yaddaşda hesablanır — bir nəfər üçün bu, bir neçə min sətirdir.</summary>
+    public async Task<UserStatsDto> GetStatsAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindVisibleUserAsync(userName, ct);
+        var logs = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id)
+            .Select(l => new
+            {
+                l.TitleId, l.WatchedOn, l.CreatedAt, l.Rating, HasReview = l.Review != null, l.IsRewatch,
+                l.Title.GenreIds, l.Title.MediaType, l.Title.IsAnime, l.Title.ReleaseYear,
+            })
+            .ToListAsync(ct);
+        var likeCount = await db.TitleLikes.CountAsync(l => l.UserId == user.Id, ct);
+
+        int WatchYear(DateOnly? watchedOn, DateTime createdAt) => watchedOn?.Year ?? createdAt.Year;
+
+        // Hər başlıq bir dəfə: ən son qeydi (qiymət üçün də ən son qiymət sayılır, TitleStats-dakı kimi)
+        var titles = logs.GroupBy(l => l.TitleId).Select(g => g.OrderByDescending(l => l.CreatedAt).First()).ToList();
+        var latestRatings = logs.Where(l => l.Rating != null).GroupBy(l => l.TitleId)
+            .Select(g => g.OrderByDescending(l => l.CreatedAt).First().Rating!.Value).ToList();
+
+        var distribution = new int[10];
+        foreach (var r in latestRatings) distribution[(int)(r * 2) - 1]++;
+
+        var thisYear = Now.Year;
+        static List<StatCountDto> Count(IEnumerable<int> keys) =>
+            keys.GroupBy(k => k).Select(g => new StatCountDto(g.Key, g.Count())).ToList();
+
+        return new UserStatsDto(
+            TitleCount: titles.Count,
+            LogCount: logs.Count,
+            ReviewCount: logs.Count(l => l.HasReview),
+            RewatchCount: logs.Count(l => l.IsRewatch),
+            TitleLikeCount: likeCount,
+            ThisYearCount: logs.Where(l => WatchYear(l.WatchedOn, l.CreatedAt) == thisYear).Select(l => l.TitleId).Distinct().Count(),
+            AverageRating: latestRatings.Count == 0 ? null : Math.Round(latestRatings.Average(), 2),
+            RatingDistribution: distribution,
+            ByYear: Count(logs.Select(l => WatchYear(l.WatchedOn, l.CreatedAt))).OrderBy(x => x.Key).ToList(),
+            ByDecade: Count(titles.Where(t => t.ReleaseYear != null).Select(t => t.ReleaseYear!.Value / 10 * 10)).OrderBy(x => x.Key).ToList(),
+            TopGenres: Count(titles.SelectMany(t => t.GenreIds)).OrderByDescending(x => x.Count).ThenBy(x => x.Key).Take(10).ToList(),
+            ByType: titles.GroupBy(t => t.IsAnime ? "Anime" : t.MediaType.ToString())
+                .Select(g => new MediaTypeCountDto(g.Key, g.Count())).OrderByDescending(x => x.Count).ToList());
+    }
+
+    /// <summary>
+    /// Linkdəki adın indiki forması: belə istifadəçi varsa — onun adı; yoxdursa, bu ad kiminsə köhnə adıdırsa — həmin
+    /// adamın indiki adı (ən son dəyişiklik). Heç biri deyilsə — 404.
+    /// </summary>
+    public async Task<UserNameDto> ResolveUserNameAsync(string userName, CancellationToken ct)
+    {
+        var current = await db.Users.Where(u => u.UserName == userName).Select(u => u.UserName).FirstOrDefaultAsync(ct)
+            ?? await db.UserNameChanges.Where(c => c.OldUserName == userName)
+                .OrderByDescending(c => c.ChangedAt).Select(c => c.User.UserName).FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException("İstifadəçi tapılmadı.");
+        return new UserNameDto(current);
     }
 
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
-        user.UpdateProfile(request.DisplayName ?? string.Empty, request.Bio, request.Link);   // səhv → DomainException → 400
-        await db.SaveChangesAsync(ct);
+        var newName = (request.UserName ?? string.Empty).Trim();
+        // citext: böyük/kiçik hərf fərqi yoxdur — öz adının hərflərini dəyişmək olar, başqasının adını götürmək olmaz
+        if (await db.Users.AnyAsync(u => u.UserName == newName && u.Id != user.Id, ct))
+            throw new ConflictException("Bu istifadəçi adı artıq tutulub.");
+        var oldName = user.UserName;
+        user.UpdateProfile(newName, request.Bio, request.Link, request.Gender);   // səhv → DomainException → 400
+        if (!string.Equals(oldName, user.UserName, StringComparison.OrdinalIgnoreCase))
+        {
+            // Köhnə link yeni ada yönləndirsin; öz köhnə adına qayıdırsa, həmin qeyd artıq lazım deyil
+            db.UserNameChanges.Add(UserNameChange.Create(user.Id, oldName, Now));
+            await db.UserNameChanges.Where(c => c.UserId == user.Id && c.OldUserName == user.UserName).ExecuteDeleteAsync(ct);
+        }
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException)
+        {
+            // Eyni anda başqası bu adı götürdü (unikal indeks)
+            throw new ConflictException("Bu istifadəçi adı artıq tutulub.");
+        }
     }
 
     /// <summary>Parolu dəyişir (hazırkı parol düzgün olmalıdır). Digər cihazlardakı sessiyalar açıq qalır.</summary>
@@ -310,11 +413,10 @@ public sealed class UserService(
         await favoritesValidator.ValidateAndThrowAsync(request, ct);
         var me = currentUser.RequiredId;
 
-        var loggedCount = await db.LogEntries
-            .Where(l => l.UserId == me && request.TitleIds.Contains(l.TitleId))
-            .Select(l => l.TitleId).Distinct().CountAsync(ct);
-        if (loggedCount != request.TitleIds.Count)
-            throw new ValidationException([new ValidationFailure("titleIds", "Yalnız qiymətləndirdiyin filmləri seçə bilərsən.")]);
+        // Letterboxd kimi istənilən film seçilə bilər (qiymətləndirmək şərt deyil) — yalnız bazada olmalıdır
+        var existing = await db.Titles.Where(t => request.TitleIds.Contains(t.Id)).CountAsync(ct);
+        if (existing != request.TitleIds.Count)
+            throw new ValidationException([new ValidationFailure("titleIds", "Film tapılmadı.")]);
 
         // Köhnələri dərhal silirik: eyni (user, position) açarı ilə yenisini əlavə etmək üçün
         await db.FavoriteTitles.Where(f => f.UserId == me).ExecuteDeleteAsync(ct);

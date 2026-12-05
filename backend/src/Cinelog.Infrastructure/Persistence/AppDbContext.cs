@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Cinema> Cinemas => Set<Cinema>();
     public DbSet<Showtime> Showtimes => Set<Showtime>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<UserToken> UserTokens => Set<UserToken>();
     public DbSet<FavoriteTitle> FavoriteTitles => Set<FavoriteTitle>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<Message> Messages => Set<Message>();
@@ -23,6 +24,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<UserList> UserLists => Set<UserList>();
     public DbSet<UserListItem> UserListItems => Set<UserListItem>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<TitleLike> TitleLikes => Set<TitleLike>();
+    public DbSet<ReviewLike> ReviewLikes => Set<ReviewLike>();
+    public DbSet<ListLike> ListLikes => Set<ListLike>();
+    public DbSet<ReviewComment> ReviewComments => Set<ReviewComment>();
+    public DbSet<ListComment> ListComments => Set<ListComment>();
+    public DbSet<UserNameChange> UserNameChanges => Set<UserNameChange>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

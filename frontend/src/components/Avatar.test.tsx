@@ -8,9 +8,9 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Aysel' })).toHaveAttribute('src', '/uploads/avatars/a.webp')
   })
 
-  it('falls back to the initial', () => {
+  it('falls back to the silhouette placeholder', () => {
     const { container } = render(<Avatar name="aysel" />)
     expect(container.querySelector('img')).toBeNull()
-    expect(screen.getByText('A')).toBeInTheDocument()
+    expect(screen.getByTestId('avatar-placeholder')).toBeInTheDocument()
   })
 })

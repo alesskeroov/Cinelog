@@ -16,7 +16,15 @@ export const ACCENTS = {
 export type AccentKey = keyof typeof ACCENTS
 export const ACCENT_KEYS = Object.keys(ACCENTS) as AccentKey[]
 
-/** Seçilməyibsə və ya tanınmırsa — tətbiqin öz brand rəngi. */
+/** İstifadəçi rəng istəmir: avatar çərçivəsi/nöqtəsi gizlənir, banner fonu brand rəngində qalır. */
+export const NO_ACCENT = 'none'
+
+/** Avatarın ətrafında rəngli çərçivə göstərilsinmi. */
+export function showsAccent(key: string | null | undefined): boolean {
+  return key !== NO_ACCENT
+}
+
+/** Seçilməyibsə, "none"dursa və ya tanınmırsa — tətbiqin öz brand rəngi. */
 export function accentColor(key: string | null | undefined): string {
   return key && key in ACCENTS ? ACCENTS[key as AccentKey] : 'var(--brand)'
 }

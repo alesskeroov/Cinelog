@@ -10,16 +10,17 @@ public sealed record CreateListRequest(string Name, string? Description, bool Is
 /// <summary>Tam yeniləmə. Version — redaktor açılanda oxunan dəyər; arada dəyişibsə 409.</summary>
 public sealed record UpdateListRequest(string Name, string? Description, bool IsPublic, IReadOnlyList<ListItemInput> Items, int Version);
 
-public sealed record ListItemDto(int Position, TitleRefDto Title, string? Note);
+/// <summary>GenreIds — janr süzgəci üçün; WatchedByMe — baxan istifadəçi bu filmi qeyd edibmi ("X-dən Y-ni izləmisən").</summary>
+public sealed record ListItemDto(int Position, TitleRefDto Title, string? Note, int[] GenreIds, bool WatchedByMe);
 
 public sealed record ListDetailsDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner, bool IsMine,
-    int Version, IReadOnlyList<ListItemDto> Items, DateTime CreatedAt, DateTime UpdatedAt);
+    int Version, IReadOnlyList<ListItemDto> Items, DateTime CreatedAt, DateTime UpdatedAt, int LikeCount, bool LikedByMe);
 
 /// <summary>Siyahı kartı: ad, müəllif, film sayı və kollaj üçün ilk 4 poster.</summary>
 public sealed record ListSummaryDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner,
-    int FilmCount, IReadOnlyList<string> PreviewPosters, DateTime UpdatedAt);
+    int FilmCount, IReadOnlyList<string> PreviewPosters, DateTime UpdatedAt, int LikeCount);
 
 public sealed record AddListItemRequest(Guid TitleId);
 

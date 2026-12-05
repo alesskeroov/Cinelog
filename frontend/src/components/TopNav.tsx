@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { NotificationsBell } from './NotificationsBell'
 import { badgeCount, navItems } from './navItems'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
@@ -14,14 +15,14 @@ import { UserMenu } from './UserMenu'
 export const CONTAINER = 'mx-auto w-full max-w-6xl px-4 md:px-8'
 
 /** Böyük hərflə yazılan bölmələr; bildirişlər və axtarış sağda ikon kimidir. */
-const TEXT_LINKS = ['/', '/discover', '/lists', '/messages']
+const TEXT_LINKS = ['/', '/discover', '/lists', '/tonight', '/messages']
 
 const textLink = 'relative inline-flex whitespace-nowrap h-10 items-center text-[13px] font-bold tracking-[0.08em] uppercase transition-colors'
 const iconLink = 'relative grid size-10 place-items-center rounded-full transition-colors'
 
 /**
  * Kompüter (≥768px): yuxarıda başlıq. Solda böyük loqo; sağda bir sırada hesab menyusu,
- * BÖYÜK HƏRFLİ bölmələr və ikonlar (bildirişlər, axtarış).
+ * BÖYÜK HƏRFLİ bölmələr, ikonlar (bildirişlər, axtarış) və dil seçicisi.
  */
 export function TopNav() {
   const { t } = useTranslation()
@@ -73,8 +74,12 @@ export function TopNav() {
             </span>
           </nav>
 
+          {/* 768–1023px-də başlığa sığmır — orada dil hesab menyusundadır (UserMenu) */}
+          {authed && <LanguageSwitcher compact className="hidden lg:flex" />}
+
           {!authed && (
             <div className="flex items-center gap-1">
+              <LanguageSwitcher />
               <ThemeToggle />
               <Link to="/login" className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-card">
                 <LogIn className="size-4" />{t('nav.login')}

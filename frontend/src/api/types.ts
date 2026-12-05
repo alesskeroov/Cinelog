@@ -2,9 +2,12 @@ import type { components } from './schema'
 
 // Backend OpenAPI sxemindən avtomatik yaradılan tiplərin qısa adları
 type S = components['schemas']
-export type AuthResponse = S['AuthResponse']
+// isNewUser / rememberMe: backend-də var, schema.d.ts yenilənənə qədər (npm run gen:api) əl ilə əlavə olunub
+export type AuthResponse = S['AuthResponse'] & { isNewUser?: boolean }
 export type UserDto = S['UserDto']
-export type LoginRequest = S['LoginRequest']
+export type LoginRequest = S['LoginRequest'] & { rememberMe?: boolean }
+/** Qeydiyyat qəbul olundu, email təsdiqlənməlidir (202). */
+export type RegisterPendingResponse = { email: string; requiresEmailConfirmation: true }
 export type RegisterRequest = S['RegisterRequest']
 export type TitleDto = S['TitleDto']
 export type TitleSummaryDto = S['TitleSummaryDto']
@@ -58,3 +61,17 @@ export type MyListOptionDto = S['MyListOptionDto']
 export type WatchlistEntryDto = S['WatchlistEntryDto']
 export type WatchlistPage = S['PagedResultOfWatchlistEntryDto']
 export type WatchlistStatusDto = S['WatchlistStatusDto']
+export type LikeStatusDto = S['LikeStatusDto']
+export type LikedTitleDto = S['LikedTitleDto']
+export type LikedFilmsPage = S['PagedResultOfLikedTitleDto']
+export type TonightDto = S['TonightDto']
+export type TonightCandidateDto = S['TonightCandidateDto']
+export type ReviewDetailsDto = S['ReviewDetailsDto']
+export type CommentDto = S['CommentDto']
+export type CommentPage = S['PagedResultOfCommentDto']
+export type DiaryEntryDto = S['DiaryEntryDto']
+export type DiaryPage = S['PagedResultOfDiaryEntryDto']
+export type PopularReviewDto = S['PopularReviewDto']
+export type PopularReviewPage = S['PagedResultOfPopularReviewDto']
+export type StatCountDto = S['StatCountDto']
+export type UserStatsDto = S['UserStatsDto']

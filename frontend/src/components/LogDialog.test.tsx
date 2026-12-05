@@ -153,36 +153,3 @@ describe('LogDialog compact layout', () => {
     expect(within(dialog).queryByLabelText('İzləmə tarixi')).not.toBeInTheDocument()
   })
 })
-
-describe('MyLogsList', () => {
-  it('deletes after confirmation and refreshes', async () => {
-    let deleted = false
-    const { setLogs } = setup([myLog])
-    server.use(http.delete('/api/logs/l1', () => {
-      deleted = true
-      setLogs([])
-      return new HttpResponse(null, { status: 204 })
-    }))
-    const user = userEvent.setup()
-
-    await user.click(await screen.findByRole('button', { name: 'Sil' }))
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sil' }))
-
-    await waitFor(() => expect(deleted).toBe(true))
-    await waitFor(() => expect(screen.queryByText('Yaxşı')).not.toBeInTheDocument())
-  })
-
-  it('does not delete on cancel', async () => {
-    let deleted = false
-    setup([myLog])
-    server.use(http.delete('/api/logs/l1', () => { deleted = true; return new HttpResponse(null, { status: 204 }) }))
-    const user = userEvent.setup()
-
-    await user.click(await screen.findByRole('button', { name: 'Sil' }))
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ləğv et' }))
-
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(deleted).toBe(false)
-    expect(screen.getByText('Yaxşı')).toBeInTheDocument()
-  })
-})

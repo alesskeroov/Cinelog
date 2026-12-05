@@ -24,7 +24,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="min-h-11">{t('log.cancel')}</AlertDialogCancel>
-          <AlertDialogAction className="min-h-11 bg-destructive text-white hover:bg-destructive/90" onClick={onConfirm}>
+          <AlertDialogAction className="min-h-11 bg-red-600 font-semibold text-white hover:bg-red-700" onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

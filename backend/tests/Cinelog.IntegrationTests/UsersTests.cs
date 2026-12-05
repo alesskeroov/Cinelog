@@ -112,16 +112,27 @@ public sealed class UsersTests(CinelogApiFactory api)
     }
 
     [Fact]
-    public async Task Favorites_reject_more_than_four_and_unrated()
+    public async Task Favorites_reject_more_than_four_and_unknown_titles()
     {
         var a = await api.NewUserAsync();
         var titles = await api.NewTitlesAsync(5);
-        foreach (var t in titles.Take(4)) await a.RateAsync(t, 4);
 
         Assert.Equal(HttpStatusCode.BadRequest,
             (await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = titles })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
-            (await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = new[] { titles[4] } })).StatusCode);
+            (await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = new[] { Guid.NewGuid() } })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Favorites_accept_titles_the_user_has_not_rated()
+    {
+        var a = await api.NewUserAsync();
+        var titles = await api.NewTitlesAsync(2);
+
+        var response = await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = titles });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(titles, (await ProfileAsync(a.Client, a.UserName)).Favorites.Select(f => f.Id));
     }
 
     [Fact]

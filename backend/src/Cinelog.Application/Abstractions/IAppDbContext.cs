@@ -17,6 +17,7 @@ public interface IAppDbContext
     DbSet<Cinema> Cinemas { get; }
     DbSet<Showtime> Showtimes { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<UserToken> UserTokens { get; }
     DbSet<FavoriteTitle> FavoriteTitles { get; }
     DbSet<Conversation> Conversations { get; }
     DbSet<Message> Messages { get; }
@@ -26,6 +27,12 @@ public interface IAppDbContext
     DbSet<UserList> UserLists { get; }
     DbSet<UserListItem> UserListItems { get; }
     DbSet<Notification> Notifications { get; }
+    DbSet<TitleLike> TitleLikes { get; }
+    DbSet<ReviewLike> ReviewLikes { get; }
+    DbSet<ListLike> ListLikes { get; }
+    DbSet<ReviewComment> ReviewComments { get; }
+    DbSet<ListComment> ListComments { get; }
+    DbSet<UserNameChange> UserNameChanges { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

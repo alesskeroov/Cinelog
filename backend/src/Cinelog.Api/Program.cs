@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -14,6 +15,7 @@ using Cinelog.Infrastructure.Storage;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -31,6 +33,8 @@ builder.Host.UseSerilog((context, logger) => logger
 // Qatların servisləri
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<Cinelog.Application.Features.Auth.AuthOptions>(
+    builder.Configuration.GetSection(Cinelog.Application.Features.Auth.AuthOptions.SectionName));
 // Nisbi storage yolu Api layihəsinin qovluğuna görədir (dotnet run hansı qovluqdan işə salınmasından asılı olmasın)
 builder.Services.PostConfigure<StorageOptions>(o =>
     o.Root = Path.IsPathRooted(o.Root) ? o.Root : Path.Combine(builder.Environment.ContentRootPath, o.Root));
@@ -110,11 +114,23 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
 
 var app = builder.Build();
 
+// Dil: frontend Accept-Language göndərir (az / en / ru). Yalnız UI dili dəyişir — xəta mesajları
+// (MessageLocalizer) və TMDB məlumatı (ContentLanguage) ona görə seçilir. Rəqəm/tarix formatı (Culture)
+// invariant qalır ki, query-dəki "7.5" kimi ədədlər hər dildə eyni oxunsun. Başqa dil gəlsə — az.
+// Xəta idarəçisindən ƏVVƏL: istisna yuxarı qalxanda da dil (IRequestCultureFeature) məlum olsun.
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture, new CultureInfo("az")),
+    SupportedCultures = [CultureInfo.InvariantCulture],
+    SupportedUICultures = [new CultureInfo("az"), new CultureInfo("en"), new CultureInfo("ru")],
+});
+
 // Sıra vacibdir: request logu xəta idarəçisindən ƏVVƏL gəlir ki,
 // artıq çevrilmiş status kodunu (400/401/409) görsün, 500 yox.
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();   // xətaları GlobalExceptionHandler ProblemDetails-ə çevirir
 app.UseStatusCodePages();
+
 
 if (app.Environment.IsDevelopment())
 {
