@@ -184,18 +184,21 @@
       "films": "Filmlər",
       "diary": "Gündəlik",
       "reviews": "Rəylər",
-      "followers": "İzləyicilər",
+      "followers": "İzləyiciləri",
       "following": "İzlədikləri",
       "lists": "Siyahılar",
       "watchlist": "İzləyəcəyəm",
       "likes": "Bəyəndikləri",
-      "stats": "Statistika"
+      "stats": "Statistika",
+      "activity": "Fəaliyyət",
+      "network": "Şəbəkə"
     },
     "stats": {
       "films": "Film",
       "thisYear": "Bu il",
       "following": "İzlədikləri",
-      "followers": "İzləyicilər"
+      "followers": "İzləyicilər",
+      "lists": "Siyahı"
     },
     "recent": "Son qiymətləndirdikləri",
     "recentMine": "Son qiymətləndirdiklərim",
@@ -216,7 +219,38 @@
     "listsEmpty": "Hələ siyahı yoxdur.",
     "watchlistEmpty": "\"İzləyəcəyəm\" siyahısı boşdur.",
     "likesEmpty": "Hələ bəyənilən film yoxdur.",
-    "diaryEmpty": "Gündəlik boşdur. Tarixlə qeyd etdiyin filmlər burada ay-ay görünəcək."
+    "diaryEmpty": "Gündəlik boşdur. Tarixlə qeyd etdiyin filmlər burada ay-ay görünəcək.",
+    "starsLabel": "{{value}} ulduz",
+    "recentActivity": "Son fəaliyyət",
+    "watched": "İzlədikləri",
+    "likedFilms": "Bəyəndiyi filmlər",
+    "watchlistHeading": "{{name}} bunlara baxmaq istəyir",
+    "watchlistHeadingMine": "Baxmaq istədiklərin",
+    "listsMine": "Siyahıların",
+    "newList": "Yeni siyahı yarat…",
+    "editList": "Siyahını redaktə et",
+    "diaryCols": {
+      "month": "Ay",
+      "day": "Gün",
+      "film": "Film",
+      "released": "Çıxış",
+      "rating": "Qiymət",
+      "like": "Bəyənmə",
+      "rewatch": "Təkrar"
+    },
+    "networkCols": {
+      "name": "Ad",
+      "watched": "Baxdığı",
+      "lists": "Siyahı",
+      "likes": "Bəyənmə"
+    },
+    "networkLine": "{{followers}} izləyici, {{following}} izlədiyi",
+    "activity": {
+      "watched": "izlədi",
+      "rated": "izlədi və qiymətləndirdi",
+      "reviewed": "izlədi və rəy yazdı"
+    },
+    "activityEmpty": "Hələ fəaliyyət yoxdur."
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -552,6 +586,10 @@
   "feed": {
     "title": "Lent",
     "welcome": "Xoş gəldin, {{name}}!",
+    "welcomeLine": "Xoş gəldin, <name>{{name}}</name>. Dostlarının son izlədikləri…",
+    "newFromFriends": "Dostlardan yeni",
+    "allActivity": "Bütün fəaliyyət",
+    "friendsReviews": "Dostlarının son rəyləri",
     "subtitle": "Dostlarının son qiymətləndirmələri və rəyləri burada.",
     "rated": "qiymətləndirdi",
     "reviewed": "rəy yazdı",
@@ -675,14 +713,72 @@
     "deleteBody": "\"{{name}}\" və içindəki qeydlər həmişəlik silinəcək.",
     "noItems": "Bu siyahıda hələ film yoxdur.",
     "notFound": "Siyahı tapılmadı.",
+    "page": {
+      "by": "Siyahı:",
+      "updated": "Yeniləndi: {{when}}",
+      "ago": {
+        "now": "indicə",
+        "minute": "{{count}} dəqiqə əvvəl",
+        "hour": "{{count}} saat əvvəl",
+        "day": "{{count}} gün əvvəl",
+        "week": "{{count}} həftə əvvəl",
+        "month": "{{count}} ay əvvəl",
+        "year": "{{count}} il əvvəl"
+      },
+      "decade": "Onillik",
+      "decadeValue": "{{decade}}-cı illər",
+      "genre": "Janr",
+      "sortBy": "Sırala",
+      "sorts": {
+        "listOrder": "Siyahı sırası",
+        "reverseOrder": "Tərs sıra",
+        "nameAsc": "Film adı",
+        "releaseNewest": "Ən yeni",
+        "releaseOldest": "Ən köhnə"
+      },
+      "seen": "İzlədiklərim",
+      "seenOptions": {
+        "all": "Hamısını göstər",
+        "hideWatched": "İzlədiklərimi gizlət",
+        "onlyWatched": "Yalnız izlədiklərim"
+      },
+      "noMatch": "Bu süzgəcə uyğun film yoxdur.",
+      "showing": "{{total}} filmdən {{shown}} göstərilir",
+      "like": "Bu siyahını bəyən?",
+      "liked": "Bəyəndin",
+      "likes": "Bəyənmələr",
+      "share": "Paylaş",
+      "link": "Siyahının linki",
+      "copy": "Linki kopyala",
+      "youWatched": "İzləmisən",
+      "watchedOf": "{{total}} filmdən {{watched}}"
+    },
     "editor": {
       "newTitle": "Yeni siyahı",
       "editTitle": "Siyahını redaktə et",
       "name": "Ad",
       "description": "Açıqlama",
-      "visibility": "Hamı görə bilsin (açıq siyahı)",
+      "visibility": "Kim görə bilər",
+      "public": "Hamı — açıq siyahı",
+      "private": "Yalnız sən — gizli siyahı",
       "films": "Filmlər",
-      "addFilm": "Film axtar və əlavə et…",
+      "add": "Əlavə et",
+      "addFilm": "Ada görə tap…",
+      "addNote": "Qeyd əlavə et",
+      "options": "Seçimlər",
+      "moveLeft": "Sola",
+      "moveRight": "Sağa",
+      "empty": "Hələ film yoxdur. Yuxarıdakı axtarışdan əlavə et.",
+      "viewList": "Siyahı görünüşü",
+      "viewGrid": "Plakat görünüşü",
+      "sortBy": "Sırala",
+      "sorts": {
+        "nameAsc": "Film adı (A–Z)",
+        "nameDesc": "Film adı (Z–A)",
+        "releaseNewest": "Buraxılış ili (ən yenisi əvvəl)",
+        "releaseOldest": "Buraxılış ili (ən köhnəsi əvvəl)",
+        "reverse": "Sıranı tərsinə çevir"
+      },
       "limitReached": "Siyahıda ən çox {{max}} film ola bilər.",
       "notePlaceholder": "Qeyd (istəyə görə)",
       "moveUp": "Yuxarı",

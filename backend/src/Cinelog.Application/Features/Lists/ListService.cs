@@ -34,7 +34,8 @@ public sealed class ListService(
                 l.OwnerId == me, l.Version,
                 l.Items.OrderBy(i => i.Position).Select(i => new ListItemDto(i.Position,
                     new TitleRefDto(i.Title.Id, i.Title.TmdbId, i.Title.MediaType, i.Title.Name, i.Title.PosterPath, i.Title.ReleaseYear),
-                    i.Note)).ToList(),
+                    i.Note, i.Title.GenreIds,
+                    me != null && db.LogEntries.Any(e => e.UserId == me && e.TitleId == i.TitleId))).ToList(),
                 l.CreatedAt, l.UpdatedAt,
                 db.ListLikes.Count(x => x.ListId == l.Id),
                 me != null && db.ListLikes.Any(x => x.ListId == l.Id && x.UserId == me)))

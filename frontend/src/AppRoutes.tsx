@@ -13,6 +13,7 @@ import { MessagesPage } from '@/pages/MessagesPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { MyProfileRedirect, ProfilePage } from '@/pages/ProfilePage'
+import { ProfileActivity } from '@/pages/profile/ProfileActivity'
 import { ProfileDiary } from '@/pages/profile/ProfileDiary'
 import { ProfileFilms } from '@/pages/profile/ProfileFilms'
 import { ProfileFollowList } from '@/pages/profile/ProfileFollowList'
@@ -53,6 +54,7 @@ export function AppRoutes() {
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
         <Route path="u/:userName" element={<ProfilePage />}>
           <Route index element={<ProfileOverview />} />
+          <Route path="activity" element={<ProfileActivity />} />
           <Route path="films" element={<ProfileFilms />} />
           <Route path="diary" element={<ProfileDiary />} />
           <Route path="reviews" element={<ProfileReviews />} />
@@ -63,6 +65,7 @@ export function AppRoutes() {
           {/* <Route path="stats" element={<ProfileStats />} /> */}
           <Route path="followers" element={<ProfileFollowList kind="followers" />} />
           <Route path="following" element={<ProfileFollowList kind="following" />} />
+          <Route path="network" element={<Navigate to="../following" replace />} />
         </Route>
         <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
         <Route path="tonight" element={<RequireAuth><TonightPage /></RequireAuth>} />

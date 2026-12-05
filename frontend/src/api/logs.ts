@@ -1,4 +1,6 @@
+import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '@/auth/useAuth'
 import { apiFetch, type ApiError } from './client'
 import type { CreateLogRequest, LogDto, MyLogDto, UpdateLogRequest } from './types'
 
@@ -11,6 +13,27 @@ export function useMyLogs(titleId?: string, enabled = true) {
       apiFetch(`/api/logs/me${titleId ? `?titleId=${encodeURIComponent(titleId)}` : ''}`, { signal }),
     enabled,
   })
+}
+
+type TitleKey = { id?: string | null; tmdbId?: number | null; mediaType?: string | null }
+
+/**
+ * Mənim baxdıqlarım: plakatın çərçivəsini rəngləmək üçün yoxlayıcı.
+ * Bütün qeydlərim bir dəfə yüklənir (eyni sorğu, qeyd dəyişəndə özü yenilənir); qonaqda heç nə "baxılmış" deyil.
+ */
+export function useWatched(): (title: TitleKey) => boolean {
+  const { status } = useAuth()
+  const logs = useMyLogs(undefined, status === 'authenticated')
+  return useMemo(() => {
+    const ids = new Set<string>()
+    const tmdb = new Set<string>()
+    for (const l of logs.data ?? []) {
+      ids.add(l.titleId)
+      if (l.tmdbId != null) tmdb.add(`${l.mediaType}:${l.tmdbId}`)
+    }
+    return (t: TitleKey) => (t.id != null && ids.has(t.id))
+      || (t.tmdbId != null && t.mediaType != null && tmdb.has(`${t.mediaType}:${t.tmdbId}`))
+  }, [logs.data])
 }
 
 export const createLog = (body: CreateLogRequest) => apiFetch<LogDto>('/api/logs', { method: 'POST', json: body })

@@ -53,6 +53,8 @@ public sealed class UserService(
             .Where(l => l.UserId == user.Id && l.Rating != null && l.CreatedAt >= yearStart)
             .Select(l => l.TitleId).Distinct().CountAsync(ct);
         var followers = await db.Follows.CountAsync(f => f.FolloweeId == user.Id, ct);
+        // Sahibi gizli siyahılarını da sayır, başqaları yalnız açıqları
+        var listCount = await db.UserLists.CountAsync(l => l.OwnerId == user.Id && (isMe || l.IsPublic), ct);
         var following = await db.Follows.CountAsync(f => f.FollowerId == user.Id, ct);
         var favorites = await db.FavoriteTitles.AsNoTracking()
             .Where(f => f.UserId == user.Id).OrderBy(f => f.Position)
@@ -95,7 +97,7 @@ public sealed class UserService(
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
             user.Link, thisYear, look,
-            isMe ? user.Email : null, isMe ? user.Gender : null);
+            isMe ? user.Email : null, isMe ? user.Gender : null, listCount);
     }
 
     /// <summary>
@@ -169,7 +171,8 @@ public sealed class UserService(
             .Select(l => new RatedTitleDto(
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear,
                     l.Title.BackdropPath),
-                l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt))
+                l.Rating, l.Review, l.ContainsSpoilers, l.CreatedAt,
+                db.TitleLikes.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId)))
             .ToListAsync(ct);
 
         return new PagedResult<RatedTitleDto>(rows.Take(RatingsPageSize).ToList(), page, rows.Count > RatingsPageSize);
@@ -193,7 +196,12 @@ public sealed class UserService(
             .Skip((page - 1) * FollowPageSize).Take(FollowPageSize + 1)
             .Select(u => new FollowUserDto(
                 new UserSummaryDto(u.UserName, u.DisplayName, u.AvatarUrl), u.Bio,
-                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id)))
+                viewer == null || viewer == u.Id ? null : db.Follows.Any(f => f.FollowerId == viewer && f.FolloweeId == u.Id),
+                db.LogEntries.Where(l => l.UserId == u.Id).Select(l => l.TitleId).Distinct().Count(),
+                db.UserLists.Count(l => l.OwnerId == u.Id && l.IsPublic),
+                db.TitleLikes.Count(x => x.UserId == u.Id),
+                db.Follows.Count(f => f.FolloweeId == u.Id),
+                db.Follows.Count(f => f.FollowerId == u.Id)))
             .ToListAsync(ct);
 
         return new PagedResult<FollowUserDto>(rows.Take(FollowPageSize).ToList(), page, rows.Count > FollowPageSize);
@@ -229,7 +237,8 @@ public sealed class UserService(
             .Skip((page - 1) * DiaryPageSize).Take(DiaryPageSize + 1)
             .Select(l => new DiaryEntryDto(l.Id,
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
-                l.WatchedOn!.Value, l.Rating, l.IsRewatch, l.Review != null))
+                l.WatchedOn!.Value, l.Rating, l.IsRewatch, l.Review != null,
+                db.TitleLikes.Any(x => x.UserId == l.UserId && x.TitleId == l.TitleId)))
             .ToListAsync(ct);
         return new PagedResult<DiaryEntryDto>(rows.Take(DiaryPageSize).ToList(), page, rows.Count > DiaryPageSize);
     }

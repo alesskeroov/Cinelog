@@ -7,7 +7,7 @@ namespace Cinelog.Application.Features.Feed;
 /// <summary>Lentdəki element: izlədiyin birinin qeydi (reytinq və/və ya rəy).</summary>
 public sealed record FeedItemDto(
     Guid LogId, UserSummaryDto User, TitleRefDto Title, decimal? Rating, string? Review,
-    bool ContainsSpoilers, bool IsRewatch, DateTime CreatedAt);
+    bool ContainsSpoilers, bool IsRewatch, DateTime CreatedAt, int LikeCount, bool LikedByMe);
 
 /// <summary>Ana səhifə lenti: izlədiyin insanların son qeydləri (bloklu olanlar istisna).</summary>
 public sealed class FeedService(IAppDbContext db, ICurrentUser currentUser)
@@ -28,7 +28,9 @@ public sealed class FeedService(IAppDbContext db, ICurrentUser currentUser)
                 l.Id,
                 new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),
                 new TitleRefDto(l.Title.Id, l.Title.TmdbId, l.Title.MediaType, l.Title.Name, l.Title.PosterPath, l.Title.ReleaseYear),
-                l.Rating, l.Review, l.ContainsSpoilers, l.IsRewatch, l.CreatedAt))
+                l.Rating, l.Review, l.ContainsSpoilers, l.IsRewatch, l.CreatedAt,
+                db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
+                db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == me)))
             .ToListAsync(ct);
 
         return new PagedResult<FeedItemDto>(rows.Take(PageSize).ToList(), page, rows.Count > PageSize);

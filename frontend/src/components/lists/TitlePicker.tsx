@@ -35,9 +35,16 @@ export function TitlePicker({ disabled, onPick }: Props) {
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input value={query} onChange={e => setQuery(e.target.value)} disabled={disabled}
-        placeholder={t('lists.editor.addFilm')} aria-label={t('lists.editor.addFilm')} className="min-h-11 pl-9" />
+      <div className="flex">
+        <span className="flex shrink-0 items-center rounded-l-md bg-brand px-3.5 text-sm font-bold text-brand-foreground" aria-hidden>
+          {t('lists.editor.add')}
+        </span>
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={query} onChange={e => setQuery(e.target.value)} disabled={disabled}
+            placeholder={t('lists.editor.addFilm')} aria-label={t('lists.editor.addFilm')} className="min-h-10 rounded-l-none pl-9" />
+        </div>
+      </div>
       {results.length > 0 && (
         <ul className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-lg">
           {results.map(r => {

@@ -10,7 +10,8 @@ public sealed record CreateListRequest(string Name, string? Description, bool Is
 /// <summary>Tam yeniləmə. Version — redaktor açılanda oxunan dəyər; arada dəyişibsə 409.</summary>
 public sealed record UpdateListRequest(string Name, string? Description, bool IsPublic, IReadOnlyList<ListItemInput> Items, int Version);
 
-public sealed record ListItemDto(int Position, TitleRefDto Title, string? Note);
+/// <summary>GenreIds — janr süzgəci üçün; WatchedByMe — baxan istifadəçi bu filmi qeyd edibmi ("X-dən Y-ni izləmisən").</summary>
+public sealed record ListItemDto(int Position, TitleRefDto Title, string? Note, int[] GenreIds, bool WatchedByMe);
 
 public sealed record ListDetailsDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner, bool IsMine,

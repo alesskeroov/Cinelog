@@ -1,16 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { useUserLikedFilms } from '@/api/likes'
 import { ErrorState } from '@/components/ErrorState'
-import { Poster } from '@/components/Poster'
 import { Pagination } from '@/components/Pagination'
 import { usePageParam } from '@/hooks/usePageParam'
-import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
-import { FilmsSubTabs } from './ProfileFilms'
+import { PosterGrid, PosterTile, SectionHeading } from './ui'
 
-/** Profil tabı: bəyənilən filmlər, son bəyənilənlər əvvəldə (Filmlər tabı ilə eyni şəbəkə). */
+/** Profil tabı: bəyənilən filmlər, son bəyənilənlər əvvəldə. */
 export function ProfileLikes() {
   const { t } = useTranslation()
   const profile = useProfileContext()
@@ -20,19 +17,15 @@ export function ProfileLikes() {
 
   return (
     <section>
-      <div className="mb-5"><FilmsSubTabs userName={profile.userName} /></div>
+      <SectionHeading>{t('profile.likedFilms')}</SectionHeading>
       {liked.isError && <ErrorState message={errorMessage(liked.error, t)} />}
       {liked.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.likesEmpty')}</p>}
-      <div className={cn('grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6', liked.isPlaceholderData && 'opacity-60')}>
-        {items.map(({ title }) => (
-          <Link key={title.id} to={`/titles/${title.id}`} className="flex flex-col gap-1">
-            <Poster path={title.posterPath} name={title.name} year={title.releaseYear} mediaType={title.mediaType} />
-            <span className="line-clamp-1 text-xs font-medium break-words">{title.name}</span>
-          </Link>
-        ))}
-      </div>
+      <PosterGrid dim={liked.isPlaceholderData}>
+        {items.map(({ title }) => <PosterTile key={title.id} title={title} liked />)}
+      </PosterGrid>
       {liked.data && (
-        <Pagination page={page} hasMore={liked.data.hasMore} onChange={setPage} disabled={liked.isPlaceholderData} />
+        <Pagination page={page} hasMore={liked.data.hasMore} onChange={setPage} disabled={liked.isPlaceholderData}
+          className="mt-6 border-t border-border pt-4" />
       )}
     </section>
   )

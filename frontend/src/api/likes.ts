@@ -20,7 +20,7 @@ export function useTitleLikeStatus(titleId: string, enabled = true) {
 function affected(kind: LikeKind, id: string): QueryKey[] {
   if (kind === 'titles') return [LIKES, ['titles', id, 'stats']]
   if (kind === 'lists') return [LISTS]
-  return [['titles'], ['profile'], ['reviews']]   // rəylər: başlıq səhifəsi, profil "Rəylər" tabı, rəy və populyar rəylər səhifələri
+  return [['titles'], ['profile'], ['reviews'], ['feed']]   // rəylər: başlıq səhifəsi, profil "Rəylər" tabı, rəy səhifələri, lent
 }
 
 /**

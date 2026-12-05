@@ -4069,6 +4069,7 @@ export interface components {
             rating: null | number;
             isRewatch: boolean;
             hasReview: boolean;
+            liked?: boolean;
         };
         EditMessageRequest: {
             body: string;
@@ -4085,11 +4086,19 @@ export interface components {
             isRewatch: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int32 */
+            likeCount: number;
+            likedByMe: boolean;
         };
         FollowUserDto: {
             user: components["schemas"]["UserSummaryDto"];
             bio: null | string;
             isFollowing: null | boolean;
+            watchedCount?: number;
+            listCount?: number;
+            likeCount?: number;
+            followers?: number;
+            following?: number;
         };
         /** @enum {unknown} */
         Gender: "Male" | "Female" | "Other" | null;
@@ -4138,6 +4147,8 @@ export interface components {
             position: number;
             title: components["schemas"]["TitleRefDto"];
             note: null | string;
+            genreIds: number[];
+            watchedByMe: boolean;
         };
         ListItemInput: {
             /** Format: uuid */
@@ -4426,6 +4437,7 @@ export interface components {
             look?: null | components["schemas"]["ProfileLookDto"];
             email?: null | string;
             gender?: null | components["schemas"]["Gender"];
+            listCount?: number;
         };
         ProfileLookDto: {
             bannerPath: null | string;
@@ -4449,6 +4461,7 @@ export interface components {
             containsSpoilers: boolean;
             /** Format: date-time */
             loggedAt: string;
+            liked?: boolean;
         };
         RegisterRequest: {
             userName: string;
@@ -4491,6 +4504,9 @@ export interface components {
             /** Format: int32 */
             likeCount: number;
             likedByMe: boolean;
+            authorLikedTitle: boolean;
+            /** Format: int32 */
+            commentCount: number;
         };
         SendMessageRequest: {
             body: null | string;
@@ -4501,9 +4517,6 @@ export interface components {
             titleIds: string[];
         };
         SharedTitleDto: {
-            authorLikedTitle: boolean;
-            /** Format: int32 */
-            commentCount: number;
             title: components["schemas"]["TitleRefDto"];
             /** Format: double */
             myRating: number;

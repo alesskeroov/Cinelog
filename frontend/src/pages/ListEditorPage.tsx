@@ -1,4 +1,4 @@
-import { Check, RotateCw } from 'lucide-react'
+import { ChevronDown, ChevronsUpDown, LayoutGrid, List as ListIcon, RotateCw } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
@@ -7,17 +7,21 @@ import { errorMessage } from '@/api/problem'
 import type { ListDetailsDto, TitleRefDto } from '@/api/types'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
-import { ListEditorRow, type EditorRow } from '@/components/lists/ListEditorRow'
+import { ListEditorRow, ListEditorTile, type DragHandlers, type EditorRow } from '@/components/lists/ListEditorRow'
 import { TitlePicker } from '@/components/lists/TitlePicker'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 const NAME_MAX = 100
 const DESCRIPTION_MAX = 1000
 const MAX_ITEMS = 250
+
+const SORTS = ['nameAsc', 'nameDesc', 'releaseNewest', 'releaseOldest', 'reverse'] as const
+type Sort = (typeof SORTS)[number]
 
 type Form = { name: string; description: string; isPublic: boolean; rows: EditorRow[]; version: number }
 
@@ -108,6 +112,18 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
   const add = (title: TitleRefDto) => setRows(rows =>
     rows.some(r => r.title.id === title.id) || rows.length >= MAX_ITEMS ? rows : [...rows, { title, note: '' }])
 
+  const [view, setView] = useState<'list' | 'grid'>('list')
+  // Letterboxd kimi: sıralama bir dəfəlik əməliyyatdır — sətirlərin sırasını dəyişir, sonra əllə də dəyişmək olar
+  const sortRows = (sort: Sort) => setRows(rows => {
+    if (sort === 'reverse') return [...rows].reverse()
+    const byName = (a: EditorRow, b: EditorRow) => a.title.name.localeCompare(b.title.name, 'az')
+    const byYear = (dir: 1 | -1) => (a: EditorRow, b: EditorRow) =>
+      a.title.releaseYear == null ? 1 : b.title.releaseYear == null ? -1 : dir * (a.title.releaseYear - b.title.releaseYear)
+    const cmp = { nameAsc: byName, nameDesc: (a: EditorRow, b: EditorRow) => byName(b, a),
+      releaseNewest: byYear(-1), releaseOldest: byYear(1) }[sort]
+    return [...rows].sort(cmp)
+  })
+
   const back = () => navigate(id ? `/lists/${id}` : '/lists')
   const cancel = () => { setLeaveTo(null); if (dirty) setConfirmLeave(true); else back() }
   const leave = () => { setDirty(false); if (leaveTo) navigate(leaveTo); else back() }
@@ -124,9 +140,24 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
     else create.mutate(body, { onSuccess: done })
   }
 
+  // Sürüklə-burax: hansı sətir tutulub, hansının üstündəyik
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [dragOver, setDragOver] = useState<number | null>(null)
+  const dragFor = (i: number): DragHandlers => ({
+    dragging: dragFrom === i,
+    over: dragOver === i && dragFrom !== null && dragFrom !== i,
+    onDragStart: e => { e.dataTransfer.effectAllowed = 'move'; setDragFrom(i) },
+    onDragOver: e => { if (dragFrom === null) return; e.preventDefault(); if (dragOver !== i) setDragOver(i) },
+    onDrop: e => { e.preventDefault(); if (dragFrom !== null && dragFrom !== i) move(dragFrom, i); setDragFrom(null); setDragOver(null) },
+    onDragEnd: () => { setDragFrom(null); setDragOver(null) },
+  })
+
+  const full = form.rows.length >= MAX_ITEMS
+  const fieldClass = 'min-h-10 border-transparent bg-muted/60 focus-visible:bg-muted'
+
   return (
-    <form onSubmit={submit} className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t(id ? 'lists.editor.editTitle' : 'lists.editor.newTitle')}</h1>
+    <form onSubmit={submit} className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <h1 className="border-b border-border pb-4 text-3xl font-light">{t(id ? 'lists.editor.editTitle' : 'lists.editor.newTitle')}</h1>
 
       {conflict ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
@@ -135,42 +166,93 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
         </div>
       ) : error && <p role="alert" className="text-sm text-destructive">{errorMessage(error, t)}</p>}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="list-name">{t('lists.editor.name')}</Label>
-        <Input id="list-name" value={form.name} maxLength={NAME_MAX} className="min-h-11" aria-invalid={nameError}
-          onChange={e => { change({ name: e.target.value }); setNameError(false) }} />
-        {nameError && <p className="text-sm text-destructive">{t('lists.editor.nameRequired')}</p>}
+      <div className="grid gap-6 md:grid-cols-2 md:gap-x-14">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="list-name" className="gap-1.5">
+              <span className="size-1.5 rounded-full bg-brand" aria-hidden />{t('lists.editor.name')}
+            </Label>
+            <Input id="list-name" value={form.name} maxLength={NAME_MAX} className={fieldClass} aria-invalid={nameError}
+              onChange={e => { change({ name: e.target.value }); setNameError(false) }} />
+            {nameError && <p className="text-sm text-destructive">{t('lists.editor.nameRequired')}</p>}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="list-visibility">{t('lists.editor.visibility')}</Label>
+            <div className="relative">
+              <select id="list-visibility" value={form.isPublic ? 'public' : 'private'}
+                onChange={e => change({ isPublic: e.target.value === 'public' })}
+                className={cn('w-full cursor-pointer appearance-none rounded-md border px-3 pr-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&_option]:bg-popover', fieldClass)}>
+                <option value="public">{t('lists.editor.public')}</option>
+                <option value="private">{t('lists.editor.private')}</option>
+              </select>
+              <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="list-description">{t('lists.editor.description')}</Label>
+          <Textarea id="list-description" value={form.description} maxLength={DESCRIPTION_MAX}
+            onChange={e => change({ description: e.target.value })}
+            className={cn('min-h-36 flex-1 resize-y', fieldClass)} />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="list-description">{t('lists.editor.description')}</Label>
-        <Textarea id="list-description" value={form.description} maxLength={DESCRIPTION_MAX} rows={3}
-          onChange={e => change({ description: e.target.value })} />
+      <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-5">
+        <div className="w-full sm:max-w-md sm:flex-1">
+          <TitlePicker disabled={full} onPick={add} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex overflow-hidden rounded-md border border-border" role="group">
+            {(['list', 'grid'] as const).map(v => (
+              <button key={v} type="button" aria-pressed={view === v} aria-label={t(v === 'list' ? 'lists.editor.viewList' : 'lists.editor.viewGrid')}
+                onClick={() => setView(v)}
+                className={cn('flex size-10 items-center justify-center text-muted-foreground hover:text-foreground',
+                  view === v && 'bg-muted text-foreground')}>
+                {v === 'list' ? <ListIcon className="size-4" /> : <LayoutGrid className="size-4" />}
+              </button>
+            ))}
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" className="min-h-10 font-semibold" disabled={form.rows.length < 2}>
+                {t('lists.editor.sortBy')}<ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto min-w-64">
+              {SORTS.map(s => (
+                <DropdownMenuItem key={s} onSelect={() => sortRows(s)}>{t(`lists.editor.sorts.${s}`)}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button type="button" variant="secondary" className="min-h-10 font-semibold" onClick={cancel}>{t('lists.editor.cancel')}</Button>
+          <Button type="submit" disabled={saving} className="min-h-10 bg-brand font-semibold text-brand-foreground hover:bg-brand/90">
+            {t('lists.editor.save')}
+          </Button>
+        </div>
       </div>
+      {full && <p className="-mt-3 text-sm text-muted-foreground">{t('lists.editor.limitReached', { max: MAX_ITEMS })}</p>}
 
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <Checkbox checked={form.isPublic} onCheckedChange={v => change({ isPublic: v === true })} />
-        {t('lists.editor.visibility')}
-      </label>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">{t('lists.editor.films')} · {form.rows.length}</h2>
-        <TitlePicker disabled={form.rows.length >= MAX_ITEMS} onPick={add} />
-        {form.rows.length >= MAX_ITEMS && <p className="text-sm text-muted-foreground">{t('lists.editor.limitReached', { max: MAX_ITEMS })}</p>}
-        <ol>
-          {form.rows.map((row, i) => (
-            <ListEditorRow key={row.title.id} row={row} index={i} count={form.rows.length}
-              onMove={move} onRemove={remove} onNote={note} />
-          ))}
-        </ol>
+      <section aria-label={t('lists.editor.films')} className="rounded-lg border border-border">
+        {form.rows.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">{t('lists.editor.empty')}</p>
+        ) : view === 'list' ? (
+          <ol>
+            {form.rows.map((row, i) => (
+              <ListEditorRow key={row.title.id} row={row} index={i} count={form.rows.length} drag={dragFor(i)}
+                onMove={move} onRemove={remove} onNote={note} />
+            ))}
+          </ol>
+        ) : (
+          <ol className="flex flex-wrap gap-2 p-3">
+            {form.rows.map((row, i) => (
+              <ListEditorTile key={row.title.id} row={row} index={i} count={form.rows.length} drag={dragFor(i)}
+                onMove={move} onRemove={remove} />
+            ))}
+          </ol>
+        )}
       </section>
-
-      <div className="sticky bottom-0 flex justify-end gap-2 border-t border-border bg-background/95 py-3 backdrop-blur">
-        <Button type="button" variant="ghost" className="min-h-11" onClick={cancel}>{t('lists.editor.cancel')}</Button>
-        <Button type="submit" disabled={saving} className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
-          <Check />{t('lists.editor.save')}
-        </Button>
-      </div>
 
       <ConfirmDialog open={confirmLeave} onOpenChange={setConfirmLeave}
         title={t('lists.editor.discardTitle')} description={t('lists.editor.discardBody')}

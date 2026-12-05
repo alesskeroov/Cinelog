@@ -1,15 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { useUserWatchlist } from '@/api/watchlist'
 import { ErrorState } from '@/components/ErrorState'
-import { Poster } from '@/components/Poster'
 import { Pagination } from '@/components/Pagination'
 import { usePageParam } from '@/hooks/usePageParam'
-import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
+import { PosterGrid, PosterTile, SectionHeading } from './ui'
 
-/** Profil tabı: "İzləyəcəyəm", son əlavə olunanlar əvvəldə (Filmlər tabı ilə eyni şəbəkə). */
+/** Profil tabı: "İzləyəcəyəm", son əlavə olunanlar əvvəldə. */
 export function ProfileWatchlist() {
   const { t } = useTranslation()
   const profile = useProfileContext()
@@ -19,18 +17,15 @@ export function ProfileWatchlist() {
 
   return (
     <section>
+      <SectionHeading>{t(profile.isMe ? 'profile.watchlistHeadingMine' : 'profile.watchlistHeading', { name: profile.displayName })}</SectionHeading>
       {watchlist.isError && <ErrorState message={errorMessage(watchlist.error, t)} />}
       {watchlist.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.watchlistEmpty')}</p>}
-      <div className={cn('grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6', watchlist.isPlaceholderData && 'opacity-60')}>
-        {items.map(({ title }) => (
-          <Link key={title.id} to={`/titles/${title.id}`} className="flex flex-col gap-1">
-            <Poster path={title.posterPath} name={title.name} year={title.releaseYear} mediaType={title.mediaType} />
-            <span className="line-clamp-1 text-xs font-medium break-words">{title.name}</span>
-          </Link>
-        ))}
-      </div>
+      <PosterGrid dim={watchlist.isPlaceholderData}>
+        {items.map(({ title }) => <PosterTile key={title.id} title={title} showMeta={false} />)}
+      </PosterGrid>
       {watchlist.data && (
-        <Pagination page={page} hasMore={watchlist.data.hasMore} onChange={setPage} disabled={watchlist.isPlaceholderData} />
+        <Pagination page={page} hasMore={watchlist.data.hasMore} onChange={setPage} disabled={watchlist.isPlaceholderData}
+          className="mt-6 border-t border-border pt-4" />
       )}
     </section>
   )

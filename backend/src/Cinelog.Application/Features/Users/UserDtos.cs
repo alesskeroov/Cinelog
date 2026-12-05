@@ -14,7 +14,7 @@ public sealed record ProfileDto(
     bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
     bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
     string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null,
-    string? Email = null, Gender? Gender = null);
+    string? Email = null, Gender? Gender = null, int ListCount = 0);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);
@@ -28,7 +28,8 @@ public sealed record SharedTitleDto(TitleRefDto Title, decimal MyRating, decimal
 public enum RatingsSort { Recent, Oldest, RatingHigh, RatingLow, ReleaseNewest, ReleaseOldest, Name }
 
 /// <summary>Profildəki film: hər başlıq üçün son qeyd.</summary>
-public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt);
+public sealed record RatedTitleDto(TitleRefDto Title, decimal? Rating, string? Review, bool ContainsSpoilers, DateTime LoggedAt,
+    bool Liked = false);
 
 /// <summary>İstifadəçi axtarışının nəticəsi. Percent: ortaq film 5-dən azdırsa null.</summary>
 public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int SharedCount,
@@ -36,7 +37,9 @@ public sealed record UserSearchResultDto(UserSummaryDto User, int? Percent, int 
     ProfileLookDto? Look = null, IReadOnlyList<TitleRefDto>? Favorites = null);
 
 /// <summary>İzləyici / izlənilən siyahısındakı istifadəçi. IsFollowing: baxan şəxs onu izləyirmi (qonaq və özü üçün null).</summary>
-public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing);
+/// <summary>Şəbəkə cədvəli üçün: izlədiyi film, siyahı (açıq), bəyəndiyi film sayı, izləyici/izlədiyi.</summary>
+public sealed record FollowUserDto(UserSummaryDto User, string? Bio, bool? IsFollowing,
+    int WatchedCount = 0, int ListCount = 0, int LikeCount = 0, int Followers = 0, int Following = 0);
 
 /// <summary>Profildəki "Rəylər" tabı.</summary>
 public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Rating, string Review, bool ContainsSpoilers, DateTime CreatedAt,
@@ -44,7 +47,8 @@ public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Ratin
 
 /// <summary>Ayarlardakı "Bloklananlar" siyahısı.</summary>
 /// <summary>Gündəlik sətri: tarixli bir izləmə (rəy varsa HasReview, rəy səhifəsinə keçid üçün).</summary>
-public sealed record DiaryEntryDto(Guid LogId, TitleRefDto Title, DateOnly WatchedOn, decimal? Rating, bool IsRewatch, bool HasReview);
+public sealed record DiaryEntryDto(Guid LogId, TitleRefDto Title, DateOnly WatchedOn, decimal? Rating, bool IsRewatch, bool HasReview,
+    bool Liked = false);
 
 /// <summary>
 /// Profil statistikası. Başlıq sayları təkrarsızdır (eyni film iki dəfə izlənsə 1 sayılır);

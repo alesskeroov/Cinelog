@@ -1,4 +1,4 @@
-import { ExternalLink, Pencil, UserCheck, UserPlus } from 'lucide-react'
+import { ExternalLink, UserCheck, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
@@ -40,26 +40,34 @@ export function ProfilePage() {
 
   const p = profile.data
   const base = `/u/${p.userName}`
-  // Yalnız əsas bölmələr. Bəyəndikləri → Filmlər tabının alt-seçimi;
-  // İzləyicilər/İzlədikləri → başlıqdakı sayğaclardan açılır.
-  const tabs: [string, string, boolean?][] = [
-    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'],
-    // Statistika tabı müvəqqəti gizlədilib (ProfileStats kodu qalır):
-    // ['/stats', 'stats'],
+  // Letterboxd sırası. Statistika tabı müvəqqəti gizlədilib (ProfileStats kodu qalır).
+  // Şəbəkə = izlədikləri/izləyiciləri (hər ikisi aktiv sayılır).
+  const tabs: { path: string; key: string; end?: boolean; also?: string[] }[] = [
+    { path: '', key: 'overview', end: true },
+    { path: '/activity', key: 'activity' },
+    { path: '/films', key: 'films' },
+    { path: '/diary', key: 'diary' },
+    { path: '/watchlist', key: 'watchlist' },
+    { path: '/lists', key: 'lists' },
+    { path: '/likes', key: 'likes' },
+    { path: '/following', key: 'network', also: ['/followers'] },
   ]
-  const onLikes = pathname.startsWith(`${base}/likes`)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <ProfileHeader profile={p} />
 
       <nav aria-label={t('profile.sections')}
-        className="flex gap-1 overflow-x-auto rounded-xl border border-border p-1.5 text-sm sm:justify-center">
-        {tabs.map(([path, key, end]) => (
-          <NavLink key={key} to={base + path} end={end} className={({ isActive }) => cn(
-            'shrink-0 rounded-lg px-3 py-2 text-muted-foreground transition-colors hover:text-foreground',
-            (isActive || (key === 'films' && onLikes)) && 'bg-card font-medium text-foreground')}>
-            {t(`profile.tabs.${key}`)}
+        className="flex gap-6 overflow-x-auto rounded-[4px] border border-border px-5 sm:justify-center">
+        {tabs.map(tab => (
+          <NavLink key={tab.key} to={base + tab.path} end={tab.end} className={({ isActive }) => {
+            const active = isActive || (tab.also ?? []).some(a => pathname.startsWith(base + a))
+            return cn(
+              'relative shrink-0 py-3.5 text-[15px] text-muted-foreground transition-colors hover:text-foreground',
+              'after:absolute after:inset-x-1 after:bottom-2 after:h-px after:bg-brand after:opacity-0',
+              active && 'text-foreground after:opacity-100')
+          }}>
+            {t(`profile.tabs.${tab.key}`)}
           </NavLink>
         ))}
       </nav>
@@ -75,79 +83,67 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
   const base = `/u/${p.userName}`
   const linkLabel = p.link?.replace(/^https?:\/\//, '').replace(/\/$/, '')
   const color = accentColor(p.look?.accentColor)
-  const genres = p.look?.topGenreIds ?? []
+  const hasBanner = Boolean(p.look?.bannerPath)
 
   return (
-    <header className="flex flex-col gap-6">
-      {/* Banner: seçilmiş film kadrı və ya profil rəngi; avatar onun üstünə çıxır */}
-      <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)"
-        className="-mx-4 -mt-6 h-36 md:-mx-8 md:-mt-10 md:h-56 md:rounded-b-2xl" />
-      {/* Yalnız avatar bannerin üstünə çıxır; ad və statistika bannerin altından başlayır (pt = avatarın çıxdığı qədər) */}
-      <div className="relative -mt-16 flex flex-col gap-6 md:-mt-20 lg:flex-row lg:items-start">
-      <div className="flex min-w-0 flex-1 items-start gap-5">
-        {/* Halqa profil rəngindədir */}
-        <span className="shrink-0 rounded-full p-0.5" style={{ background: color }}>
-          <Avatar name={p.displayName} src={p.avatarUrl} size="lg" className="size-24 border-4 border-background text-4xl md:size-28" />
-        </span>
-        <div className="min-w-0 pt-16 md:pt-20">
-          <h1 className="text-2xl font-semibold break-words">{p.displayName}</h1>
-          <p className="text-sm text-muted-foreground">@{p.userName}</p>
-          {p.bio && <p className="mt-1 max-w-md text-sm whitespace-pre-line break-words">{p.bio}</p>}
-          {genres.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t('discover.topGenres')}>
-              {genres.map(id => (
-                <li key={id} className="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                  style={{ background: `color-mix(in oklab, ${color} 16%, transparent)`, color }}>
-                  {t(`title.genres.${id}`, { defaultValue: String(id) })}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {p.isMe && (
-              <Button asChild variant="secondary" size="sm" className="min-h-9 text-xs font-semibold tracking-wide uppercase">
-                <Link to="/settings"><Pencil />{t('profile.edit')}</Link>
-              </Button>
-            )}
-            {!p.isMe && status === 'authenticated' && p.isFollowing !== null && (
-              <>
-                {p.canMessage && <MessageButton userName={p.userName} displayName={p.displayName} conversationId={p.conversationId ?? null} />}
-                <FollowButton userName={p.userName} following={p.isFollowing} />
-                <UserActionsMenu userName={p.userName} displayName={p.displayName} />
-              </>
+    <header className="flex flex-col">
+      {/* Banner yalnız seçilibsə: Letterboxd kimi əsas sıra təmiz qalır */}
+      {hasBanner && (
+        <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)"
+          className="-mx-4 -mt-6 mb-4 h-36 md:-mx-8 md:-mt-10 md:h-56 md:rounded-b-2xl" />
+      )}
+      <div className={cn('relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between', hasBanner && '-mt-16 md:-mt-20')}>
+        <div className="flex min-w-0 items-center gap-5 md:gap-6">
+          <span className="shrink-0 rounded-full p-0.5" style={{ background: color }}>
+            <Avatar name={p.displayName} src={p.avatarUrl} size="lg"
+              className="size-20 border-2 border-background text-3xl md:size-28 md:text-4xl" />
+          </span>
+          <div className={cn('min-w-0', hasBanner && 'pt-10 md:pt-14')}>
+            <h1 className="text-2xl font-bold break-words md:text-[28px]">{p.displayName}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {p.isMe && (
+                <Button asChild variant="secondary" size="sm"
+                  className="h-8 rounded-[3px] px-3 text-xs font-semibold tracking-[0.08em] uppercase">
+                  <Link to="/settings">{t('profile.edit')}</Link>
+                </Button>
+              )}
+              {!p.isMe && status === 'authenticated' && p.isFollowing !== null && (
+                <>
+                  <FollowButton userName={p.userName} following={p.isFollowing} />
+                  {p.canMessage && <MessageButton userName={p.userName} displayName={p.displayName} conversationId={p.conversationId ?? null} />}
+                  <UserActionsMenu userName={p.userName} displayName={p.displayName} />
+                </>
+              )}
+            </div>
+            {p.bio && <p className="mt-2 max-w-md text-sm whitespace-pre-line break-words text-muted-foreground">{p.bio}</p>}
+            {p.link && (
+              <a href={p.link} target="_blank" rel="noopener noreferrer nofollow"
+                className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+                <ExternalLink className="size-3.5" />{linkLabel}
+              </a>
             )}
           </div>
-          {p.link && (
-            <a href={p.link} target="_blank" rel="noopener noreferrer nofollow"
-              className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-              <ExternalLink className="size-3" />{linkLabel}
-            </a>
-          )}
         </div>
-      </div>
 
-      <div className="flex divide-x divide-border self-start lg:pt-20">
-        <Stat value={p.ratedCount} label={t('profile.stats.films')} to={`${base}/films`} />
-        <Stat value={p.thisYearCount ?? 0} label={t('profile.stats.thisYear')} />
-        <Stat value={p.following} label={t('profile.stats.following')} to={`${base}/following`} />
-        <Stat value={p.followers} label={t('profile.stats.followers')} to={`${base}/followers`} />
-      </div>
+        <div className={cn('flex divide-x divide-border self-start lg:self-center', hasBanner && 'lg:pt-14')}>
+          <Stat value={p.ratedCount} label={t('profile.stats.films')} to={`${base}/films`} />
+          <Stat value={p.thisYearCount ?? 0} label={t('profile.stats.thisYear')} to={`${base}/diary`} />
+          <Stat value={p.listCount ?? 0} label={t('profile.stats.lists')} to={`${base}/lists`} />
+          <Stat value={p.following} label={t('profile.stats.following')} to={`${base}/following`} />
+          <Stat value={p.followers} label={t('profile.stats.followers')} to={`${base}/followers`} />
+        </div>
       </div>
     </header>
   )
 }
 
-function Stat({ value, label, to }: { value: number; label: string; to?: string }) {
-  const content = (
-    <>
-      <span className="block text-2xl font-semibold tabular-nums">{value}</span>
-      <span className="block text-[10px] tracking-widest text-muted-foreground uppercase">{label}</span>
-    </>
+function Stat({ value, label, to }: { value: number; label: string; to: string }) {
+  return (
+    <Link to={to} className="group px-3 text-center first:pl-0 last:pr-0 sm:px-4">
+      <span className="block text-2xl font-bold tabular-nums group-hover:text-brand sm:text-[28px]">{value}</span>
+      <span className="block text-[10px] tracking-[0.1em] text-muted-foreground uppercase sm:text-[11px]">{label}</span>
+    </Link>
   )
-  const cls = 'px-4 text-center first:pl-0'
-  return to
-    ? <Link to={to} className={cn(cls, 'hover:text-brand')}>{content}</Link>
-    : <div className={cls}>{content}</div>
 }
 
 function FollowButton({ userName, following }: { userName: string; following: boolean }) {
@@ -156,7 +152,7 @@ function FollowButton({ userName, following }: { userName: string; following: bo
   return (
     <Button onClick={() => toggle.mutate(!following)} disabled={toggle.isPending} size="sm"
       variant={following ? 'secondary' : 'default'} title={following ? t('profile.unfollow') : undefined}
-      className={cn('min-h-9', !following && 'bg-brand text-brand-foreground hover:bg-brand/90')}>
+      className={cn('h-8 rounded-[3px] text-xs font-semibold tracking-[0.08em] uppercase', !following && 'bg-brand text-brand-foreground hover:bg-brand/90')}>
       {following ? <UserCheck /> : <UserPlus />}
       {t(following ? 'profile.following_btn' : 'profile.follow')}
     </Button>
