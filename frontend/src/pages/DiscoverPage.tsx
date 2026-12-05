@@ -52,8 +52,8 @@ function SearchResults({ query }: { query: string }) {
       )}
       <div className={LIST}>
         {search.data?.map(r => (
-          <PersonCard key={r.user.userName} user={r.user} percent={r.percent} sharedCount={r.sharedCount}
-            bio={r.bio} ratedCount={r.ratedCount} followers={r.followers} look={r.look} favorites={r.favorites} />
+          <PersonCard key={r.user.userName} user={r.user} percent={r.percent}
+            favorites={r.favorites} />
         ))}
       </div>
     </>
@@ -85,8 +85,8 @@ function Matches() {
           )}
           <div className={LIST}>
             {items.map(m => (
-              <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
-                bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
+              <PersonCard key={m.user.userName} user={m.user} percent={m.percent}
+                favorites={m.favorites} />
             ))}
           </div>
           <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />

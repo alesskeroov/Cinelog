@@ -237,8 +237,8 @@ function TopMatches() {
       </div>
       <div className="flex flex-col">
         {top.map(m => (
-          <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
-            bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
+          <PersonCard key={m.user.userName} user={m.user} percent={m.percent}
+            favorites={m.favorites} />
         ))}
       </div>
     </section>
