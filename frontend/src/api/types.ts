@@ -83,3 +83,13 @@ export type ReviewDetailsDto = {
   likedByMe: boolean
   isMine: boolean
 }
+
+/** Şərh (rəy və siyahı altında). Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['CommentDto']` ilə əvəz et. */
+export type CommentDto = {
+  id: string
+  user: UserSummaryDto
+  body: string
+  createdAt: string
+  canDelete: boolean
+}
+export type CommentPage = { items: CommentDto[]; page: number; hasMore: boolean }

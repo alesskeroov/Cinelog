@@ -6,6 +6,7 @@ import { useDeleteList, useList } from '@/api/lists'
 import { errorMessage } from '@/api/problem'
 import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
+import { CommentSection } from '@/components/CommentSection'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
@@ -69,6 +70,8 @@ export function ListPage() {
           </li>
         ))}
       </ol>
+
+      {l.isPublic && <CommentSection target={{ kind: 'lists', id: l.id }} />}
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm}
         title={t('lists.deleteTitle')} description={t('lists.deleteBody', { name: l.name })}

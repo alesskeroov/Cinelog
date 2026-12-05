@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { useReview } from '@/api/reviews'
 import { Avatar } from '@/components/Avatar'
+import { CommentSection } from '@/components/CommentSection'
 import { ErrorState } from '@/components/ErrorState'
 import { LikeButton } from '@/components/LikeButton'
 import { Poster } from '@/components/Poster'
@@ -65,6 +66,8 @@ export function ReviewPage() {
           <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={r.isMine} className="-ml-1.5 w-fit" />
         </div>
       </div>
+
+      <CommentSection target={{ kind: 'reviews', id: r.logId }} />
     </article>
   )
 }

@@ -639,5 +639,15 @@
     "rewatch": "Yenidən baxış",
     "watchedOn": "{{date}} izləyib",
     "open": "Rəyə bax"
+  },
+  "comments": {
+    "title_one": "{{count}} şərh",
+    "title_other": "{{count}} şərh",
+    "empty": "Hələ şərh yoxdur.",
+    "placeholder": "Şərh yaz…",
+    "post": "Göndər",
+    "delete": "Şərhi sil",
+    "more": "Daha çox şərh",
+    "signIn": "Şərh yazmaq üçün daxil ol"
   }
 }

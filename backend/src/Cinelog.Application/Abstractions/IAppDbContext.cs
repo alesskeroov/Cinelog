@@ -29,6 +29,8 @@ public interface IAppDbContext
     DbSet<TitleLike> TitleLikes { get; }
     DbSet<ReviewLike> ReviewLikes { get; }
     DbSet<ListLike> ListLikes { get; }
+    DbSet<ReviewComment> ReviewComments { get; }
+    DbSet<ListComment> ListComments { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
