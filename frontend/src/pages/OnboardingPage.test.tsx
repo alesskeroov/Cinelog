@@ -15,7 +15,7 @@ const loggedFor = (count: number) => Array.from({ length: count }, (_, i) => ({
 
 function setup(existing: unknown[]) {
   server.use(
-    http.get('/api/titles/popular', () => HttpResponse.json(popular)),
+    http.get('/api/titles/onboarding', () => HttpResponse.json(popular)),
     http.get('/api/logs/me', () => HttpResponse.json(existing)),
     http.get('/api/titles/tmdb/:type/:id', ({ params }) => HttpResponse.json({ id: `t${params.id}` })),
     http.post('/api/logs', () => HttpResponse.json({ id: 'l-new' }, { status: 201 })),
@@ -50,7 +50,7 @@ describe('OnboardingPage', () => {
   })
 
   it('shows error when popular titles fail', async () => {
-    server.use(http.get('/api/titles/popular', () => HttpResponse.json({ status: 503 }, { status: 503 })),
+    server.use(http.get('/api/titles/onboarding', () => HttpResponse.json({ status: 503 }, { status: 503 })),
       http.get('/api/logs/me', () => HttpResponse.json([])))
     renderApp('/onboarding', { loggedIn: true })
 

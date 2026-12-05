@@ -91,6 +91,15 @@ export function usePopularTitles() {
   })
 }
 
+/** Onboarding başlıqları: Cinelog-da çox qiymətləndirilənlər + sabit lövbərlər (ortaq reytinq yaransın deyə). */
+export function useOnboardingTitles() {
+  return useQuery<TitleSummaryDto[], ApiError>({
+    queryKey: ['titles', 'onboarding'],
+    queryFn: ({ signal }) => apiFetch('/api/titles/onboarding', { signal, auth: false }),
+    staleTime: 30 * 60_000,
+  })
+}
+
 /** TMDB başlığını bazaya gətirir (artıq varsa, mövcud olanı qaytarır). */
 export function importTitle(mediaType: ApiMediaType, tmdbId: number): Promise<TitleDto> {
   return apiFetch(`/api/titles/tmdb/${toRouteMediaType(mediaType)}/${tmdbId}`)

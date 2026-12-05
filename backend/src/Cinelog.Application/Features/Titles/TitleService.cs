@@ -26,6 +26,10 @@ public sealed class TitleService(
 {
     private const int PopularMovieCount = 12;
     private const int PopularShowCount = 8;
+    private const int OnboardingCount = 20;
+    private const int CommunityCount = 8;
+    private const int CommunityMinRaters = 3;
+    private static readonly TimeSpan CommunityCacheDuration = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan SearchCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan PopularCacheDuration = TimeSpan.FromHours(6);
     private static readonly TimeSpan DetailsCacheDuration = TimeSpan.FromHours(24);
@@ -58,6 +62,73 @@ public sealed class TitleService(
             return Interleave(movies.Take(PopularMovieCount), shows.Take(PopularShowCount));
         });
         return result!;
+    }
+
+    /// <summary>
+    /// Onboarding üçün 20 başlıq. Məqsəd: yeni istifadəçinin reytinqləri başqaları ilə üst-üstə düşsün
+    /// (uyğunluq üçün ən azı 5 ortaq film lazımdır). TMDB-nin "indi populyar" siyahısı hər gün dəyişir,
+    /// ona görə əsas hissə sabitdir:
+    ///   1) Cinelog-da ən çox qiymətləndirilən başlıqlar (ən azı 3 nəfər) — başqaları artıq bunları qiymətləndirib;
+    ///   2) sabit "lövbər" başlıqlar — hamının tanıdığı, zövqə görə fikir ayrılan klassiklər;
+    ///   3) çatmayan yer TMDB populyar siyahısından doldurulur.
+    /// 1 və 2 növbə ilə düzülür, təkrarlar atılır.
+    /// </summary>
+    public async Task<IReadOnlyList<TitleSummaryDto>> GetOnboardingAsync(CancellationToken ct)
+    {
+        var community = await cache.GetOrCreateAsync("titles:onboarding:community", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = CommunityCacheDuration;
+            return await GetMostRatedAsync(ct);
+        }) ?? [];
+        var anchors = await cache.GetOrCreateAsync("titles:onboarding:anchors", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
+            return await GetAnchorsAsync(ct);
+        }) ?? [];
+
+        var result = new List<TitleSummaryDto>();
+        var seen = new HashSet<(MediaType, int)>();
+        void Add(TitleSummaryDto t) { if (result.Count < OnboardingCount && seen.Add((t.MediaType, t.TmdbId))) result.Add(t); }
+
+        for (var i = 0; i < Math.Max(community.Count, anchors.Count); i++)
+        {
+            if (i < community.Count) Add(community[i]);
+            if (i < anchors.Count) Add(anchors[i]);
+        }
+        if (result.Count < OnboardingCount)
+            foreach (var t in await GetPopularAsync(ct)) Add(t);
+        return result;
+    }
+
+    /// <summary>Cinelog-da ən çox adamın qiymətləndirdiyi TMDB başlıqları (hər adam bir dəfə sayılır).</summary>
+    private async Task<IReadOnlyList<TitleSummaryDto>> GetMostRatedAsync(CancellationToken ct)
+    {
+        var top = await db.LogEntries.AsNoTracking()
+            .Where(l => l.Rating != null && l.Title.TmdbId != null)
+            .GroupBy(l => l.TitleId)
+            .Select(g => new { TitleId = g.Key, Raters = g.Select(l => l.UserId).Distinct().Count() })
+            .Where(x => x.Raters >= CommunityMinRaters)
+            .OrderByDescending(x => x.Raters).ThenBy(x => x.TitleId)
+            .Take(CommunityCount)
+            .ToListAsync(ct);
+        var ids = top.Select(x => x.TitleId).ToList();
+        var titles = await db.Titles.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct);
+        return top.Where(x => titles.ContainsKey(x.TitleId))
+            .Select(x => titles[x.TitleId])
+            .Select(t => new TitleSummaryDto(t.TmdbId!.Value, t.MediaType, t.Name, t.ReleaseYear, t.PosterPath, null))
+            .ToList();
+    }
+
+    /// <summary>Lövbər başlıqlar TMDB-dən (24 saat cache). TMDB-də tapılmayan atlanır.</summary>
+    private async Task<IReadOnlyList<TitleSummaryDto>> GetAnchorsAsync(CancellationToken ct)
+    {
+        var result = new List<TitleSummaryDto>();
+        foreach (var (mediaType, tmdbId) in OnboardingAnchors.All)
+        {
+            var d = await tmdb.GetDetailsAsync(tmdbId, mediaType, ct);
+            if (d is not null) result.Add(new TitleSummaryDto(d.TmdbId, d.MediaType, d.Name, d.ReleaseYear, d.PosterPath, null));
+        }
+        return result;
     }
 
     /// <summary>

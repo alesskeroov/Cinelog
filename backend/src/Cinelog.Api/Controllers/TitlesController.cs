@@ -22,7 +22,16 @@ public sealed class TitlesController(TitleService titles) : ControllerBase
     public Task<IReadOnlyList<TitleSummaryDto>> Search([FromQuery] string? q, CancellationToken ct) =>
         titles.SearchAsync(new SearchTitlesRequest(q ?? string.Empty), ct);
 
-    /// <summary>Başlanğıc qiymətləndirmə üçün populyar başlıqlar: 12 film + 8 serial, növbə ilə.</summary>
+    /// <summary>
+    /// Onboarding üçün 20 başlıq: Cinelog-da ən çox qiymətləndirilənlər + sabit lövbər başlıqlar,
+    /// çatmayan yer TMDB populyarlarından. Yeni istifadəçinin başqaları ilə ortaq reytinqi yaransın deyə.
+    /// </summary>
+    [HttpGet("onboarding")]
+    [ProducesResponseType<IReadOnlyList<TitleSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public Task<IReadOnlyList<TitleSummaryDto>> Onboarding(CancellationToken ct) => titles.GetOnboardingAsync(ct);
+
+    /// <summary>Populyar başlıqlar: 12 film + 8 serial, növbə ilə (TMDB, 6 saat cache).</summary>
     [HttpGet("popular")]
     [ProducesResponseType<IReadOnlyList<TitleSummaryDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]

@@ -22,6 +22,12 @@ internal sealed class MatchingQueries(AppDbContext db) : IMatchingQueries
         )
         """;
 
+    // Sıralama üçün "güvən" düzəlişi (Bayes ortalaması): hər cütə əlavə olaraq ShrinkWeight sayda
+    // ShrinkPrior oxşarlıqlı "xəyali" film qoşulur. Az ortaq filmli cütün balı orta dəyərə çəkilir,
+    // çox ortaq filmli cüt isə öz real ortalamasına yaxın qalır. Göstərilən faiz (percent) dəyişmir.
+    private const int ShrinkWeight = 5;
+    private const double ShrinkPrior = 0.6;
+
     public async Task<IReadOnlyList<MatchRow>> FindMatchesAsync(Guid me, int minShared, int take, CancellationToken ct) =>
         await db.Database.SqlQueryRaw<MatchRow>($"""
             WITH {LatestRatings}
@@ -37,9 +43,10 @@ internal sealed class MatchingQueries(AppDbContext db) : IMatchingQueries
                                  OR (b.blocked_id = @p0 AND b.blocker_id = o.user_id))
             GROUP BY o.user_id
             HAVING COUNT(*) >= @p1
-            ORDER BY 2 DESC, 3 DESC, 1
+            ORDER BY (SUM(1 - ABS(m.rating - o.rating) / 4.5) + @p3 * @p4) / (COUNT(*) + @p3) DESC, 3 DESC, 1
             LIMIT @p2
-            """, Param("p0", me), Param("p1", minShared), Param("p2", take))
+            """, Param("p0", me), Param("p1", minShared), Param("p2", take),
+                 Param("p3", ShrinkWeight), Param("p4", (decimal)ShrinkPrior))
             .ToListAsync(ct);
 
     public async Task<PairRow> GetPairAsync(Guid me, Guid other, CancellationToken ct) =>
