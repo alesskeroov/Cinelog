@@ -206,7 +206,8 @@
     "statFilms": "фильмов",
     "statFollowers": "подписчиков",
     "topGenres": "Любимые жанры",
-    "favorites": "Любимые фильмы"
+    "favorites": "Любимые фильмы",
+    "findFilms": "Найти фильмы"
   },
   "profile": {
     "title": "Профиль",

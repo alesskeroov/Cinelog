@@ -200,7 +200,8 @@
     "statFilms": "film",
     "statFollowers": "izləyici",
     "topGenres": "Sevimli janrlar",
-    "favorites": "Sevimli filmlər"
+    "favorites": "Sevimli filmlər",
+    "findFilms": "Film axtar"
   },
   "profile": {
     "title": "Profil",

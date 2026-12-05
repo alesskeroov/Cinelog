@@ -203,7 +203,8 @@
     "statFilms": "films",
     "statFollowers": "followers",
     "topGenres": "Favorite genres",
-    "favorites": "Favorite films"
+    "favorites": "Favorite films",
+    "findFilms": "Find films"
   },
   "profile": {
     "title": "Profile",
