@@ -63,75 +63,12 @@ export type LikedTitleDto = S['LikedTitleDto']
 export type LikedFilmsPage = S['PagedResultOfLikedTitleDto']
 export type TonightDto = S['TonightDto']
 export type TonightCandidateDto = S['TonightCandidateDto']
-
-/**
- * Tək rəy səhifəsi (GET /api/reviews/{logId}). Əl ilə yazılıb — baza işləmədiyindən sxem yenilənmədi;
- * növbəti `pnpm gen:api`-dən sonra `S['ReviewDetailsDto']` ilə əvəz et.
- */
-export type ReviewDetailsDto = {
-  logId: string
-  user: UserSummaryDto
-  title: TitleRefDto
-  rating: number | null
-  review: string
-  containsSpoilers: boolean
-  isRewatch: boolean
-  watchedOn: string | null
-  createdAt: string
-  updatedAt: string
-  likeCount: number
-  likedByMe: boolean
-  isMine: boolean
-}
-
-/** Şərh (rəy və siyahı altında). Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['CommentDto']` ilə əvəz et. */
-export type CommentDto = {
-  id: string
-  user: UserSummaryDto
-  body: string
-  createdAt: string
-  canDelete: boolean
-}
-export type CommentPage = { items: CommentDto[]; page: number; hasMore: boolean }
-
-/** Gündəlik sətri. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['DiaryEntryDto']` ilə əvəz et. */
-export type DiaryEntryDto = {
-  logId: string
-  title: TitleRefDto
-  watchedOn: string
-  rating: number | null
-  isRewatch: boolean
-  hasReview: boolean
-}
-export type DiaryPage = { items: DiaryEntryDto[]; page: number; hasMore: boolean }
-
-/** Populyar rəy. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['PopularReviewDto']` ilə əvəz et. */
-export type PopularReviewDto = {
-  logId: string
-  user: UserSummaryDto
-  title: TitleRefDto
-  rating: number | null
-  review: string
-  containsSpoilers: boolean
-  createdAt: string
-  likeCount: number
-  likedByMe: boolean
-}
-export type PopularReviewPage = { items: PopularReviewDto[]; page: number; hasMore: boolean }
-
-/** Profil statistikası. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['UserStatsDto']` ilə əvəz et. */
-export type StatCountDto = { key: number; count: number }
-export type UserStatsDto = {
-  titleCount: number
-  logCount: number
-  reviewCount: number
-  rewatchCount: number
-  titleLikeCount: number
-  thisYearCount: number
-  averageRating: number | null
-  ratingDistribution: number[]
-  byYear: StatCountDto[]
-  byDecade: StatCountDto[]
-  topGenres: StatCountDto[]
-  byType: { type: 'Movie' | 'TvShow' | 'Anime'; count: number }[]
-}
+export type ReviewDetailsDto = S['ReviewDetailsDto']
+export type CommentDto = S['CommentDto']
+export type CommentPage = S['PagedResultOfCommentDto']
+export type DiaryEntryDto = S['DiaryEntryDto']
+export type DiaryPage = S['PagedResultOfDiaryEntryDto']
+export type PopularReviewDto = S['PopularReviewDto']
+export type PopularReviewPage = S['PagedResultOfPopularReviewDto']
+export type StatCountDto = S['StatCountDto']
+export type UserStatsDto = S['UserStatsDto']
