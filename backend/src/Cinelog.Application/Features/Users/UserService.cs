@@ -234,6 +234,50 @@ public sealed class UserService(
         return new PagedResult<DiaryEntryDto>(rows.Take(DiaryPageSize).ToList(), page, rows.Count > DiaryPageSize);
     }
 
+    /// <summary>Profil statistikası (Letterboxd "Stats"). İstifadəçinin qeydləri yaddaşda hesablanır — bir nəfər üçün bu, bir neçə min sətirdir.</summary>
+    public async Task<UserStatsDto> GetStatsAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindVisibleUserAsync(userName, ct);
+        var logs = await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == user.Id)
+            .Select(l => new
+            {
+                l.TitleId, l.WatchedOn, l.CreatedAt, l.Rating, HasReview = l.Review != null, l.IsRewatch,
+                l.Title.GenreIds, l.Title.MediaType, l.Title.IsAnime, l.Title.ReleaseYear,
+            })
+            .ToListAsync(ct);
+        var likeCount = await db.TitleLikes.CountAsync(l => l.UserId == user.Id, ct);
+
+        int WatchYear(DateOnly? watchedOn, DateTime createdAt) => watchedOn?.Year ?? createdAt.Year;
+
+        // Hər başlıq bir dəfə: ən son qeydi (qiymət üçün də ən son qiymət sayılır, TitleStats-dakı kimi)
+        var titles = logs.GroupBy(l => l.TitleId).Select(g => g.OrderByDescending(l => l.CreatedAt).First()).ToList();
+        var latestRatings = logs.Where(l => l.Rating != null).GroupBy(l => l.TitleId)
+            .Select(g => g.OrderByDescending(l => l.CreatedAt).First().Rating!.Value).ToList();
+
+        var distribution = new int[10];
+        foreach (var r in latestRatings) distribution[(int)(r * 2) - 1]++;
+
+        var thisYear = Now.Year;
+        static List<StatCountDto> Count(IEnumerable<int> keys) =>
+            keys.GroupBy(k => k).Select(g => new StatCountDto(g.Key, g.Count())).ToList();
+
+        return new UserStatsDto(
+            TitleCount: titles.Count,
+            LogCount: logs.Count,
+            ReviewCount: logs.Count(l => l.HasReview),
+            RewatchCount: logs.Count(l => l.IsRewatch),
+            TitleLikeCount: likeCount,
+            ThisYearCount: logs.Where(l => WatchYear(l.WatchedOn, l.CreatedAt) == thisYear).Select(l => l.TitleId).Distinct().Count(),
+            AverageRating: latestRatings.Count == 0 ? null : Math.Round(latestRatings.Average(), 2),
+            RatingDistribution: distribution,
+            ByYear: Count(logs.Select(l => WatchYear(l.WatchedOn, l.CreatedAt))).OrderBy(x => x.Key).ToList(),
+            ByDecade: Count(titles.Where(t => t.ReleaseYear != null).Select(t => t.ReleaseYear!.Value / 10 * 10)).OrderBy(x => x.Key).ToList(),
+            TopGenres: Count(titles.SelectMany(t => t.GenreIds)).OrderByDescending(x => x.Count).ThenBy(x => x.Key).Take(10).ToList(),
+            ByType: titles.GroupBy(t => t.IsAnime ? "Anime" : t.MediaType.ToString())
+                .Select(g => new MediaTypeCountDto(g.Key, g.Count())).OrderByDescending(x => x.Count).ToList());
+    }
+
     public async Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);

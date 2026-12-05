@@ -118,3 +118,20 @@ export type PopularReviewDto = {
   likedByMe: boolean
 }
 export type PopularReviewPage = { items: PopularReviewDto[]; page: number; hasMore: boolean }
+
+/** Profil statistikası. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['UserStatsDto']` ilə əvəz et. */
+export type StatCountDto = { key: number; count: number }
+export type UserStatsDto = {
+  titleCount: number
+  logCount: number
+  reviewCount: number
+  rewatchCount: number
+  titleLikeCount: number
+  thisYearCount: number
+  averageRating: number | null
+  ratingDistribution: number[]
+  byYear: StatCountDto[]
+  byDecade: StatCountDto[]
+  topGenres: StatCountDto[]
+  byType: { type: 'Movie' | 'TvShow' | 'Anime'; count: number }[]
+}

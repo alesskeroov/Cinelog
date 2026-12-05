@@ -46,6 +46,22 @@ public sealed record UserReviewDto(Guid LogId, TitleRefDto Title, decimal? Ratin
 /// <summary>Gündəlik sətri: tarixli bir izləmə (rəy varsa HasReview, rəy səhifəsinə keçid üçün).</summary>
 public sealed record DiaryEntryDto(Guid LogId, TitleRefDto Title, DateOnly WatchedOn, decimal? Rating, bool IsRewatch, bool HasReview);
 
+/// <summary>
+/// Profil statistikası. Başlıq sayları təkrarsızdır (eyni film iki dəfə izlənsə 1 sayılır);
+/// ByYear izləmə ilinə görədir (tarix yoxdursa qeydin yaradılma ili). RatingDistribution: 0.5…5 üçün 10 xana.
+/// </summary>
+public sealed record UserStatsDto(
+    int TitleCount, int LogCount, int ReviewCount, int RewatchCount, int TitleLikeCount, int ThisYearCount,
+    decimal? AverageRating, IReadOnlyList<int> RatingDistribution,
+    IReadOnlyList<StatCountDto> ByYear, IReadOnlyList<StatCountDto> ByDecade,
+    IReadOnlyList<StatCountDto> TopGenres, IReadOnlyList<MediaTypeCountDto> ByType);
+
+/// <summary>Key: il, onillik (1990) və ya TMDB janr id-si.</summary>
+public sealed record StatCountDto(int Key, int Count);
+
+/// <summary>Anime ayrıca sayılır (MediaType-dan asılı olmayaraq).</summary>
+public sealed record MediaTypeCountDto(string Type, int Count);
+
 public sealed record BlockedUserDto(UserSummaryDto User, DateTime BlockedAt);
 
 /// <summary>Yeni profil şəklinin ünvanı.</summary>

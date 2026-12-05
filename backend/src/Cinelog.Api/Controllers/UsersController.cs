@@ -100,6 +100,13 @@ public sealed class UsersController(UserService users, ModerationService moderat
     public Task<PagedResult<DiaryEntryDto>> Diary(string userName, [FromQuery] int page = 1, CancellationToken ct = default) =>
         users.GetDiaryAsync(userName, page, ct);
 
+    /// <summary>Statistika: illər, onilliklər, janrlar, qiymət paylanması.</summary>
+    [HttpGet("stats")]
+    [AllowAnonymous]
+    [ProducesResponseType<UserStatsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<UserStatsDto> Stats(string userName, CancellationToken ct) => users.GetStatsAsync(userName, ct);
+
     /// <summary>İstifadəçinin rəyləri.</summary>
     [HttpGet("reviews")]
     [AllowAnonymous]

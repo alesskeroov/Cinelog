@@ -32,7 +32,7 @@ export function ProfilePage() {
   const p = profile.data
   const base = `/u/${p.userName}`
   const tabs: [string, string, boolean?][] = [
-    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'], ['/likes', 'likes'],
+    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'], ['/likes', 'likes'], ['/stats', 'stats'],
     ['/followers', 'followers'], ['/following', 'following'],
   ]
 

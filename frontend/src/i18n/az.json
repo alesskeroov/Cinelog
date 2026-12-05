@@ -162,7 +162,8 @@
       "following": "İzlədikləri",
       "lists": "Siyahılar",
       "watchlist": "İzləyəcəyəm",
-      "likes": "Bəyəndikləri"
+      "likes": "Bəyəndikləri",
+      "stats": "Statistika"
     },
     "stats": {
       "films": "Film",
@@ -668,5 +669,20 @@
       "year": "Bu il",
       "all": "Hamısı"
     }
+  },
+  "stats": {
+    "empty": "Hələ qeyd yoxdur — statistika ilk qeyddən sonra görünəcək.",
+    "titles": "Başlıq",
+    "thisYear": "Bu il",
+    "logs": "Qeyd",
+    "reviews": "Rəy",
+    "likes": "Bəyənmə",
+    "average": "Orta qiymət",
+    "byYear": "İllər üzrə izləmələr",
+    "ratings": "Qiymətlər",
+    "genres": "Ən çox izlənən janrlar",
+    "decades": "Çıxış onillikləri",
+    "decade": "{{decade}}–{{end}}",
+    "types": "Növlər"
   }
 }
