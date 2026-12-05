@@ -6,7 +6,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { registerSchema, type RegisterForm } from '@/auth/schemas'
 import { useAuth } from '@/auth/useAuth'
 import { useServerErrors } from '@/auth/useServerErrors'
-import { AuthLayout } from '@/components/AuthLayout'
+import { AuthLayout, authSubmitClass } from '@/components/AuthLayout'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
 
@@ -43,7 +43,7 @@ export function RegisterPage() {
         <FormField id="email" type="email" label={t('auth.email')} autoComplete="email" error={errors.email?.message} {...register('email')} />
         <FormField id="password" type="password" label={t('auth.password')} autoComplete="new-password"
           error={errors.password?.message} {...register('password')} />
-        <Button type="submit" disabled={isSubmitting} className="mt-2 min-h-11">{t('auth.submitRegister')}</Button>
+        <Button type="submit" disabled={isSubmitting} className={authSubmitClass}>{t('auth.submitRegister')}</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t('auth.hasAccount')}{' '}

@@ -6,7 +6,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { loginSchema, type LoginForm } from '@/auth/schemas'
 import { useAuth } from '@/auth/useAuth'
 import { useServerErrors } from '@/auth/useServerErrors'
-import { AuthLayout } from '@/components/AuthLayout'
+import { AuthLayout, authSubmitClass } from '@/components/AuthLayout'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
 import { safeNext } from '@/lib/safeNext'
@@ -45,7 +45,7 @@ export function LoginPage() {
         <FormField id="login" label={t('auth.login')} autoComplete="username" error={errors.login?.message} {...register('login')} />
         <FormField id="password" type="password" label={t('auth.password')} autoComplete="current-password"
           error={errors.password?.message} {...register('password')} />
-        <Button type="submit" disabled={isSubmitting} className="mt-2 min-h-11">{t('auth.submitLogin')}</Button>
+        <Button type="submit" disabled={isSubmitting} className={authSubmitClass}>{t('auth.submitLogin')}</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t('auth.noAccount')}{' '}
