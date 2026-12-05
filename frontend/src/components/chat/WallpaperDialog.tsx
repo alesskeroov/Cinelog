@@ -41,7 +41,7 @@ export function WallpaperDialog({ userName, open, onOpenChange, value, onPick }:
           <p className="text-sm text-muted-foreground">{t('messages.wallpaperEmpty')}</p>
         )}
 
-        <div id="wallpaper-grid" className="grid max-h-[50svh] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+        <div id="wallpaper-grid" className="grid max-h-[50svh] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
           <button type="button" aria-pressed={value === null} onClick={() => pick(null)}
             className={cn('flex aspect-video flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted-foreground ring-1 ring-border transition',
               value === null && 'ring-2 ring-brand')}>
