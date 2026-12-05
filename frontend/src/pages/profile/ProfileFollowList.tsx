@@ -9,6 +9,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
+import { ProfileSubTabs } from './ProfileSubTabs'
 
 export function ProfileFollowList({ kind }: { kind: 'followers' | 'following' }) {
   const { t } = useTranslation()
@@ -18,6 +19,12 @@ export function ProfileFollowList({ kind }: { kind: 'followers' | 'following' })
 
   return (
     <section>
+      <div className="mb-5">
+        <ProfileSubTabs label={t('profile.tabs.followers')} items={[
+          { to: `/u/${profile.userName}/followers`, label: t('profile.tabs.followers') },
+          { to: `/u/${profile.userName}/following`, label: t('profile.tabs.following') },
+        ]} />
+      </div>
       {list.isError && <ErrorState message={errorMessage(list.error, t)} />}
       {list.isSuccess && items.length === 0 && (
         <p className="text-sm text-muted-foreground">{t(kind === 'followers' ? 'profile.followersEmpty' : 'profile.followingEmpty')}</p>

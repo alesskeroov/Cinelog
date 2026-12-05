@@ -10,6 +10,7 @@ import { Pagination } from '@/components/Pagination'
 import { usePageParam } from '@/hooks/usePageParam'
 import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
+import { ProfileSubTabs } from './ProfileSubTabs'
 
 export function ProfileFilms() {
   const { t } = useTranslation()
@@ -32,7 +33,8 @@ export function ProfileFilms() {
 
   return (
     <section>
-      <div className="mb-5 flex justify-end">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <FilmsSubTabs userName={profile.userName} />
         <Select label={t('profile.sortLabel')} value={sort} onChange={setSort}>
           {RATINGS_SORTS.map(s => <option key={s} value={s}>{t(`profile.sorts.${s}`)}</option>)}
         </Select>
@@ -52,5 +54,17 @@ export function ProfileFilms() {
         <Pagination page={page} hasMore={ratings.data.hasMore} onChange={setPage} disabled={ratings.isPlaceholderData} />
       )}
     </section>
+  )
+}
+
+/** Filmlər tabının alt-seçimi: qiymətləndirilənlər | bəyənilənlər. */
+export function FilmsSubTabs({ userName }: { userName: string }) {
+  const { t } = useTranslation()
+  const base = `/u/${userName}`
+  return (
+    <ProfileSubTabs label={t('profile.tabs.films')} items={[
+      { to: `${base}/films`, label: t('profile.tabs.films') },
+      { to: `${base}/likes`, label: t('profile.tabs.likes') },
+    ]} />
   )
 }

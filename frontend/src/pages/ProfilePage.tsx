@@ -1,9 +1,9 @@
 import { ExternalLink, Pencil, UserCheck, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, NavLink, Outlet, useParams } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
-import { useProfile, useToggleFollow } from '@/api/users'
+import { useProfile, useResolveUserName, useToggleFollow } from '@/api/users'
 import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
@@ -25,16 +25,27 @@ export function ProfilePage() {
   const { userName = '' } = useParams()
   const { t } = useTranslation()
   const profile = useProfile(userName)
+  const { pathname, search } = useLocation()
+  // Profil tapılmadısa, bəlkə bu köhnə addır — indiki ada yönləndir (tab və sorğu parametrləri qalır)
+  const notFound = profile.isError && profile.error.status === 404
+  const resolved = useResolveUserName(userName, notFound)
 
   if (profile.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+  if (notFound && resolved.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+  if (notFound && resolved.data && resolved.data.userName.toLowerCase() !== userName.toLowerCase()) {
+    const rest = pathname.slice(`/u/${userName}`.length)
+    return <Navigate to={`/u/${resolved.data.userName}${rest}${search}`} replace />
+  }
   if (profile.isError) return <ErrorState message={errorMessage(profile.error, t)} />
 
   const p = profile.data
   const base = `/u/${p.userName}`
+  // Yalnız əsas bölmələr. Bəyəndikləri → Filmlər tabının alt-seçimi;
+  // İzləyicilər/İzlədikləri → başlıqdakı sayğaclardan açılır.
   const tabs: [string, string, boolean?][] = [
-    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'], ['/likes', 'likes'], ['/stats', 'stats'],
-    ['/followers', 'followers'], ['/following', 'following'],
+    ['', 'overview', true], ['/films', 'films'], ['/diary', 'diary'], ['/reviews', 'reviews'], ['/lists', 'lists'], ['/watchlist', 'watchlist'], ['/stats', 'stats'],
   ]
+  const onLikes = pathname.startsWith(`${base}/likes`)
 
   return (
     <div className="flex flex-col gap-6">
@@ -45,7 +56,7 @@ export function ProfilePage() {
         {tabs.map(([path, key, end]) => (
           <NavLink key={key} to={base + path} end={end} className={({ isActive }) => cn(
             'shrink-0 rounded-lg px-3 py-2 text-muted-foreground transition-colors hover:text-foreground',
-            isActive && 'bg-card font-medium text-foreground')}>
+            (isActive || (key === 'films' && onLikes)) && 'bg-card font-medium text-foreground')}>
             {t(`profile.tabs.${key}`)}
           </NavLink>
         ))}

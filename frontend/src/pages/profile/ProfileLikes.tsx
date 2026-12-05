@@ -8,6 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { usePageParam } from '@/hooks/usePageParam'
 import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
+import { FilmsSubTabs } from './ProfileFilms'
 
 /** Profil tabı: bəyənilən filmlər, son bəyənilənlər əvvəldə (Filmlər tabı ilə eyni şəbəkə). */
 export function ProfileLikes() {
@@ -19,6 +20,7 @@ export function ProfileLikes() {
 
   return (
     <section>
+      <div className="mb-5"><FilmsSubTabs userName={profile.userName} /></div>
       {liked.isError && <ErrorState message={errorMessage(liked.error, t)} />}
       {liked.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('profile.likesEmpty')}</p>}
       <div className={cn('grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6', liked.isPlaceholderData && 'opacity-60')}>
