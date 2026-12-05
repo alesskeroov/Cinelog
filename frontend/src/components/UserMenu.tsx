@@ -7,7 +7,6 @@ import { useAuth } from '@/auth/useAuth'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useTheme } from '@/hooks/useTheme'
 import { currentLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
@@ -27,8 +26,6 @@ export function UserMenu({ user }: { user: UserDto }) {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const navigate = useNavigate()
-  const [theme, setTheme] = useTheme()
-  const next = theme === 'dark' ? 'light' : 'dark'
 
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -70,9 +67,6 @@ export function UserMenu({ user }: { user: UserDto }) {
         <DropdownMenuItem className={item} onSelect={() => navigate(`/u/${user.userName}`)}>{t('userMenu.profile')}</DropdownMenuItem>
         <DropdownMenuItem className={item} onSelect={() => navigate('/settings')}>{t('userMenu.settings')}</DropdownMenuItem>
         <DropdownMenuSeparator className="mx-0 my-1.5" />
-        <DropdownMenuItem className={item} onSelect={e => { e.preventDefault(); setTheme(next) }}>
-          {t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
-        </DropdownMenuItem>
         {/* Dar kompüter ekranında (lg-dən kiçik) başlıqdakı dil seçicisi gizlənir — dil buradan dəyişilir */}
         {LANGUAGES.filter(lng => lng !== currentLanguage()).map(lng => (
           <DropdownMenuItem key={lng} lang={lng} className={cn(item, 'gap-2.5 lg:hidden')} onSelect={e => { e.preventDefault(); setLanguage(lng) }}>
