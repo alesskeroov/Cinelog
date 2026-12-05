@@ -11,6 +11,8 @@ import { timeAgo } from '@/components/chat/timeAgo'
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 /** Təzə siyahı gələndə (keşdən yox) bir dəfə hamısını oxunmuş et. Səhifə və başlıqdakı pəncərə ortaq istifadə edir. */
 export function useMarkReadOnce(fresh: boolean) {
@@ -26,7 +28,8 @@ export function useMarkReadOnce(fresh: boolean) {
 export function NotificationsPage() {
   const { t } = useTranslation()
   const list = useNotifications()
-  const items = list.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(list)
+  const items = pager.items
   useMarkReadOnce(list.isSuccess && !list.isFetching)
 
   return (
@@ -41,10 +44,7 @@ export function NotificationsPage() {
           {items.map(n => <NotificationRow key={n.id} item={n} />)}
         </ul>
       )}
-      {list.hasNextPage && (
-        <Button variant="ghost" className="mt-3 min-h-11" disabled={list.isFetchingNextPage}
-          onClick={() => void list.fetchNextPage()}>{t('notifications.loadMore')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </section>
   )
 }

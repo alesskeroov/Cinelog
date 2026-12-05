@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { ONBOARDING_MIN_RATINGS } from '@/onboarding/useOnboardingRatings'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 const SEARCH_DEBOUNCE_MS = 400
 const LIST = 'mt-4 max-w-4xl'
@@ -65,7 +67,8 @@ function Matches() {
   const ratedCount = new Set(myLogs.data?.filter(l => l.rating !== null).map(l => l.titleId)).size
   const enoughRatings = ratedCount >= ONBOARDING_MIN_RATINGS
   const matches = useMatches(myLogs.isSuccess && enoughRatings)
-  const items = matches.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(matches)
+  const items = pager.items
 
   return (
     <>
@@ -83,10 +86,7 @@ function Matches() {
                 bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
             ))}
           </div>
-          {matches.hasNextPage && (
-            <Button variant="ghost" className="mt-4 min-h-11" disabled={matches.isFetchingNextPage}
-              onClick={() => void matches.fetchNextPage()}>{t('discover.more')}</Button>
-          )}
+          <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
         </>
       )}
     </>

@@ -27,11 +27,12 @@ describe('Home', () => {
     })))
     renderApp('/', { loggedIn: true })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Lent' })).toBeInTheDocument()
-    const first = (await screen.findByRole('link', { name: 'Kamal' })).closest('article')!
+    expect(await screen.findByRole('heading', { level: 1, name: /Dostlarının son izlədikləri/ })).toBeInTheDocument()
+    const activity = await screen.findByRole('region', { name: 'Dostlarının fəaliyyəti' })
+    const first = within(activity).getByRole('link', { name: 'Kamal' }).closest('article')!
     expect(within(first).getByRole('link', { name: 'Stalker' })).toHaveAttribute('href', '/titles/t1')
     expect(within(first).getByText('Sonda hər şey aydın olur')).toHaveAttribute('aria-hidden', 'true')
-    expect(screen.getByRole('link', { name: 'Leyla' })).toHaveAttribute('href', '/u/leyla')
+    expect(within(activity).getByRole('link', { name: 'Leyla' })).toHaveAttribute('href', '/u/leyla')
   })
 
   it('empty feed points to discover', async () => {
@@ -39,15 +40,5 @@ describe('Home', () => {
 
     expect(await screen.findByText('Hələ heç kimi izləmirsən. Kəşf bölməsində zövqünə uyğun insanları tap.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Kəşfə keç' })).toHaveAttribute('href', '/discover')
-  })
-
-  it('shows new releases row on the feed', async () => {
-    server.use(http.get('/api/titles/now-playing', () => HttpResponse.json([
-      { tmdbId: 1, mediaType: 'Movie', name: 'Avatar 3', releaseYear: 2026, posterPath: null, tmdbRating: 7.2 },
-    ])))
-    renderApp('/', { loggedIn: true })
-
-    const row = await screen.findByRole('region', { name: 'Yeni çıxanlar' })
-    expect(within(row).getByRole('button', { name: /Avatar 3/ })).toBeInTheDocument()
   })
 })

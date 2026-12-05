@@ -1,5 +1,5 @@
-import { AlignLeft, ArrowLeft, ArrowRight, BookmarkPlus, Dices, Repeat, Rss, Star, Zap } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AlignLeft, BookmarkPlus, Dices, Repeat, Rss, Star, Zap } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useFeed } from '@/api/feed'
@@ -7,17 +7,18 @@ import { useWatched } from '@/api/logs'
 import { useMatches } from '@/api/matches'
 import { errorMessage } from '@/api/problem'
 import { useAuth } from '@/auth/useAuth'
-import { useNowPlaying, useOpenTmdbTitle, usePopularTitles } from '@/api/titles'
+import { useOpenTmdbTitle, usePopularTitles } from '@/api/titles'
 import type { FeedItemDto } from '@/api/types'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
-import { LikeButton } from '@/components/LikeButton'
 import { PersonCard } from '@/components/PersonCard'
 import { Poster } from '@/components/Poster'
 import { SpoilerText } from '@/components/SpoilerText'
 import { AddToListDialog } from '@/components/lists/AddToListDialog'
 import { Button } from '@/components/ui/button'
 import { mergeFeedItems, relativeTime } from '@/lib/feed'
+import { usePager } from '@/lib/usePager'
+import { Pagination } from '@/components/Pagination'
 
 /** Daxil olmuş istifadəçinin ana səhifəsi: izlədiklərinin fəaliyyəti + yanda uyğunluqlar və populyarlar. */
 export function FeedPage() {
@@ -25,16 +26,18 @@ export function FeedPage() {
   const { user } = useAuth()
   const feed = useFeed()
   const matches = useMatches()
-  const items = useMemo(() => mergeFeedItems(feed.data?.pages.flatMap(p => p.items) ?? []), [feed.data])
+  const pager = usePager(feed, '', 'activity')
+  const items = useMemo(() => mergeFeedItems(pager.items), [pager.items])
+  // Üstdəki poster sırası həmişə ən təzə qeydlərdən (1-ci səhifə) qurulur
+  const latest = useMemo(() => mergeFeedItems(feed.data?.pages[0]?.items ?? []), [feed.data])
   // Lent kartında "Səninlə 96% uyğun" göstərmək üçün: istifadəçi adı → faiz
   const percents = useMemo(() => new Map(
     (matches.data?.pages ?? []).flatMap(p => p.items).map(m => [m.user.userName, m.percent] as const)), [matches.data])
 
   const friendsRow = useMemo(() => {
     const seen = new Set<string>()
-    return items.filter(i => !seen.has(i.title.id) && seen.add(i.title.id)).slice(0, 6)
-  }, [items])
-  const reviews = useMemo(() => items.filter(i => i.review).slice(0, 6), [items])
+    return latest.filter(i => !seen.has(i.title.id) && seen.add(i.title.id)).slice(0, 6)
+  }, [latest])
 
   return (
     <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -68,28 +71,14 @@ export function FeedPage() {
         )}
       </section>
 
-      <NewReleases />
-
       <div className="flex min-w-0 flex-col gap-10 lg:col-start-1">
-        {reviews.length > 0 && (
-          <section aria-labelledby="friends-reviews">
-            <SectionHead id="friends-reviews" title={t('feed.friendsReviews')} />
-            <ul className="grid gap-x-10 sm:grid-cols-2">
-              {reviews.map(item => <ReviewCard key={item.logId} item={item} />)}
-            </ul>
-          </section>
-        )}
-
         {items.length > 0 && (
           <section id="activity" aria-labelledby="activity-head" className="scroll-mt-20">
             <SectionHead id="activity-head" title={t('feed.activity')} />
             <div className="divide-y divide-border">
               {items.map(item => <FeedItem key={item.logId} item={item} percent={percents.get(item.user.userName) ?? null} />)}
             </div>
-            {feed.hasNextPage && (
-              <Button variant="ghost" className="mt-4 min-h-11" disabled={feed.isFetchingNextPage}
-                onClick={() => void feed.fetchNextPage()}>{t('feed.more')}</Button>
-            )}
+            <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
           </section>
         )}
       </div>
@@ -143,47 +132,6 @@ function GreyStars({ value }: { value: number | null }) {
     <span className="text-sm leading-none tracking-tight" role="img" aria-label={t('feed.ratingLabel', { value })}>
       {'★'.repeat(full)}{value - full >= 0.5 ? '½' : ''}
     </span>
-  )
-}
-
-/** Dostun rəyi: poster, avatar+ad, böyük serif başlıq + il, yaşıl ulduzlar, rəy mətni, "Rəyi bəyən N". */
-function ReviewCard({ item }: { item: FeedItemDto }) {
-  const { t } = useTranslation()
-  const { user } = useAuth()
-  const isWatched = useWatched()
-  const own = user?.userName.toLowerCase() === item.user.userName.toLowerCase()
-  const hasRating = item.rating !== null && item.rating !== undefined
-  const full = hasRating ? Math.floor(item.rating!) : 0
-  return (
-    <li className="border-b border-border py-5">
-      <div className="flex gap-4">
-        <Link to={`/titles/${item.title.id}`} className="group w-[70px] shrink-0" tabIndex={-1} aria-hidden>
-          <Poster path={item.title.posterPath} name={item.title.name} watched={isWatched(item.title)} />
-        </Link>
-        <div className="min-w-0">
-          <Link to={`/u/${item.user.userName}`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-            <Avatar name={item.user.displayName} src={item.user.avatarUrl} size="sm" className="size-6 text-xs" />
-            {item.user.displayName}
-          </Link>
-          <h3 className="mt-1.5 font-serif text-xl leading-snug font-bold">
-            <Link to={`/reviews/${item.logId}`} className="hover:text-brand">{item.title.name}</Link>
-            {item.title.releaseYear && <span className="ml-2 font-sans text-base font-normal text-muted-foreground">{item.title.releaseYear}</span>}
-          </h3>
-          {hasRating && (
-            <span className="mt-1 block text-[15px] leading-none tracking-tight text-brand" role="img" aria-label={t('feed.ratingLabel', { value: item.rating })}>
-              {'★'.repeat(full)}{item.rating! - full >= 0.5 ? '½' : ''}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="mt-4 line-clamp-4 font-serif text-[15px] leading-relaxed text-foreground/80">
-        <SpoilerText text={item.review!} spoiler={item.containsSpoilers} />
-      </div>
-      <div className="mt-3">
-        <LikeButton kind="reviews" id={item.logId} liked={item.likedByMe} count={item.likeCount} own={own}
-          label={t('reviews.likeReview')} className="-ml-1.5" />
-      </div>
-    </li>
   )
 }
 
@@ -275,83 +223,6 @@ function TopMatches() {
           <PersonCard key={m.user.userName} user={m.user} percent={m.percent} sharedCount={m.sharedCount}
             bio={m.bio} ratedCount={m.ratedCount} followers={m.followers} look={m.look} favorites={m.favorites} />
         ))}
-      </div>
-    </section>
-  )
-}
-
-/** Avtomatik növbəti posterə keçmə aralığı (ms). */
-const AUTOPLAY_MS = 3500
-
-/**
- * Səhifənin başında hazırda kinoteatrlarda olan filmlərin sırası (karusel).
- * Sol/sağ oxlar bir poster qədər sürüşdürür, sonda əvvələ qayıdır (dövr). Barmaqla/trackpad ilə də sürüşür.
- * Özü də bir neçə saniyədən bir irəli gedir; siçan üzərində, fokusda və "hərəkəti azalt" ayarında dayanır.
- */
-function NewReleases() {
-  const { t } = useTranslation()
-  const nowPlaying = useNowPlaying()
-  const { open, busyId } = useOpenTmdbTitle()
-  const items = (nowPlaying.data ?? []).slice(0, 16)
-  const isWatched = useWatched()
-  const trackRef = useRef<HTMLUListElement>(null)
-  const pausedRef = useRef(false)
-
-  const step = useCallback((dir: 1 | -1) => {
-    const track = trackRef.current
-    const first = track?.firstElementChild as HTMLElement | null
-    if (!track || !first) return
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
-    const max = track.scrollWidth - track.clientWidth
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto'
-    // Kənardadırsa o biri başa keç — oxlar dövr edir
-    if (dir === 1 && track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior })
-    else if (dir === -1 && track.scrollLeft <= 2) track.scrollTo({ left: max, behavior })
-    else track.scrollBy({ left: dir * (first.offsetWidth + gap), behavior })
-  }, [])
-
-  useEffect(() => {
-    if (items.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => {
-      if (!pausedRef.current && !document.hidden) step(1)
-    }, AUTOPLAY_MS)
-    return () => window.clearInterval(id)
-  }, [items.length, step])
-
-  if (items.length === 0) return null
-
-  const arrow = 'grid size-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand'
-
-  return (
-    <section aria-labelledby="new-releases" className="min-w-0 lg:col-span-2">
-      <div className="mb-3 flex items-center gap-3 border-b border-border pb-1.5">
-        <h2 id="new-releases" className="text-xs font-medium tracking-widest text-muted-foreground uppercase">{t('feed.newReleases')}</h2>
-        <span className="hidden text-xs text-muted-foreground sm:inline">· {t('feed.newReleasesHint')}</span>
-        <div className="ml-auto flex gap-1.5">
-          <button type="button" aria-label={t('feed.prev')} onClick={() => step(-1)} className={arrow}>
-            <ArrowLeft className="size-4" />
-          </button>
-          <button type="button" aria-label={t('feed.next')} onClick={() => step(1)} className={arrow}>
-            <ArrowRight className="size-4" />
-          </button>
-        </div>
-      </div>
-      <div
-        onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
-        onFocus={() => { pausedRef.current = true }} onBlur={() => { pausedRef.current = false }}>
-        <ul ref={trackRef}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {items.map(item => (
-            <li key={item.tmdbId} className="w-28 shrink-0 snap-start sm:w-32">
-              <button type="button" onClick={() => open(item)} disabled={busyId === item.tmdbId}
-                className="group flex w-full flex-col gap-1.5 text-left disabled:opacity-60">
-                <Poster path={item.posterPath} name={item.name} year={item.releaseYear} mediaType="Movie" watched={isWatched({ tmdbId: item.tmdbId, mediaType: 'Movie' })} />
-                <span className="line-clamp-2 min-h-[2lh] text-xs leading-snug font-medium" title={item.name}>{item.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )

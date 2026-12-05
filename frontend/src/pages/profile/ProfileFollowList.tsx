@@ -6,10 +6,11 @@ import type { FollowUserDto } from '@/api/types'
 import { useFollowList, useToggleFollow } from '@/api/users'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
 import { SubTabs } from './ui'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 const COLS = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_3.5rem_3.5rem_2.75rem]'
 
@@ -18,7 +19,8 @@ export function ProfileFollowList({ kind }: { kind: 'followers' | 'following' })
   const { t } = useTranslation()
   const profile = useProfileContext()
   const list = useFollowList(profile.userName, kind)
-  const items = list.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(list, `${profile.userName}:${kind}`)
+  const items = pager.items
 
   return (
     <section className="max-w-4xl">
@@ -44,10 +46,7 @@ export function ProfileFollowList({ kind }: { kind: 'followers' | 'following' })
       <ul className="flex flex-col">
         {items.map(f => <Row key={f.user.userName} item={f} />)}
       </ul>
-      {list.hasNextPage && (
-        <Button variant="ghost" className="mt-3 min-h-11" disabled={list.isFetchingNextPage}
-          onClick={() => void list.fetchNextPage()}>{t('profile.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </section>
   )
 }

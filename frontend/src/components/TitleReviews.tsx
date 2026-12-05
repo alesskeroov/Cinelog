@@ -5,19 +5,21 @@ import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
 import { useTitleReviews, type ReviewSort } from '@/api/reviews'
 import { useAuth } from '@/auth/useAuth'
-import { Button } from '@/components/ui/button'
 import { LikeButton } from './LikeButton'
 import { Segmented } from './Segmented'
 import { Avatar } from './Avatar'
 import { ErrorState } from './ErrorState'
 import { SpoilerText } from './SpoilerText'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 export function TitleReviews({ titleId }: { titleId: string }) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [sort, setSort] = useState<ReviewSort>('popular')
   const reviews = useTitleReviews(titleId, sort)
-  const items = reviews.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(reviews, `${titleId}:${sort}`, 'reviews-heading')
+  const items = pager.items
   const isMine = (userName: string) => user?.userName.toLowerCase() === userName.toLowerCase()
 
   return (
@@ -68,10 +70,7 @@ export function TitleReviews({ titleId }: { titleId: string }) {
         ))}
       </ul>
 
-      {reviews.hasNextPage && (
-        <Button variant="ghost" className="mt-3 min-h-11" disabled={reviews.isFetchingNextPage}
-          onClick={() => void reviews.fetchNextPage()}>{t('reviews.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </section>
   )
 }

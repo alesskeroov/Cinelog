@@ -7,14 +7,16 @@ import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
 import { LikeButton } from '@/components/LikeButton'
-import { Button } from '@/components/ui/button'
 import { useProfileContext } from './profileContext'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 export function ProfileReviews() {
   const { t } = useTranslation()
   const profile = useProfileContext()
   const reviews = useUserReviews(profile.userName)
-  const items = reviews.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(reviews, profile.userName)
+  const items = pager.items
 
   return (
     <section>
@@ -41,10 +43,7 @@ export function ProfileReviews() {
           </li>
         ))}
       </ul>
-      {reviews.hasNextPage && (
-        <Button variant="ghost" className="mt-3 min-h-11" disabled={reviews.isFetchingNextPage}
-          onClick={() => void reviews.fetchNextPage()}>{t('profile.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </section>
   )
 }

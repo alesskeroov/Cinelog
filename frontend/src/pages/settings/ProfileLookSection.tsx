@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { ACCENTS, ACCENT_KEYS } from '@/lib/accent'
 import { backdropSmallUrl } from '@/lib/tmdbImage'
 import { cn } from '@/lib/utils'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 /**
  * Ayarlar → "Profil görünüşü": banner (qeyd etdiyin filmlərin kadrlarından) və profil rəngi.
@@ -18,6 +20,7 @@ import { cn } from '@/lib/utils'
 export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
   const { t } = useTranslation()
   const ratings = useUserRatings(profile.userName)
+  const pager = usePager(ratings, profile.userName)
   const save = useUpdateAppearance(profile.userName)
   const [banner, setBanner] = useState<{ id: string; path: string } | null>(
     profile.look?.bannerTitleId && profile.look.bannerPath ? { id: profile.look.bannerTitleId, path: profile.look.bannerPath } : null)
@@ -25,7 +28,7 @@ export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
   const [saved, setSaved] = useState(false)
 
   // Yalnız kadrı olan filmlər; eyni film təkrarlanmır (hər başlıq üçün son qeyd onsuz da birdir)
-  const options = (ratings.data?.pages.flatMap(p => p.items) ?? [])
+  const options = pager.items
     .map(r => r.title)
     .filter(title => title.backdropPath)
   const dirty = banner?.id !== (profile.look?.bannerTitleId ?? undefined) || accent !== (profile.look?.accentColor ?? null)
@@ -82,10 +85,7 @@ export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
             </button>
           ))}
         </div>
-        {ratings.hasNextPage && (
-          <Button variant="ghost" size="sm" className="mt-2 min-h-9" disabled={ratings.isFetchingNextPage}
-            onClick={() => void ratings.fetchNextPage()}>{t('profile.more')}</Button>
-        )}
+        <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} className="mt-3" />
       </fieldset>
 
       {save.isError && <ErrorState message={errorMessage(save.error, t)} />}

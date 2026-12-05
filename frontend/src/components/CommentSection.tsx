@@ -10,6 +10,8 @@ import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { relativeTime } from '@/lib/feed'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 const MAX = 1000
 
@@ -19,10 +21,11 @@ export function CommentSection({ target }: { target: CommentTarget }) {
   const { user } = useAuth()
   const location = useLocation()
   const comments = useComments(target)
+  const pager = usePager(comments, JSON.stringify(target), 'comments-heading')
   const add = useAddComment(target)
   const remove = useDeleteComment(target)
   const [body, setBody] = useState('')
-  const items = comments.data?.pages.flatMap(p => p.items) ?? []
+  const items = pager.items
   const trimmed = body.trim()
 
   const submit = (e: FormEvent) => {
@@ -62,10 +65,7 @@ export function CommentSection({ target }: { target: CommentTarget }) {
         ))}
       </ul>
 
-      {comments.hasNextPage && (
-        <Button variant="ghost" className="min-h-11 w-fit" disabled={comments.isFetchingNextPage}
-          onClick={() => void comments.fetchNextPage()}>{t('comments.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} className="mt-3" />
 
       {user ? (
         <form onSubmit={submit} className="flex flex-col gap-2">

@@ -9,6 +9,8 @@ import { ErrorState } from '@/components/ErrorState'
 import { ListCard } from '@/components/ListCard'
 import { Segmented } from '@/components/Segmented'
 import { Button } from '@/components/ui/button'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 /** Hamının açıq siyahıları: populyar (ən çox bəyənilən) və ya ən yeni. Qonaq da baxa bilər; yaratmaq üçün daxil olmaq lazımdır. */
 export function ListsPage() {
@@ -16,7 +18,8 @@ export function ListsPage() {
   const { status } = useAuth()
   const [sort, setSort] = useState<'popular' | 'recent'>('popular')
   const lists = useBrowseLists(sort)
-  const items = lists.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(lists, sort)
+  const items = pager.items
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,10 +41,7 @@ export function ListsPage() {
         {items.map(l => <ListCard key={l.id} list={l} />)}
       </div>
 
-      {lists.hasNextPage && (
-        <Button variant="ghost" className="min-h-11" disabled={lists.isFetchingNextPage}
-          onClick={() => void lists.fetchNextPage()}>{t('profile.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </div>
   )
 }

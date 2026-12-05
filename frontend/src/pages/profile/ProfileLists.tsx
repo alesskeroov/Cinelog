@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { posterUrl } from '@/lib/tmdbImage'
 import { useProfileContext } from './profileContext'
 import { SectionHeading } from './ui'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 const STACK = 5
 
@@ -17,7 +19,8 @@ export function ProfileLists() {
   const { t } = useTranslation()
   const profile = useProfileContext()
   const lists = useUserLists(profile.userName)
-  const items = lists.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(lists, profile.userName)
+  const items = pager.items
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
@@ -28,10 +31,7 @@ export function ProfileLists() {
         <ul className="flex flex-col divide-y divide-border">
           {items.map(l => <ListRow key={l.id} list={l} mine={profile.isMe} />)}
         </ul>
-        {lists.hasNextPage && (
-          <Button variant="ghost" className="mt-3 min-h-11" disabled={lists.isFetchingNextPage}
-            onClick={() => void lists.fetchNextPage()}>{t('profile.more')}</Button>
-        )}
+        <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
       </section>
       {profile.isMe && (
         <aside>

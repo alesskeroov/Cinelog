@@ -5,10 +5,11 @@ import type { ProfileDto } from '@/api/types'
 import { useFollowList, useUserRatings } from '@/api/users'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useProfileContext } from './profileContext'
 import { HeadingLink, longDate, SectionHeading, Stars } from './ui'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 const FOLLOWING_PREVIEW = 10
 
@@ -28,7 +29,8 @@ export function ProfileActivity() {
   const { t } = useTranslation()
   const profile = useProfileContext()
   const ratings = useUserRatings(profile.userName)
-  const items = ratings.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(ratings, profile.userName)
+  const items = pager.items
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
@@ -55,10 +57,7 @@ export function ProfileActivity() {
             )
           })}
         </ul>
-        {ratings.hasNextPage && (
-          <Button variant="ghost" className="mt-3 min-h-11" disabled={ratings.isFetchingNextPage}
-            onClick={() => void ratings.fetchNextPage()}>{t('profile.more')}</Button>
-        )}
+        <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
       </section>
       <aside><FollowingAvatars profile={profile} /></aside>
     </div>

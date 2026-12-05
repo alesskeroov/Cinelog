@@ -11,7 +11,8 @@ import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { Segmented } from '@/components/Segmented'
 import { SpoilerText } from '@/components/SpoilerText'
-import { Button } from '@/components/ui/button'
+import { Pagination } from '@/components/Pagination'
+import { usePager } from '@/lib/usePager'
 
 /** Saytın populyar rəyləri (Letterboxd "Popular reviews"): dövr seçimi, ən çox bəyənilən yuxarıda. */
 export function ReviewsPage() {
@@ -19,7 +20,8 @@ export function ReviewsPage() {
   const { user } = useAuth()
   const [period, setPeriod] = useState<ReviewPeriod>('month')
   const reviews = usePopularReviews(period)
-  const items = reviews.data?.pages.flatMap(p => p.items) ?? []
+  const pager = usePager(reviews, period)
+  const items = pager.items
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -59,10 +61,7 @@ export function ReviewsPage() {
         ))}
       </ul>
 
-      {reviews.hasNextPage && (
-        <Button variant="ghost" className="min-h-11" disabled={reviews.isFetchingNextPage}
-          onClick={() => void reviews.fetchNextPage()}>{t('profile.more')}</Button>
-      )}
+      <Pagination page={pager.page} hasMore={pager.hasMore} disabled={pager.loading} onChange={pager.go} />
     </div>
   )
 }
