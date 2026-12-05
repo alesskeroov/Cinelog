@@ -40,6 +40,13 @@
       "anime": "Anime"
     },
     "anyDecade": "Bütün illər",
+    "rating": "Reytinq",
+    "anyRating": "İstənilən",
+    "ratingImdb": "IMDb {{value}}+",
+    "ratingCinelog": "Cinelog {{value}}★+",
+    "ratingImdbGroup": "IMDb",
+    "ratingCinelogGroup": "Cinelog istifadəçiləri",
+    "bannerCommunity": "Watchlist-ində bu seçimə uyğun kifayət qədər film yoxdur, ona görə Cinelog-da yüksək qiymətləndirilən, sənin hələ izləmədiyin filmlərdən seçdik.",
     "bannerMatches": "Watchlist-ində bu seçimə uyğun kifayət qədər film yoxdur, ona görə sənə uyğun insanların ən çox bəyəndiyi, sənin hələ izləmədiyin filmlərdən seçdik.",
     "bannerPopular": "Watchlist-ində bu seçimə uyğun kifayət qədər film yoxdur, ona görə populyar filmlərdən seçdik.",
     "discover": "Kəşf et →",
@@ -51,7 +58,8 @@
     "sources": {
       "watchlist": "Watchlist-indən",
       "matches": "Uyğun insanlardan",
-      "popular": "Populyar"
+      "popular": "Populyar",
+      "community": "Cinelog-da yüksək qiymətli"
     },
     "matchLine": "Sənə {{percent}}% uyğun {{count}} nəfər bəyənib",
     "open": "Film səhifəsinə keç",

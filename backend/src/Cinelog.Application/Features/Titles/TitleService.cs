@@ -269,11 +269,22 @@ public sealed class TitleService(
 
         // Əl ilə əlavə olunmuş (TMDB-də olmayan) başlıq
         if (title.TmdbId is not { } tmdbId) return TitleDetailsDto.Empty;
+        return await GetDetailsByTmdbAsync(title.MediaType, tmdbId, ct);
+    }
 
-        var result = await cache.GetOrCreateAsync($"titles:details:{title.MediaType}:{tmdbId}", async entry =>
+    /// <summary>
+    /// IMDb reytinqi TMDB id ilə (başlıq bazada olmaya bilər). Film səhifəsi ilə eyni 24 saatlıq cache-i işlədir.
+    /// Bilinmirsə (IMDb id yoxdur, OMDb açarı yoxdur, servis cavab vermədi) null.
+    /// </summary>
+    public async Task<ImdbRatingDto?> GetImdbRatingAsync(MediaType mediaType, int tmdbId, CancellationToken ct) =>
+        (await GetDetailsByTmdbAsync(mediaType, tmdbId, ct)).Imdb;
+
+    private async Task<TitleDetailsDto> GetDetailsByTmdbAsync(MediaType mediaType, int tmdbId, CancellationToken ct)
+    {
+        var result = await cache.GetOrCreateAsync($"titles:details:{mediaType}:{tmdbId}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = DetailsCacheDuration;
-            var extras = await tmdb.GetExtrasAsync(tmdbId, title.MediaType, ct);
+            var extras = await tmdb.GetExtrasAsync(tmdbId, mediaType, ct);
             if (extras is null) return TitleDetailsDto.Empty;
 
             var rating = extras.ImdbId is null ? null : await imdb.GetRatingAsync(extras.ImdbId, ct);

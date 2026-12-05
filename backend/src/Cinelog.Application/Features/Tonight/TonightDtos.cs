@@ -5,7 +5,13 @@ namespace Cinelog.Application.Features.Tonight;
 /// <summary>Çarxın növ filtri. Anime ayrıca növdür: "Film" və "Serial" animeni daxil etmir.</summary>
 public enum TonightType { All, Movie, Tv, Anime }
 
-public sealed record TonightRequest(TonightType Type, int? Genre, int? Decade);
+/// <summary>Reytinq filtrinin mənbəyi: IMDb (10 üzərindən) və ya Cinelog istifadəçilərinin ortalaması (5 ulduz).</summary>
+public enum TonightRatingSource { Imdb, Cinelog }
+
+/// <summary><see cref="MinRating"/> yalnız <see cref="RatingSource"/> ilə birlikdə verilir.</summary>
+public sealed record TonightRequest(
+    TonightType Type, int? Genre, int? Decade,
+    TonightRatingSource? RatingSource = null, decimal? MinRating = null);
 
 /// <summary>
 /// Çarxdakı bir film. Watchlist və uyğunluq pilləsində film bazadadır (<see cref="TitleId"/> dolu);
@@ -17,7 +23,7 @@ public sealed record TonightCandidateDto(
     int? ReleaseYear, string? PosterPath, int[] GenreIds, string Source,
     int? MatchPercent = null, int? LikedByCount = null);
 
-/// <summary>Source: "watchlist" | "matches" | "popular" | "none" (heç bir pillədə 2 film yoxdur).</summary>
+/// <summary>Source: "watchlist" | "matches" | "popular" | "community" | "none" (heç bir pillədə 2 film yoxdur).</summary>
 public sealed record TonightDto(string Source, IReadOnlyList<TonightCandidateDto> Items);
 
 public static class TonightSources
@@ -25,6 +31,8 @@ public static class TonightSources
     public const string Watchlist = "watchlist";
     public const string Matches = "matches";
     public const string Popular = "popular";
+    /// <summary>Cinelog reytinq filtrində populyar pillənin yerinə: Cinelog-da yüksək qiymətli filmlər.</summary>
+    public const string Community = "community";
     public const string None = "none";
 }
 
@@ -39,4 +47,6 @@ public static class TonightRules
     /// <summary>Uyğunluq pilləsində ən çox bəyənilən bu qədər filmdən təsadüfi seçilir.</summary>
     public const int MatchPool = 30;
     public const decimal LikedRating = 4m;
+    /// <summary>IMDb filtrində bir sorğuda yoxlanan ən çox film (TMDB + OMDb çağırışı, 24 saat keşli).</summary>
+    public const int ImdbLookups = 36;
 }

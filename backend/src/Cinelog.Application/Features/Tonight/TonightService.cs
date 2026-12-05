@@ -12,6 +12,8 @@ namespace Cinelog.Application.Features.Tonight;
 /// <summary>
 /// "Bu gün nə izləyim?" çarxının namizədləri. Pillələr ardıcıl yoxlanır, filtrə uyğun ən azı
 /// <see cref="TonightRules.MinItems"/> film tapan ilk pillə qaytarılır. Qalibi brauzer seçir.
+/// Reytinq filtri: Cinelog ortalaması SQL-də süzülür; IMDb reytinqi bazada saxlanmır — namizədlər
+/// TMDB + OMDb ilə (24 saat keşli) yoxlanır, bir sorğuda ən çox <see cref="TonightRules.ImdbLookups"/> film.
 /// </summary>
 public sealed class TonightService(
     IAppDbContext db, ICurrentUser currentUser, IValidator<TonightRequest> validator, MatchService matches,
@@ -22,23 +24,35 @@ public sealed class TonightService(
         await validator.ValidateAndThrowAsync(request, ct);
         var me = currentUser.RequiredId;
 
+        var imdb = request.RatingSource == TonightRatingSource.Imdb ? new ImdbBudget(request.MinRating!.Value) : null;
+        // IMDb filtrində hər pillədən daha böyük hovuz götürülür — bir hissəsi reytinqə görə düşəcək
+        var take = imdb is null ? TonightRules.MaxItems : TonightRules.ImdbLookups;
+
         // Pillələr ardıcıl birləşdirilir, çarx 12-yə qədər dolsun. Təkrarlar çıxarılır (watchlist-dəki film uyğun insanlardan da gələ bilər).
-        var items = await FromWatchlistAsync(me, request, ct);
+        var items = await KeepImdbAsync(await FromWatchlistAsync(me, request, take, ct), TonightRules.MaxItems, imdb, ct);
         var lead = items.Count >= TonightRules.MinItems ? TonightSources.Watchlist : null;
 
         if (items.Count < TonightRules.MaxItems)
         {
             var seen = items.Select(i => i.TitleId).ToHashSet();
-            var loved = (await FromMatchesAsync(me, request, ct))
-                .Where(c => !seen.Contains(c.TitleId)).Take(TonightRules.MaxItems - items.Count).ToList();
+            var pool = (await FromMatchesAsync(me, request, take, ct)).Where(c => !seen.Contains(c.TitleId));
+            var loved = await KeepImdbAsync(pool, TonightRules.MaxItems - items.Count, imdb, ct);
             if (loved.Count > 0) { lead ??= TonightSources.Matches; items.AddRange(loved); }
         }
 
-        if (items.Count < TonightRules.MaxItems)
+        if (items.Count < TonightRules.MaxItems && request.RatingSource == TonightRatingSource.Cinelog)
+        {
+            // TMDB populyarlarının Cinelog reytinqi adətən yoxdur — onların yerinə Cinelog-da yüksək qiymətlilər
+            var seen = items.Select(i => i.TitleId).ToHashSet();
+            var rated = (await FromCommunityAsync(me, request, ct))
+                .Where(c => !seen.Contains(c.TitleId)).Take(TonightRules.MaxItems - items.Count).ToList();
+            if (rated.Count > 0) { lead ??= TonightSources.Community; items.AddRange(rated); }
+        }
+        else if (items.Count < TonightRules.MaxItems)
         {
             var seen = items.Where(i => i.TmdbId != null).Select(i => (i.MediaType, i.TmdbId)).ToHashSet();
-            var popular = (await FromPopularAsync(me, request, ct))
-                .Where(c => !seen.Contains((c.MediaType, c.TmdbId))).Take(TonightRules.MaxItems - items.Count).ToList();
+            var pool = (await FromPopularAsync(me, request, take, ct)).Where(c => !seen.Contains((c.MediaType, c.TmdbId)));
+            var popular = await KeepImdbAsync(pool, TonightRules.MaxItems - items.Count, imdb, ct);
             if (popular.Count > 0) { lead ??= TonightSources.Popular; items.AddRange(popular); }
         }
 
@@ -49,12 +63,12 @@ public sealed class TonightService(
     }
 
     /// <summary>Pillə 1: öz watchlist-im, təsadüfi sıra ilə.</summary>
-    private async Task<List<TonightCandidateDto>> FromWatchlistAsync(Guid me, TonightRequest request, CancellationToken ct)
+    private async Task<List<TonightCandidateDto>> FromWatchlistAsync(Guid me, TonightRequest request, int take, CancellationToken ct)
     {
         var titles = db.WatchlistItems.AsNoTracking().Where(w => w.UserId == me).Select(w => w.Title);
         return await ApplyFilters(titles, request)
             .OrderBy(_ => EF.Functions.Random())
-            .Take(TonightRules.MaxItems)
+            .Take(take)
             .Select(t => new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
                 t.ReleaseYear, t.PosterPath, t.GenreIds, TonightSources.Watchlist, null, null))
             .ToListAsync(ct);
@@ -64,7 +78,7 @@ public sealed class TonightService(
     /// Pillə 2: ən uyğun istifadəçilərin (bloklananlar xaric) 4★+ verdiyi, mənim qeyd etmədiyim filmlər.
     /// Ən çox bəyəniləndən başlayaraq ilk 30-dan təsadüfi 12 — hər dəfə eyni çarx çıxmasın.
     /// </summary>
-    private async Task<List<TonightCandidateDto>> FromMatchesAsync(Guid me, TonightRequest request, CancellationToken ct)
+    private async Task<List<TonightCandidateDto>> FromMatchesAsync(Guid me, TonightRequest request, int take, CancellationToken ct)
     {
         var all = await matches.GetCachedMatchesAsync(me, ct);
         if (all.Count == 0) return [];
@@ -96,7 +110,7 @@ public sealed class TonightService(
             .Take(TonightRules.MatchPool)
             .ToArray();
         Random.Shared.Shuffle(ranked);
-        var picked = ranked.Take(TonightRules.MaxItems).ToList();
+        var picked = ranked.Take(take).ToList();
 
         var pickedIds = picked.Select(p => p.TitleId).ToList();
         var titles = await db.Titles.AsNoTracking().Where(t => pickedIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct);
@@ -112,7 +126,7 @@ public sealed class TonightService(
     /// Pillə 3: TMDB populyar (Kəşf et-dəki kimi, 1 saat keşli). Filmlər bazada olmaya bilər — TitleId boşdur.
     /// TMDB anime növünü bilmir: anime = serial + Animation janrı (16), istifadəçinin janrı nəzərə alınmır.
     /// </summary>
-    private async Task<List<TonightCandidateDto>> FromPopularAsync(Guid me, TonightRequest r, CancellationToken ct)
+    private async Task<List<TonightCandidateDto>> FromPopularAsync(Guid me, TonightRequest r, int take, CancellationToken ct)
     {
         var (mediaType, genre) = r.Type switch
         {
@@ -125,7 +139,7 @@ public sealed class TonightService(
         try
         {
             page = (await titles.DiscoverAsync(new DiscoverTitlesRequest(
-                mediaType, genre, Year: null, r.Decade, MinRating: null, TmdbDiscoverSort.Popular, Page: 1), ct)).Items;
+                mediaType, genre, Year: null, r.Decade, TmdbPrefilter(r), TmdbDiscoverSort.Popular, Page: 1), ct)).Items;
         }
         catch (TmdbUnavailableException ex)
         {
@@ -141,10 +155,75 @@ public sealed class TonightService(
 
         var fresh = page.Where(t => !logged.Contains(t.TmdbId)).ToArray();
         Random.Shared.Shuffle(fresh);
-        return fresh.Take(TonightRules.MaxItems)
+        return fresh.Take(take)
             .Select(t => new TonightCandidateDto(null, t.TmdbId, t.MediaType, r.Type == TonightType.Anime, t.Name,
                 t.ReleaseYear, t.PosterPath, [], TonightSources.Popular))
             .ToList();
+    }
+
+    /// <summary>
+    /// IMDb filtrində TMDB-dən gələn populyarları qabaqcadan daraltmaq üçün: TMDB ortalaması IMDb-dən
+    /// adətən ±0.5 fərqlənir, ona görə 1 bal aşağı sərhəd — dəqiq yoxlamanı sonra IMDb edir.
+    /// </summary>
+    private static decimal? TmdbPrefilter(TonightRequest r) =>
+        r.RatingSource == TonightRatingSource.Imdb && r.MinRating is { } min ? Math.Max(0, min - 1) : null;
+
+    /// <summary>
+    /// Cinelog reytinq filtrində pillə 3: Cinelog istifadəçilərinin yüksək qiymət verdiyi, mənim qeyd etmədiyim filmlər.
+    /// </summary>
+    private async Task<List<TonightCandidateDto>> FromCommunityAsync(Guid me, TonightRequest request, CancellationToken ct)
+    {
+        var myTitles = db.LogEntries.Where(l => l.UserId == me).Select(l => l.TitleId);
+        return await ApplyFilters(db.Titles.AsNoTracking(), request)
+            .Where(t => !myTitles.Contains(t.Id))
+            .OrderBy(_ => EF.Functions.Random())
+            .Take(TonightRules.MaxItems)
+            .Select(t => new TonightCandidateDto(t.Id, t.TmdbId, t.MediaType, t.IsAnime, t.Name,
+                t.ReleaseYear, t.PosterPath, t.GenreIds, TonightSources.Community, null, null))
+            .ToListAsync(ct);
+    }
+
+    /// <summary>Bir sorğu üçün IMDb yoxlamalarının limiti (bütün pillələr bölüşür).</summary>
+    private sealed class ImdbBudget(decimal min)
+    {
+        public decimal Min { get; } = min;
+        public int Left { get; set; } = TonightRules.ImdbLookups;
+    }
+
+    /// <summary>
+    /// IMDb filtri yoxdursa hovuzun ilk <paramref name="want"/> filmi. Varsa: filmlər 12-lik dəstələrlə paralel yoxlanır,
+    /// reytinqi bilinməyən (IMDb id yoxdur, OMDb cavab vermədi) film düşür.
+    /// </summary>
+    private async Task<List<TonightCandidateDto>> KeepImdbAsync(
+        IEnumerable<TonightCandidateDto> pool, int want, ImdbBudget? budget, CancellationToken ct)
+    {
+        if (budget is null) return pool.Take(want).ToList();
+
+        var queue = pool.Where(c => c.TmdbId != null).ToList();
+        var kept = new List<TonightCandidateDto>();
+        var next = 0;
+        while (kept.Count < want && next < queue.Count && budget.Left > 0)
+        {
+            var batch = queue.Skip(next).Take(Math.Min(TonightRules.MaxItems, budget.Left)).ToList();
+            next += batch.Count;
+            budget.Left -= batch.Count;
+            var ratings = await Task.WhenAll(batch.Select(c => ImdbRatingOrNullAsync(c, ct)));
+            kept.AddRange(batch.Where((_, i) => ratings[i] >= budget.Min));
+        }
+        return kept.Take(want).ToList();
+    }
+
+    private async Task<decimal?> ImdbRatingOrNullAsync(TonightCandidateDto c, CancellationToken ct)
+    {
+        try
+        {
+            return (await titles.GetImdbRatingAsync(c.MediaType, c.TmdbId!.Value, ct))?.Rating;
+        }
+        catch (TmdbUnavailableException ex)
+        {
+            logger.LogWarning(ex, "Tonight: IMDb reytinqi üçün TMDB cavab vermədi ({TmdbId})", c.TmdbId);
+            return null;
+        }
     }
 
     private const int AnimationGenreId = 16;
@@ -163,8 +242,8 @@ public sealed class TonightService(
     private static int[] EquivalentGenres(int genre) =>
         [genre, .. GenreEquivalents.GetValueOrDefault(genre, [])];
 
-    /// <summary>Bazadakı başlıqlara növ/janr/onillik filtri (pillə 1 və 2 eyni qaydanı işlədir).</summary>
-    private static IQueryable<Title> ApplyFilters(IQueryable<Title> query, TonightRequest r)
+    /// <summary>Bazadakı başlıqlara növ/janr/onillik və Cinelog reytinq filtri (pillə 1, 2 və Cinelog pilləsi eyni qaydanı işlədir).</summary>
+    private IQueryable<Title> ApplyFilters(IQueryable<Title> query, TonightRequest r)
     {
         query = r.Type switch
         {
@@ -179,6 +258,24 @@ public sealed class TonightService(
             query = query.Where(t => t.GenreIds.Any(g => ids.Contains(g)));
         }
         if (r.Decade is { } decade) query = query.Where(t => t.ReleaseYear >= decade && t.ReleaseYear < decade + 10);
+        if (r.RatingSource == TonightRatingSource.Cinelog && r.MinRating is { } min)
+        {
+            var rated = CinelogRatedTitleIds(min);
+            query = query.Where(t => rated.Contains(t.Id));
+        }
         return query;
     }
+
+    /// <summary>
+    /// Cinelog ortalaması ən azı <paramref name="min"/> olan başlıqlar. Hər istifadəçi bir dəfə sayılır
+    /// (yenidən baxışlarda öz qiymətlərinin ortası) — film səhifəsindəki ortalama ilə yaxın nəticə.
+    /// </summary>
+    private IQueryable<Guid> CinelogRatedTitleIds(decimal min) =>
+        db.LogEntries
+            .Where(l => l.Rating != null)
+            .GroupBy(l => new { l.TitleId, l.UserId })
+            .Select(g => new { g.Key.TitleId, Rating = g.Average(l => l.Rating!.Value) })
+            .GroupBy(x => x.TitleId)
+            .Where(g => g.Average(x => x.Rating) >= min)
+            .Select(g => g.Key);
 }

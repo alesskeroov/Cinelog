@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
-import { useTonight, type TonightFilters, type TonightType } from '@/api/tonight'
+import { useTonight, type TonightFilters, type TonightRating, type TonightType } from '@/api/tonight'
 import type { TonightCandidateDto } from '@/api/types'
 import { Select } from '@/components/BrowseFilters'
 import { ErrorState } from '@/components/ErrorState'
@@ -15,6 +15,14 @@ import { genreOptions } from '@/lib/genres'
 import { cn } from '@/lib/utils'
 
 const TYPES: TonightType[] = ['all', 'movie', 'tv', 'anime']
+const IMDB_MINS = [6, 7, 8, 9]
+const CINELOG_MINS = [3, 3.5, 4, 4.5]
+/** Seçimdə "imdb:8" / "cinelog:4" kimi saxlanır — bir siyahıda iki mənbə. */
+const ratingValue = (r: TonightRating | null | undefined) => (r ? `${r.source}:${r.min}` : '')
+const parseRating = (v: string): TonightRating | null => {
+  const [source, min] = v.split(':')
+  return source === 'imdb' || source === 'cinelog' ? { source, min: Number(min) } : null
+}
 const FIRST_DECADE = 1920
 const MIN_ITEMS = 2
 /** CSS keçidindən (4.4 san) bir az uzun: transitionend itsə də nəticə göstərilsin. */
@@ -39,6 +47,9 @@ export function TonightPage() {
   const [pick, setPick] = useState<TonightCandidateDto | null>(null)
 
   const source = tonight.data?.source ?? 'none'
+  const fallback = source === 'matches' || source === 'popular' || source === 'community'
+  const banner = source === 'matches' ? 'tonight.bannerMatches'
+    : source === 'community' ? 'tonight.bannerCommunity' : 'tonight.bannerPopular'
   const visible = useMemo(
     () => (tonight.data?.items ?? []).filter(c => !removed.includes(candidateKey(c))),
     [tonight.data, removed])
@@ -84,7 +95,7 @@ export function TonightPage() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{t('tonight.title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t(source === 'matches' || source === 'popular' ? 'tonight.subFallback' : 'tonight.subWatchlist')}
+            {t(fallback ? 'tonight.subFallback' : 'tonight.subWatchlist')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -109,15 +120,25 @@ export function TonightPage() {
             <option value="">{t('tonight.anyDecade')}</option>
             {DECADES.map(d => <option key={d} value={d}>{t('browse.decade', { value: d })}</option>)}
           </Select>
+          <Select label={t('tonight.rating')} value={ratingValue(filters.rating)}
+            onChange={v => changeFilters({ ...filters, rating: parseRating(v) })}>
+            <option value="">{t('tonight.anyRating')}</option>
+            <optgroup label={t('tonight.ratingImdbGroup')}>
+              {IMDB_MINS.map(m => <option key={m} value={`imdb:${m}`}>{t('tonight.ratingImdb', { value: m })}</option>)}
+            </optgroup>
+            <optgroup label={t('tonight.ratingCinelogGroup')}>
+              {CINELOG_MINS.map(m => <option key={m} value={`cinelog:${m}`}>{t('tonight.ratingCinelog', { value: m })}</option>)}
+            </optgroup>
+          </Select>
         </div>
       </header>
 
-      {(source === 'matches' || source === 'popular') && (
+      {fallback && (
         <div className="mb-6 flex items-center gap-3 rounded-xl bg-brand/10 px-4 py-3 text-sm ring-1 ring-brand/35">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground">
             <Sparkles className="size-4" aria-hidden />
           </span>
-          <span>{t(source === 'matches' ? 'tonight.bannerMatches' : 'tonight.bannerPopular')}</span>
+          <span>{t(banner)}</span>
           <Link to="/discover" className="ml-auto shrink-0 font-medium text-brand">{t('tonight.discover')}</Link>
         </div>
       )}
