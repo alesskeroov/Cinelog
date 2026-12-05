@@ -1,18 +1,11 @@
 {
-  // Cloudflare Workers: frontend statik faylları + API proxy (worker/index.ts)
+  // Cloudflare Pages: dist statik faylları + functions/ (API proxy, server/proxy.ts)
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cinelog",
-  "main": "worker/index.ts",
+  "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    // React Router: naməlum ünvanlar index.html-ə düşür
-    "not_found_handling": "single-page-application",
-    // Bu yollar statik fayl kimi yox, birbaşa worker-ə (API proxy) gedir
-    "run_worker_first": ["/api/*", "/hubs/*", "/uploads/*"]
-  },
   "vars": {
     "API_ORIGIN": "https://cinelog-o3v2.onrender.com"
   }
-  // PROXY_SECRET — Cloudflare dashboard-da Secret kimi (Render-dəki Proxy__SharedSecret ilə eyni)
+  // PROXY_SECRET — Pages dashboard-da Secret kimi (Render-dəki Proxy__SharedSecret ilə eyni)
 }
