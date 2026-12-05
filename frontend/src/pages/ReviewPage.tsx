@@ -11,6 +11,7 @@ import { Poster } from '@/components/Poster'
 import { RatingBadge } from '@/components/RatingBadge'
 import { SpoilerText } from '@/components/SpoilerText'
 import { backdropUrl } from '@/lib/tmdbImage'
+import { bleedMask } from '@/lib/bleedMask'
 import { currentLocale } from '@/i18n'
 
 const dateFormat: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
@@ -32,7 +33,7 @@ export function ReviewPage() {
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col">
       {backdrop && (
-        <div className="relative -mx-4 -mt-4 h-48 overflow-hidden sm:mx-0 sm:mt-0 sm:h-64 sm:rounded-md">
+        <div className="relative -mx-4 -mt-4 h-56 overflow-hidden sm:mx-0 sm:mt-0 sm:h-72" style={bleedMask}>
           <img src={backdrop} alt="" className="size-full object-cover object-top" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
         </div>
