@@ -1,9 +1,9 @@
-import { Check, Clock, Eye, Heart, ListPlus, LogIn, NotebookPen, Share2 } from 'lucide-react'
+import { Check, Clock, Eye, Heart, LogIn, Share2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useTitleLikeStatus, useToggleLike } from '@/api/likes'
-import { useCreateLog, useUpdateLog } from '@/api/logs'
+import { useCreateLog, useDeleteLog, useUpdateLog } from '@/api/logs'
 import type { MyLogDto } from '@/api/types'
 import { useToggleWatchlist, useWatchlistStatus } from '@/api/watchlist'
 import { AddToListDialog } from '@/components/lists/AddToListDialog'
@@ -21,13 +21,16 @@ type Props = {
 const row = 'flex min-h-11 w-full items-center justify-center px-4 text-sm transition-colors hover:bg-accent'
 
 /**
- * Letterboxd üslubunda əməliyyat paneli: izlədim / rəy / paylaş, sürətli qiymət, yenidən qeyd.
+ * Letterboxd üslubunda əməliyyat paneli: izlədim / bəyən / izləyəcəyəm, sürətli qiymət,
+ * fəaliyyətin, "rəy yaz və ya qeyd et…", siyahılar, paylaş.
  * Sürətli qiymət ən son qeydi yeniləyir; qeyd yoxdursa, yalnız qiymətli yeni qeyd yaradır.
+ * "İzlədim" yalnız boş qeydlərdə (qiymət/rəy/tarix yoxdursa) geri alınır — Letterboxd kimi.
  */
 export function TitleActions({ titleId, logs, onOpenLog }: Props) {
   const { t } = useTranslation()
   const create = useCreateLog()
   const update = useUpdateLog()
+  const remove = useDeleteLog()
   const [copied, setCopied] = useState(false)
   const [listsOpen, setListsOpen] = useState(false)
   // Qonaq üçün sorğu getmir (logs === null)
@@ -62,12 +65,16 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
 
   const latest = [...logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
   const watched = logs.length > 0
-  const reviewed = logs.some(l => l.review)
   const rating = latest?.rating ?? null
-  const pending = create.isPending || update.isPending
+  const pending = create.isPending || update.isPending || remove.isPending
+  // Heç bir məlumatı olmayan qeydlər — "İzlədim"i geri alanda silinə bilər
+  const canUnwatch = watched && logs.every(l => l.rating === null && !l.review && !l.watchedOn)
 
-  const markWatched = () =>
-    create.mutate({ titleId, watchedOn: null, rating: null, review: null, containsSpoilers: false, isRewatch: false })
+  const toggleWatched = () => {
+    if (!watched) create.mutate({ titleId, watchedOn: null, rating: null, review: null, containsSpoilers: false, isRewatch: false })
+    else if (canUnwatch) logs.forEach(l => remove.mutate(l.id))
+  }
+  const showActivity = () => document.getElementById('my-activity')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   const rate = (value: number | null) => {
     if (latest) {
@@ -80,9 +87,10 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
 
   return (
     <Panel>
-      <div className="grid grid-cols-4 py-2">
-        <IconAction active={watched} disabled={watched || pending} onClick={markWatched}
+      <div className="grid grid-cols-3 py-2">
+        <IconAction active={watched} disabled={pending || (watched && !canUnwatch)} onClick={toggleWatched}
           label={t(watched ? 'title.actions.watched' : 'title.actions.watch')}
+          hint={watched ? t(canUnwatch ? 'title.actions.unwatch' : 'title.actions.unwatchBlocked') : undefined}
           icon={<Eye className={cn('size-7', watched && 'fill-brand/20')} />} />
         <IconAction active={liked} disabled={toggleLike.isPending || !likeStatus.isSuccess}
           onClick={() => toggleLike.mutate(!liked)} activeClassName="text-rose-500"
@@ -92,9 +100,6 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
           onClick={() => toggleWatchlist.mutate(!inWatchlist)}
           label={t('title.actions.watchlistAdd')} hint={t(inWatchlist ? 'title.actions.watchlistRemove' : 'title.actions.watchlistAdd')}
           icon={<Clock className={cn('size-7', inWatchlist && 'fill-brand/20')} />} />
-        <IconAction active={reviewed} disabled={pending} onClick={() => onOpenLog(latest)}
-          label={t(reviewed ? 'title.actions.reviewed' : 'title.actions.review')}
-          icon={<NotebookPen className="size-7" />} />
       </div>
 
       <div className="flex flex-col items-center gap-1 py-3">
@@ -102,17 +107,17 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
         <StarRating value={rating} onChange={rate} disabled={pending} size="lg" label={t('title.actions.rated')} />
       </div>
 
-      <button type="button" onClick={() => onOpenLog()} className={row}>
-        {t(watched ? 'title.actions.logAgain' : 'title.actions.logFirst')}
-      </button>
+      {watched && (
+        <button type="button" onClick={showActivity} className={row}>{t('title.actions.activity')}</button>
+      )}
 
-      <button type="button" onClick={() => setListsOpen(true)} className={cn(row, 'gap-2')}>
-        <ListPlus className="size-4" />{t('title.actions.addToList')}
-      </button>
+      <button type="button" onClick={() => onOpenLog()} className={row}>{t('title.actions.reviewOrLog')}</button>
+
+      <button type="button" onClick={() => setListsOpen(true)} className={row}>{t('title.actions.addToLists')}</button>
       <AddToListDialog titleId={titleId} open={listsOpen} onOpenChange={setListsOpen} />
 
       <button type="button" onClick={share} className={cn(row, 'gap-2')}>
-        {copied ? <Check className="size-4" /> : <Share2 className="size-4" />}
+        {copied && <Check className="size-4" />}
         {t(copied ? 'title.actions.copied' : 'title.actions.share')}
       </button>
     </Panel>

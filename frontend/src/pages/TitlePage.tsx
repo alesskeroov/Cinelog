@@ -79,7 +79,7 @@ export function TitlePage() {
       {authenticated && (
         <>
           <MyLogsList titleId={data.id} onEdit={log => setDialog({ open: true, existing: log })} />
-          <LogDialog title={data} existing={dialog.existing} open={dialog.open}
+          <LogDialog title={data} existing={dialog.existing} hasLogs={(myLogs.data?.length ?? 0) > 0} open={dialog.open}
             onOpenChange={open => setDialog(open ? { ...dialog, open } : { open: false })} />
         </>
       )}

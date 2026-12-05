@@ -19,7 +19,7 @@ export function MyLogsList({ titleId, onEdit }: { titleId: string; onEdit: (log:
   if (!logs.data?.length) return null
 
   return (
-    <section className="mt-10">
+    <section id="my-activity" className="mt-10 scroll-mt-20">
       <h2 className="text-lg font-semibold">{t('log.mine')}</h2>
       <ul className="mt-4 flex flex-col gap-3">
         {logs.data.map(log => (

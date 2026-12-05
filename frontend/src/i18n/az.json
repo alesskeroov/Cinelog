@@ -334,7 +334,12 @@
       "watchlistRemove": "İzləyəcəklərimdədir",
       "like": "Bəyən",
       "liked": "Bəyəndin",
-      "addToList": "Siyahıya əlavə et"
+      "addToList": "Siyahıya əlavə et",
+      "addToLists": "Siyahılara əlavə et…",
+      "activity": "Fəaliyyətini göstər",
+      "reviewOrLog": "Rəy yaz və ya qeyd et…",
+      "unwatch": "İzlədim işarəsini sil",
+      "unwatchBlocked": "Bu filmdə qiymət, rəy və ya tarix var — qeydlərindən silə bilərsən"
     }
   },
   "log": {
@@ -357,7 +362,15 @@
     "pickStars": "Ulduz seç",
     "addReview": "Rəy əlavə et",
     "spoilerChip": "Spoiler",
-    "rewatchChip": "Yenidən baxış"
+    "rewatchChip": "Yenidən baxış",
+    "iWatched": "İzlədim…",
+    "editTitle": "Qeydi dəyiş",
+    "watchedOn": "İzləmə tarixi",
+    "watchedBefore": "Bunu əvvəl də izləmişəm",
+    "addReviewPlaceholder": "Rəy əlavə et…",
+    "containsSpoilers": "Rəydə spoiler var",
+    "like": "Bəyən",
+    "close": "Bağla"
   },
   "onboarding": {
     "title": "Bəyəndiyin filmləri qiymətləndir",
