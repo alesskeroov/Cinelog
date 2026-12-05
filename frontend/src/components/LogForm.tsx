@@ -109,7 +109,7 @@ export function LogForm({ title, existing, hasLogs, liked: initialLiked, pending
                 onClick={() => setLiked(!shownLiked)} title={t(shownLiked ? 'likes.unlike' : 'likes.like')}
                 aria-label={t(shownLiked ? 'likes.unlike' : 'likes.like')}
                 className={cn('rounded-md p-1 transition-colors disabled:opacity-50',
-                  shownLiked ? 'text-rose-500' : 'text-muted-foreground/60 hover:text-muted-foreground')}>
+                  shownLiked ? 'text-like' : 'text-muted-foreground/60 hover:text-muted-foreground')}>
                 <Heart className="size-8 fill-current" />
               </button>
             </div>

@@ -389,7 +389,12 @@
     "empty": "Hələ rəy yoxdur.",
     "spoiler": "Spoiler var · Göstər",
     "you": "Sən",
-    "more": "Daha çox"
+    "more": "Daha çox",
+    "reviewBy": "Rəy:",
+    "likeReview": "Rəyi bəyən",
+    "readMore": "daha çox",
+    "likedFilm": "Filmi bəyənib",
+    "rating": "{{value}} ulduz"
   },
   "messages": {
     "title": "Mesajlar",

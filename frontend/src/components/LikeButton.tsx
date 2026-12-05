@@ -12,6 +12,8 @@ type Props = {
   count: number
   /** Öz rəyin/siyahın: yalnız say görünür, bəyənmək olmur */
   own?: boolean
+  /** Verilsə: ürək + qalın yazı ("Rəyi bəyən"), say isə yanında solğun "N bəyənmə" kimi */
+  label?: string
   className?: string
 }
 
@@ -20,7 +22,7 @@ type Props = {
  * `variables`-dən hesablanır), sonra serverdən gələn təzə say ilə əvəzlənir.
  * Qonaq girişə yönləndirilir.
  */
-export function LikeButton({ kind, id, liked, count, own, className }: Props) {
+export function LikeButton({ kind, id, liked, count, own, label: actionLabel, className }: Props) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const location = useLocation()
@@ -30,7 +32,22 @@ export function LikeButton({ kind, id, liked, count, own, className }: Props) {
   const shownCount = toggle.isPending ? count + (toggle.variables === liked ? 0 : toggle.variables ? 1 : -1) : count
   const label = t('likes.count', { count: shownCount })
   const base = cn('inline-flex min-h-9 items-center gap-1.5 rounded-md px-1.5 text-xs transition-colors', className)
-  const heart = <Heart className={cn('size-4', shownLiked && 'fill-current')} aria-hidden />
+  const heart = <Heart className={cn('size-4', (shownLiked || actionLabel) && 'fill-current')} aria-hidden />
+
+  if (actionLabel) {
+    const inner = <>{heart}<span className="font-semibold">{actionLabel}</span></>
+    const countText = <span className="text-xs text-muted-foreground tabular-nums">{label}</span>
+    const cls = cn(base, 'text-sm', shownLiked ? 'text-like' : 'text-muted-foreground hover:text-foreground')
+    return (
+      <span className="inline-flex items-center gap-1">
+        {own ? null
+          : !user ? <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className={cls} title={t('likes.signIn')}>{inner}</Link>
+          : <button type="button" aria-pressed={shownLiked} disabled={toggle.isPending} onClick={() => toggle.mutate(!shownLiked)}
+              title={t(shownLiked ? 'likes.unlike' : 'likes.like')} className={cls}>{inner}</button>}
+        {countText}
+      </span>
+    )
+  }
 
   if (own) {
     return <span className={cn(base, 'text-muted-foreground')} title={label}>{heart}{shownCount}<span className="sr-only">{label}</span></span>
@@ -48,7 +65,7 @@ export function LikeButton({ kind, id, liked, count, own, className }: Props) {
       aria-label={`${t(shownLiked ? 'likes.unlike' : 'likes.like')} · ${label}`}
       onClick={() => toggle.mutate(!shownLiked)}
       title={t(shownLiked ? 'likes.unlike' : 'likes.like')}
-      className={cn(base, shownLiked ? 'text-rose-500' : 'text-muted-foreground hover:text-foreground')}>
+      className={cn(base, shownLiked ? 'text-like' : 'text-muted-foreground hover:text-foreground')}>
       {heart}{shownCount}
     </button>
   )

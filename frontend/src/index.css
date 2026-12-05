@@ -76,6 +76,7 @@
     --color-foreground: var(--foreground);
     --color-background: var(--background);
     --color-brand: var(--brand);
+    --color-like: #ff9010;
     --color-brand-foreground: var(--brand-foreground);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);

@@ -42,7 +42,7 @@ export function ListCard({ list, showPrivacy }: Props) {
           {list.owner.displayName} · {t('lists.films', { count: list.filmCount })}
           {list.likeCount > 0 && (
             <span className="ml-2 inline-flex items-center gap-0.5 align-middle" title={t('likes.count', { count: list.likeCount })}>
-              <Heart className="size-3 fill-current text-rose-500" aria-hidden />{list.likeCount}
+              <Heart className="size-3 fill-current text-like" aria-hidden />{list.likeCount}
               <span className="sr-only">{t('likes.count', { count: list.likeCount })}</span>
             </span>
           )}

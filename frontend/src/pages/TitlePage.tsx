@@ -101,7 +101,7 @@ function PosterStats({ watched, ratings, likes }: { watched: number; ratings: nu
         <span className="sr-only">{t('title.ratings.count', { count: ratings })}</span>
       </span>
       <span className="inline-flex items-center gap-1" title={t('likes.count', { count: likes })}>
-        <Heart className="size-3.5 text-rose-500" aria-hidden />{compactNumber(likes)}
+        <Heart className="size-3.5 text-like" aria-hidden />{compactNumber(likes)}
         <span className="sr-only">{t('likes.count', { count: likes })}</span>
       </span>
     </div>

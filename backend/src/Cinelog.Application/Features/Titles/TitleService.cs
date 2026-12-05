@@ -113,7 +113,9 @@ public sealed class TitleService(
                 l.Id, new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),
                 l.Rating, l.Review!, l.ContainsSpoilers, l.CreatedAt,
                 db.ReviewLikes.Count(x => x.LogEntryId == l.Id),
-                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer)))
+                viewer != null && db.ReviewLikes.Any(x => x.LogEntryId == l.Id && x.UserId == viewer),
+                db.TitleLikes.Any(x => x.TitleId == l.TitleId && x.UserId == l.UserId),
+                db.ReviewComments.Count(c => c.LogEntryId == l.Id)))
             .ToListAsync(ct);
 
         return new PagedResult<ReviewDto>(rows.Take(pageSize).ToList(), page, rows.Count > pageSize);

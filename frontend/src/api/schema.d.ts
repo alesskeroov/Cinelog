@@ -4501,6 +4501,9 @@ export interface components {
             titleIds: string[];
         };
         SharedTitleDto: {
+            authorLikedTitle: boolean;
+            /** Format: int32 */
+            commentCount: number;
             title: components["schemas"]["TitleRefDto"];
             /** Format: double */
             myRating: number;

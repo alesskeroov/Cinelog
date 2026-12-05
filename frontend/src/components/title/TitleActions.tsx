@@ -1,4 +1,4 @@
-import { Check, Clock, Eye, Heart, LogIn, Share2 } from 'lucide-react'
+import { Check, Heart, LogIn, Share2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -93,18 +93,18 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
   return (
     <Panel>
       <div className="grid grid-cols-3 py-2">
-        <IconAction active={watched} disabled={pending} onClick={toggleWatched}
+        <IconAction active={watched} disabled={pending} onClick={toggleWatched} activeClassName="text-[#00e054]"
           label={t(watched ? 'title.actions.watched' : 'title.actions.watch')}
           hint={watched ? t('title.actions.unwatch') : undefined}
-          icon={<Eye className={cn('size-7', watched && 'fill-brand/20')} />} />
+          icon={<EyeIcon />} />
         <IconAction active={liked} disabled={toggleLike.isPending || !likeStatus.isSuccess}
-          onClick={() => toggleLike.mutate(!liked)} activeClassName="text-rose-500"
+          onClick={() => toggleLike.mutate(!liked)} activeClassName="text-like"
           label={t(liked ? 'title.actions.liked' : 'title.actions.like')}
-          icon={<Heart className={cn('size-7', liked && 'fill-current')} />} />
+          icon={<Heart className="size-9 fill-current stroke-none" />} />
         <IconAction active={inWatchlist} disabled={toggleWatchlist.isPending || !watchlistStatus.isSuccess}
-          onClick={() => toggleWatchlist.mutate(!inWatchlist)}
+          onClick={() => toggleWatchlist.mutate(!inWatchlist)} activeClassName="text-[#40bcf4]"
           label={t('title.actions.watchlistAdd')} hint={t(inWatchlist ? 'title.actions.watchlistRemove' : 'title.actions.watchlistAdd')}
-          icon={<Clock className={cn('size-7', inWatchlist && 'fill-brand/20')} />} />
+          icon={<WatchlistIcon inWatchlist={inWatchlist} />} />
       </div>
 
       <div className="flex flex-col items-center gap-1 py-3">
@@ -140,6 +140,29 @@ function Panel({ children }: { children: ReactNode }) {
   )
 }
 
+/** Dolu göz: badam forması `currentColor`, bəbək kartın fonu rəngində. */
+function EyeIcon() {
+  return (
+    <svg viewBox="0 0 36 24" className="h-7 w-10" aria-hidden="true">
+      <path d="M18 1C9.5 1 3.2 6.6 1 12c2.2 5.4 8.5 11 17 11s14.8-5.6 17-11C32.8 6.6 26.5 1 18 1Z" fill="currentColor" />
+      <circle cx="18" cy="12" r="6.5" className="fill-card" />
+      <circle cx="18" cy="12" r="3" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** Dolu dairəvi saat; küncdə nişan: siyahıdadırsa "−" (çıxar), deyilsə "+" (əlavə et). */
+function WatchlistIcon({ inWatchlist }: { inWatchlist: boolean }) {
+  return (
+    <svg viewBox="0 0 40 36" className="h-9 w-10" aria-hidden="true">
+      <circle cx="18" cy="17" r="15" fill="currentColor" />
+      <path d="M18 8.5V17l6 3.5" className="stroke-card" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="31" cy="27" r="7.5" className="fill-muted-foreground stroke-card" strokeWidth="2" />
+      <path d={inWatchlist ? 'M27.5 27h7' : 'M27.5 27h7M31 23.5v7'} className="stroke-card" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** Yazı həmişə bir sətirdə qalır (sözün sonu aşağı düşmür) və qısa saxlanılır. Tam məna `hint`-dədir. */
 function IconAction({ icon, label, hint, active, activeClassName = 'text-brand', disabled, onClick }: {
   icon: ReactNode; label: string; hint?: string; active: boolean; activeClassName?: string; disabled?: boolean; onClick: () => void
@@ -147,9 +170,9 @@ function IconAction({ icon, label, hint, active, activeClassName = 'text-brand',
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active} title={hint ?? label}
       className={cn('flex min-w-0 flex-col items-center gap-1 rounded-md py-2 text-center text-xs leading-tight transition-colors disabled:cursor-default',
-        active ? activeClassName : 'text-muted-foreground hover:text-foreground')}>
-      {icon}
-      <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">{label}</span>
+        active ? activeClassName : 'text-muted-foreground/50 hover:text-muted-foreground')}>
+      <span className="flex h-9 items-center">{icon}</span>
+      <span className="text-[11px] font-medium tracking-tight whitespace-nowrap text-muted-foreground">{label}</span>
     </button>
   )
 }

@@ -1,3 +1,4 @@
+import { Heart, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -9,7 +10,6 @@ import { LikeButton } from './LikeButton'
 import { Segmented } from './Segmented'
 import { Avatar } from './Avatar'
 import { ErrorState } from './ErrorState'
-import { RatingBadge } from './RatingBadge'
 import { SpoilerText } from './SpoilerText'
 
 export function TitleReviews({ titleId }: { titleId: string }) {
@@ -32,20 +32,37 @@ export function TitleReviews({ titleId }: { titleId: string }) {
 
       <ul className="mt-3 divide-y divide-border">
         {items.map(r => (
-          <li key={r.logId} className="py-3">
-            <div className="flex items-center gap-2 text-sm">
-              <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="sm" />
-              <Link to={`/u/${r.user.userName}`} className="font-medium hover:underline">{r.user.displayName}</Link>
-              {isMine(r.user.userName) && (
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>
-              )}
-              <RatingBadge value={r.rating} />
-            </div>
-            <div className="mt-1 text-sm"><SpoilerText text={r.review} spoiler={r.containsSpoilers} /></div>
-            <div className="mt-1 flex items-center gap-3">
-              <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
-                className="-ml-1.5" />
-              <Link to={`/reviews/${r.logId}`} className="text-xs text-muted-foreground hover:text-foreground">{t('reviewPage.open')}</Link>
+          <li key={r.logId} className="flex gap-4 py-5">
+            <Link to={`/u/${r.user.userName}`} className="shrink-0" tabIndex={-1} aria-hidden>
+              <Avatar name={r.user.displayName} src={r.user.avatarUrl} size="md" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <span className="text-muted-foreground">
+                  <Link to={`/reviews/${r.logId}`} className="hover:text-foreground">{t('reviews.reviewBy')}</Link>{' '}
+                  <Link to={`/u/${r.user.userName}`} className="font-semibold text-foreground hover:underline">{r.user.displayName}</Link>
+                </span>
+                {isMine(r.user.userName) && (
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{t('reviews.you')}</span>
+                )}
+                <Stars value={r.rating} />
+                {r.authorLikedTitle && (
+                  <Heart className="size-4 fill-like text-like" role="img" aria-label={t('reviews.likedFilm')} />
+                )}
+                {r.commentCount > 0 && (
+                  <Link to={`/reviews/${r.logId}`} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                    aria-label={t('comments.title', { count: r.commentCount })}>
+                    <MessageSquare className="size-4 fill-current" aria-hidden />{r.commentCount}
+                  </Link>
+                )}
+              </div>
+              <div className="mt-2 font-serif text-[15px] leading-relaxed text-foreground/85">
+                <ReviewBody text={r.review} spoiler={r.containsSpoilers} />
+              </div>
+              <div className="mt-2">
+                <LikeButton kind="reviews" id={r.logId} liked={r.likedByMe} count={r.likeCount} own={isMine(r.user.userName)}
+                  label={t('reviews.likeReview')} className="-ml-1.5" />
+              </div>
             </div>
           </li>
         ))}
@@ -56,5 +73,35 @@ export function TitleReviews({ titleId }: { titleId: string }) {
           onClick={() => void reviews.fetchNextPage()}>{t('reviews.more')}</Button>
       )}
     </section>
+  )
+}
+
+const CLAMP = 420
+
+/** Uzun rəy kəsilir: "… daha çox" yerində açır. Spoilerli rəy əvvəl bulanıq qalır. */
+function ReviewBody({ text, spoiler }: { text: string; spoiler: boolean }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  if (spoiler || open || text.length <= CLAMP) return <SpoilerText text={text} spoiler={spoiler} className="" />
+  const cut = text.slice(0, text.lastIndexOf(' ', CLAMP) > CLAMP * 0.6 ? text.lastIndexOf(' ', CLAMP) : CLAMP).trimEnd()
+  return (
+    <p className="whitespace-pre-line break-words">
+      {cut}…{' '}
+      <button type="button" onClick={() => setOpen(true)} className="font-sans font-semibold text-foreground hover:underline">
+        {t('reviews.readMore')}
+      </button>
+    </p>
+  )
+}
+
+/** Yalnız oxunan ulduzlar: ★★★★½ (yaşıl). */
+function Stars({ value }: { value: number | null }) {
+  const { t } = useTranslation()
+  if (value === null) return null
+  const full = Math.floor(value)
+  return (
+    <span className="text-[15px] leading-none tracking-tight text-brand" role="img" aria-label={t('reviews.rating', { value })}>
+      {'★'.repeat(full)}{value - full >= 0.5 ? '½' : ''}
+    </span>
   )
 }
