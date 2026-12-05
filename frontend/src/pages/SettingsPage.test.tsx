@@ -92,8 +92,16 @@ describe('SettingsPage', () => {
     await user.click(await screen.findByRole('tab', { name: 'Parol' }))
     await user.type(await screen.findByLabelText('Hazırkı parol'), 'Sehv1234')
     await user.type(screen.getByLabelText('Yeni parol'), 'YeniParol1')
+    await user.type(screen.getByLabelText('Yeni parolun təkrarı'), 'YeniParol2')
+    await user.click(screen.getByRole('button', { name: 'Parolu dəyiş' }))
+    expect(await screen.findByText('Parollar uyğun gəlmir.')).toBeInTheDocument()
+    expect(calls).toBe(0)   // uyğun gəlmirsə, sorğu getmir
+
+    await user.clear(screen.getByLabelText('Yeni parolun təkrarı'))
+    await user.type(screen.getByLabelText('Yeni parolun təkrarı'), 'YeniParol1')
     await user.click(screen.getByRole('button', { name: 'Parolu dəyiş' }))
     expect(await screen.findByText('Hazırkı parol səhvdir.')).toBeInTheDocument()
+    expect(screen.queryByText('Parollar uyğun gəlmir.')).not.toBeInTheDocument()
 
     await user.clear(screen.getByLabelText('Hazırkı parol'))
     await user.type(screen.getByLabelText('Hazırkı parol'), 'Duzgun123')

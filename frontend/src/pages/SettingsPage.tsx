@@ -263,29 +263,40 @@ function PrivacySection({ profile }: { profile: ProfileDto }) {
   )
 }
 
+/** Hazırkı parol, yeni parol və yeni parolun təkrarı — təkrar uyğun gəlmirsə, sorğu göndərilmir. */
 function PasswordForm() {
   const { t } = useTranslation()
   const change = useChangePassword()
   const [currentPassword, setCurrent] = useState('')
   const [newPassword, setNew] = useState('')
+  const [confirmPassword, setConfirm] = useState('')
+  const [tried, setTried] = useState(false)
   const errors = fieldErrors(change.error)
   const general = change.isError && Object.keys(errors).length === 0 ? errorMessage(change.error, t) : null
+  const mismatch = confirmPassword !== newPassword
+  const confirmError = tried && mismatch ? t('settings.passwordMismatch') : undefined
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    change.mutate({ currentPassword, newPassword }, { onSuccess: () => { setCurrent(''); setNew('') } })
+    setTried(true)
+    if (mismatch) return
+    change.mutate({ currentPassword, newPassword }, {
+      onSuccess: () => { setCurrent(''); setNew(''); setConfirm(''); setTried(false) },
+    })
   }
 
   return (
     <Section title={t('settings.password')}>
-      <form onSubmit={submit} className="flex flex-col gap-5">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <FormField id="currentPassword" type="password" autoComplete="current-password" label={t('settings.currentPassword')}
           value={currentPassword} onChange={e => setCurrent(e.target.value)} error={errors.currentPassword} className={FIELD} />
         <FormField id="newPassword" type="password" autoComplete="new-password" label={t('settings.newPassword')}
           value={newPassword} onChange={e => setNew(e.target.value)} error={errors.newPassword} className={FIELD} />
+        <FormField id="confirmPassword" type="password" autoComplete="new-password" label={t('settings.confirmPassword')}
+          value={confirmPassword} onChange={e => setConfirm(e.target.value)} error={confirmError} className={FIELD} />
         {general && <p role="alert" className="text-sm text-destructive">{general}</p>}
         {change.isSuccess && <p role="status" className="text-sm text-brand">{t('settings.passwordChanged')}</p>}
-        <Button type="submit" variant="secondary" disabled={change.isPending || !currentPassword || !newPassword}
+        <Button type="submit" variant="secondary" disabled={change.isPending || !currentPassword || !newPassword || !confirmPassword}
           className="min-h-11 self-start">{t('settings.changePassword')}</Button>
       </form>
     </Section>

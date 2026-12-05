@@ -552,6 +552,8 @@
     "password": "Parol",
     "currentPassword": "Hazırkı parol",
     "newPassword": "Yeni parol",
+    "confirmPassword": "Yeni parolun təkrarı",
+    "passwordMismatch": "Parollar uyğun gəlmir.",
     "changePassword": "Parolu dəyiş",
     "passwordChanged": "Parol dəyişdirildi.",
     "account": "Hesab",
