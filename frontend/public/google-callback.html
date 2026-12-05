@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Google</title></head>
+<body>
+<script>
+  // Google popup-u bura qaytarır: #id_token=...&state=... Tokeni açan səhifəyə ötürüb bağlanırıq.
+  // window.opener-ə güvənmirik (accounts.google.com COOP ilə onu kəsir) — BroadcastChannel eyni origin-də işləyir.
+  (function () {
+    var p = new URLSearchParams(location.hash.slice(1))
+    var msg = { idToken: p.get('id_token'), state: p.get('state'), error: p.get('error') }
+    try { new BroadcastChannel('cinelog-google').postMessage(msg) } catch (e) {}
+    history.replaceState(null, '', location.pathname)
+    window.close()
+  })()
+</script>
+</body>
+</html>

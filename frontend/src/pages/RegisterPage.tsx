@@ -69,7 +69,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
+    <AuthLayout tabs title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
       <div className="flex flex-col gap-6">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           {formError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
@@ -81,10 +81,6 @@ export function RegisterPage() {
         </form>
         <GoogleButton onCredential={onGoogle} />
       </div>
-      <p className={authSwitchClass}>
-        {t('auth.hasAccount')}{' '}
-        <Link to="/login" className="font-medium text-brand hover:underline">{t('auth.toLogin')}</Link>
-      </p>
     </AuthLayout>
   )
 }
