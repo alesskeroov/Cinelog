@@ -14,7 +14,7 @@ import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { FormField } from '@/components/FormField'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
@@ -251,13 +251,13 @@ function PrivacySection({ profile }: { profile: ProfileDto }) {
 
   return (
     <Section title={t('settings.privacy')}>
-      <div className="flex items-start gap-3">
-        <Checkbox id="discoverable" checked={discoverable} disabled={settings.isPending}
-          onCheckedChange={v => settings.mutate({ isDiscoverable: v === true })} className="mt-0.5" />
+      <div className="flex max-w-xl items-center justify-between gap-6">
         <div>
           <Label htmlFor="discoverable">{t('profile.discoverable')}</Label>
           <p className="mt-1 text-sm text-muted-foreground">{t('profile.discoverableHint')}</p>
         </div>
+        <Switch id="discoverable" checked={discoverable} disabled={settings.isPending}
+          onCheckedChange={v => settings.mutate({ isDiscoverable: v })} />
       </div>
     </Section>
   )

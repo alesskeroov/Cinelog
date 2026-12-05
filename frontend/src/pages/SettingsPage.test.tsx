@@ -70,7 +70,7 @@ describe('SettingsPage', () => {
     server.use(http.patch('/api/me/settings', async ({ request }) => { body = await request.json(); return new HttpResponse(null, { status: 204 }) }))
     renderApp('/settings?tab=privacy', { loggedIn: true })
 
-    const toggle = await screen.findByRole('checkbox', { name: 'Kəşfdə görün' })
+    const toggle = await screen.findByRole('switch', { name: 'Kəşfdə görün' })
     await waitFor(() => expect(toggle).toBeChecked())
     await userEvent.setup().click(toggle)
 
