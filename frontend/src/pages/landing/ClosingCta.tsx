@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { primaryCta } from './Hero'
-import { SectionTitle } from './HowItWorks'
+import { container, SectionTitle } from './HowItWorks'
 
 /** Son çağırış (arxada nəfəs alan işıq) + footer. */
 export function ClosingCta() {
@@ -21,7 +21,7 @@ export function ClosingCta() {
       </section>
 
       <footer className="border-t border-foreground/5">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
+        <div className={`${container} flex flex-col gap-3 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between`}>
           <p><Logo className="text-sm text-foreground" /> · {t('landing.closing.madeBy')}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <a href="#about" className="hover:text-foreground">{t('landing.navAbout')}</a>

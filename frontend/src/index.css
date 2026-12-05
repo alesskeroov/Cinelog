@@ -8,36 +8,27 @@
 /* Ana səhifə və giriş ekranlarının animasiyaları.
    Qayda: elementin baza stili SON vəziyyətdir; keyframe 0%-dən gizlədir (fill: both).
    "Hərəkəti azalt" açıq olanda animasiya söndürülür və element son vəziyyətdə qalır. */
-@property --p { syntax: '<number>'; inherits: false; initial-value: 92; }
-
 @theme {
-  --animate-chat-pop: chat-pop 14s cubic-bezier(.2,.8,.2,1) infinite both;
+  /* Hero söhbəti: hər dövrdə siyahı yenidən qurulur (React key), ona görə animasiyalar bir dəfəlikdir */
+  --animate-chat-in: chat-in .7s cubic-bezier(.2,.8,.2,1) both;
+  --animate-chat-typing: chat-typing 1.4s ease both;
+  --animate-chat-out: chat-out 1s ease-in both;
   --animate-typing-dot: typing-dot 1.1s infinite;
   --animate-glow: glow 8s ease-in-out infinite alternate;
   --animate-live-dot: live-dot 2s infinite;
   --animate-float: float 4s ease-in-out infinite alternate;
   --animate-rise: rise .8s cubic-bezier(.2,.8,.2,1) both;
-  --animate-star-fill: star-fill 4s infinite both;
-  --animate-ring-fill: ring-fill 4s ease-out infinite;
   --animate-kenburns: kenburns 6s ease-out both;
 
-  @keyframes chat-pop {
-    0% { opacity: 0; transform: translateY(12px); filter: blur(4px) }
-    5%, 86% { opacity: 1; transform: none; filter: none }
-    94%, 100% { opacity: 0; transform: translateY(-4px) }
-  }
+  @keyframes chat-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px) } }
+  /* "yazır…" görünür və cavab gələndə yox olur */
+  @keyframes chat-typing { 0% { opacity: 0 } 15%, 80% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes chat-out { to { opacity: 0; transform: translateY(-4px) } }
   @keyframes typing-dot { 50% { transform: translateY(-3px); opacity: .4 } }
   @keyframes glow { to { transform: scale(1.12) translate(-20px, 10px) } }
   @keyframes live-dot { 50% { box-shadow: 0 0 0 7px transparent } }
   @keyframes float { from { transform: translateY(-5px) } to { transform: translateY(5px) } }
   @keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
-  @keyframes star-fill {
-    0%, 15% { color: color-mix(in oklab, var(--foreground) 15%, transparent); transform: scale(1) }
-    22% { color: var(--brand); transform: scale(1.3) }
-    30%, 85% { color: var(--brand); transform: scale(1) }
-    100% { color: color-mix(in oklab, var(--foreground) 15%, transparent) }
-  }
-  @keyframes ring-fill { 0% { --p: 0 } 60%, 100% { --p: 92 } }
   @keyframes kenburns { from { transform: scale(1.1) } to { transform: scale(1) } }
 }
 

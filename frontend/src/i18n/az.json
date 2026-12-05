@@ -77,7 +77,7 @@
   },
   "auth": {
     "loginTitle": "Xoş gəldin",
-    "loginSubtitle": "Film zövqünə uyğun insanları tap.",
+    "loginSubtitle": "Hesabına daxil ol və qaldığın yerdən davam et.",
     "registerTitle": "Hesab yarat",
     "registerSubtitle": "Bir neçə film qiymətləndir, uyğun insanları tap.",
     "login": "Email və ya istifadəçi adı",
@@ -102,8 +102,32 @@
       "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
       "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
     },
-    "panelQuote": "Hər film bir söhbətin başlanğıcı ola bilər",
-    "panelFrame": "Kadr: {{name}} ({{year}})"
+    "panelFrame": "Kadr: {{name}} ({{year}})",
+    "backHome": "Ana səhifə",
+    "showPassword": "Parolu göstər",
+    "hidePassword": "Parolu gizlət",
+    "slides": [
+      {
+        "title": "Qiymətləndir və yadda saxla",
+        "text": "İzlədiyin hər filmə ulduz ver, rəy yaz — gündəliyin özü formalaşır."
+      },
+      {
+        "title": "Eyni zövqdə dostlar tap",
+        "text": "Cinelog qiymətlərini müqayisə edir və sənə ən uyğun insanları faizlə göstərir."
+      },
+      {
+        "title": "Film göndər, söhbət et",
+        "text": "Sevdiyin filmi kart kimi paylaş — tanışlıq ortaq zövqdən başlayır."
+      },
+      {
+        "title": "Siyahılar və watchlist",
+        "text": "Öz siyahılarını yarat, sonra baxacağın filmləri bir yerdə topla."
+      },
+      {
+        "title": "Bu gün nə izləyim?",
+        "text": "Qərar verə bilmirsən? Çarxı fırlat, Cinelog sənin üçün seçsin."
+      }
+    ]
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
@@ -556,12 +580,10 @@
       "title": "Üç addım — və artıq kiminləsə danışırsan",
       "step1": "Filmləri qiymətləndir",
       "step1Text": "İzlədiyin film, serial və animelərə ulduz ver. Nə qədər çox, o qədər dəqiq.",
-      "step2": "Zövq qohumlarını tap",
-      "step2Text": "Cinelog qiymətlərini müqayisə edir və sənə ən yaxın insanları uyğunluq faizi ilə göstərir.",
+      "step2": "Eyni zövqdə dostlar tap",
+      "step2Text": "Cinelog qiymətlərini müqayisə edir və zövqü sənə ən yaxın insanları uyğunluq faizi ilə göstərir.",
       "step3": "Film göndər, söhbət et",
-      "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır.",
-      "miniReply": "Mən də sevirəm!",
-      "miniAsk": "Bu axşam nə baxaq?"
+      "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır."
     },
     "about": {
       "kicker": "Haqqımda",

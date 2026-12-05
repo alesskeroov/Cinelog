@@ -3,7 +3,7 @@ import { useInView } from '@/hooks/useInView'
 import { posterUrl } from '@/lib/tmdbImage'
 import { cn } from '@/lib/utils'
 import { ABOUT_LINKS, ABOUT_PHOTO_URL, FAVORITE_FILMS } from './content'
-import { Kicker, SectionTitle } from './HowItWorks'
+import { container, Kicker, SectionTitle } from './HowItWorks'
 
 const linkClass = 'inline-flex min-h-11 items-center rounded-full border border-foreground/15 px-4 text-sm font-medium hover:bg-foreground/5'
 
@@ -14,7 +14,7 @@ export function AboutSection({ links = ABOUT_LINKS }: { links?: { github: string
 
   return (
     <section id="about" ref={ref}
-      className={cn('mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-4 py-20 md:grid-cols-[220px_minmax(0,1fr)] md:px-8 md:py-28', visible && 'animate-rise')}>
+      className={cn(container, 'grid scroll-mt-24 items-center gap-12 py-20 md:grid-cols-[240px_minmax(0,1fr)] md:gap-16 md:py-28', visible ? 'animate-rise' : 'motion-safe:opacity-0')}>
       <div className="relative mx-auto aspect-[4/5] w-48 -rotate-3 rounded-3xl border border-foreground/10 bg-gradient-to-br from-foreground/10 to-foreground/[0.02] shadow-2xl md:w-[220px]">
         {ABOUT_PHOTO_URL
           ? <img src={ABOUT_PHOTO_URL} alt="" className="size-full rounded-3xl object-cover" />

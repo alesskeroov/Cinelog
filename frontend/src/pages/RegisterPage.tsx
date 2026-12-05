@@ -6,8 +6,9 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { registerSchema, type RegisterForm } from '@/auth/schemas'
 import { useAuth } from '@/auth/useAuth'
 import { useServerErrors } from '@/auth/useServerErrors'
-import { AuthLayout, authSubmitClass } from '@/components/AuthLayout'
+import { AuthLayout, authSubmitClass, authSwitchClass } from '@/components/AuthLayout'
 import { FormField } from '@/components/FormField'
+import { PasswordField } from '@/components/PasswordField'
 import { Button } from '@/components/ui/button'
 
 export function RegisterPage() {
@@ -41,13 +42,13 @@ export function RegisterPage() {
         {formError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
         <FormField id="userName" label={t('auth.userName')} autoComplete="username" error={errors.userName?.message} {...register('userName')} />
         <FormField id="email" type="email" label={t('auth.email')} autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <FormField id="password" type="password" label={t('auth.password')} autoComplete="new-password"
+        <PasswordField id="password" label={t('auth.password')} autoComplete="new-password"
           error={errors.password?.message} {...register('password')} />
         <Button type="submit" disabled={isSubmitting} className={authSubmitClass}>{t('auth.submitRegister')}</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className={authSwitchClass}>
         {t('auth.hasAccount')}{' '}
-        <Link to="/login" className="text-brand hover:underline">{t('auth.toLogin')}</Link>
+        <Link to="/login" className="font-medium text-brand hover:underline">{t('auth.toLogin')}</Link>
       </p>
     </AuthLayout>
   )
