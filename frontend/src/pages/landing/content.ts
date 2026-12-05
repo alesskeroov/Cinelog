@@ -16,11 +16,5 @@ export const CINEMA_FILMS: Film[] = [
   { name: 'Mad Max: Fury Road', year: 2015, posterPath: '/ulcAi4dKpAjHwYGS08vNyx9H6I9.jpg', backdropPath: '/uT895WNwm0aIJRtGizcQhrejWUo.jpg' },
 ]
 
-/** "Haqqımda" bölməsindəki sevimli filmlər — yer tutucu, öz filmlərinlə dəyiş */
-export const FAVORITE_FILMS: Film[] = CINEMA_FILMS.slice(0, 4)
-
 /** Boş sətir → düymə göstərilmir. Məs. github: 'https://github.com/...', contact: 'mailto:...' */
 export const ABOUT_LINKS: { github: string; contact: string } = { github: '', contact: '' }
-
-/** null → çərçivədə böyük 👋 göstərilir */
-export const ABOUT_PHOTO_URL: string | null = null
