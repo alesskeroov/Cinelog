@@ -23,6 +23,7 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("Database")
             ?? throw new InvalidOperationException("ConnectionStrings:Database tapılmadı.");
+        connectionString = Persistence.ConnectionStrings.Normalize(connectionString);
 
         services.AddDbContext<AppDbContext>(options => options
             .UseNpgsql(connectionString)
