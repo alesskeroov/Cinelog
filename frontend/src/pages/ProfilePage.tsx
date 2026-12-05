@@ -89,8 +89,8 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
     <header className="flex flex-col">
       {/* Banner yalnız seçilibsə: Letterboxd kimi əsas sıra təmiz qalır */}
       {hasBanner && (
-        <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)"
-          className="-mx-4 -mt-6 mb-4 h-36 md:-mx-8 md:-mt-10 md:h-56 md:rounded-b-2xl" />
+        <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)" bleed
+          className="-mx-4 -mt-6 mb-4 h-44 md:-mx-8 md:-mt-10 md:h-72" />
       )}
       <div className={cn('relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between', hasBanner && '-mt-16 md:-mt-20')}>
         <div className="flex min-w-0 items-center gap-5 md:gap-6">
