@@ -12,6 +12,7 @@ import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { FavoritesDialog } from '@/components/FavoritesDialog'
 import { FormField } from '@/components/FormField'
+import { PasswordField } from '@/components/PasswordField'
 import { toast } from '@/components/Toaster'
 import { Poster } from '@/components/Poster'
 import { Button } from '@/components/ui/button'
@@ -293,11 +294,11 @@ function PasswordForm() {
   return (
     <Section title={t('settings.password')}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <FormField id="currentPassword" type="password" autoComplete="current-password" label={t('settings.currentPassword')}
+        <PasswordField id="currentPassword" autoComplete="current-password" label={t('settings.currentPassword')}
           value={currentPassword} onChange={e => setCurrent(e.target.value)} error={errors.currentPassword} className={FIELD} />
-        <FormField id="newPassword" type="password" autoComplete="new-password" label={t('settings.newPassword')}
+        <PasswordField id="newPassword" autoComplete="new-password" label={t('settings.newPassword')}
           value={newPassword} onChange={e => setNew(e.target.value)} error={errors.newPassword} className={FIELD} />
-        <FormField id="confirmPassword" type="password" autoComplete="new-password" label={t('settings.confirmPassword')}
+        <PasswordField id="confirmPassword" autoComplete="new-password" label={t('settings.confirmPassword')}
           value={confirmPassword} onChange={e => setConfirm(e.target.value)} error={confirmError} className={FIELD} />
         {general && <p role="alert" className="text-sm text-destructive">{general}</p>}
         <Button type="submit" variant="secondary" disabled={change.isPending || !currentPassword || !newPassword || !confirmPassword}

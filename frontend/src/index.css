@@ -170,6 +170,11 @@
   * {
     @apply border-border outline-ring/50;
     }
+  /* Edge-in öz parol göz düyməsi: kursoru düymənin yanına atır; öz PasswordField-imiz var. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
   body {
     @apply bg-background text-foreground;
     }
