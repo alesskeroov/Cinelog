@@ -19,6 +19,7 @@
   --animate-float: float 4s ease-in-out infinite alternate;
   --animate-rise: rise .8s cubic-bezier(.2,.8,.2,1) both;
   --animate-kenburns: kenburns 6s ease-out both;
+  --animate-slide-fill: slide-fill 6s linear both;
 
   @keyframes chat-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px) } }
   /* "yazır…" görünür və cavab gələndə yox olur */
@@ -30,6 +31,7 @@
   @keyframes float { from { transform: translateY(-5px) } to { transform: translateY(5px) } }
   @keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
   @keyframes kenburns { from { transform: scale(1.1) } to { transform: scale(1) } }
+  @keyframes slide-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 }
 
 @media (prefers-reduced-motion: no-preference) {

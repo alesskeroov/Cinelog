@@ -11,7 +11,7 @@ import { MessageButton } from '@/components/MessageButton'
 import { UserActionsMenu } from '@/components/UserActionsMenu'
 import { Button } from '@/components/ui/button'
 import { ProfileBanner } from '@/components/ProfileBanner'
-import { accentColor } from '@/lib/accent'
+import { accentColor, showsAccent } from '@/lib/accent'
 import { cn } from '@/lib/utils'
 
 /** /profile → /u/{mənim adım} (köhnə linklər və qonaq üçün giriş). */
@@ -94,7 +94,7 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
       )}
       <div className={cn('relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between', hasBanner && '-mt-16 md:-mt-20')}>
         <div className="flex min-w-0 items-center gap-5 md:gap-6">
-          <span className="shrink-0 rounded-full p-0.5" style={{ background: color }}>
+          <span className="shrink-0 rounded-full p-0.5" style={{ background: showsAccent(p.look?.accentColor) ? color : 'transparent' }}>
             <Avatar name={p.displayName} src={p.avatarUrl} size="lg"
               className="size-20 border-2 border-background text-3xl md:size-28 md:text-4xl" />
           </span>

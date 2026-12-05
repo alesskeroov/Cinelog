@@ -39,9 +39,12 @@ public sealed class User : Entity
     /// <summary>Profil rəngi: <see cref="AccentColors"/> siyahısından biri. Boş = standart (teal).</summary>
     public string? AccentColor { get; private set; }
 
-    /// <summary>İcazə verilən profil rəngləri. Frontend hər açara öz çalarlarını verir.</summary>
+    /// <summary>
+    /// İcazə verilən profil rəngləri. Frontend hər açara öz çalarlarını verir.
+    /// "none": istifadəçi rəng istəmir — avatarın ətrafında çərçivə və nöqtə göstərilmir.
+    /// </summary>
     public static readonly IReadOnlySet<string> AccentColors =
-        new HashSet<string> { "teal", "violet", "rose", "amber", "sky", "emerald", "orange", "slate" };
+        new HashSet<string> { "teal", "violet", "rose", "amber", "sky", "emerald", "orange", "slate", "none" };
     public DateTime CreatedAt { get; private set; }
 
     public static User Create(string userName, string email, string passwordHash, DateTime createdAt)
