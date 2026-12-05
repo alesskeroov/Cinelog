@@ -125,6 +125,22 @@ public sealed class UsersTests(CinelogApiFactory api)
     }
 
     [Fact]
+    public async Task Favorites_removing_one_keeps_others_even_if_their_log_was_deleted()
+    {
+        var a = await api.NewUserAsync();
+        var titles = await api.NewTitlesAsync(2);
+        var logId = await a.RateAsync(titles[0], 5);
+        await a.RateAsync(titles[1], 4);
+        await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = titles });
+        (await a.Client.DeleteAsync($"/api/logs/{logId}")).EnsureSuccessStatusCode();
+
+        var response = await a.Client.PutAsJsonAsync("/api/me/favorites", new { titleIds = new[] { titles[0] } });   // titles[1] çıxarılır
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal([titles[0]], (await ProfileAsync(a.Client, a.UserName)).Favorites.Select(f => f.Id));
+    }
+
+    [Fact]
     public async Task Settings_hide_from_discovery()
     {
         var a = await api.NewUserAsync();

@@ -413,10 +413,13 @@ public sealed class UserService(
         await favoritesValidator.ValidateAndThrowAsync(request, ct);
         var me = currentUser.RequiredId;
 
+        // Artıq sevimli olanlar yoxlanmır: qeydi sonradan silinsə belə, birini çıxaranda qalanlar saxlanmalıdır
+        var current = await db.FavoriteTitles.Where(f => f.UserId == me).Select(f => f.TitleId).ToListAsync(ct);
+        var added = request.TitleIds.Except(current).ToList();
         var loggedCount = await db.LogEntries
-            .Where(l => l.UserId == me && request.TitleIds.Contains(l.TitleId))
+            .Where(l => l.UserId == me && added.Contains(l.TitleId))
             .Select(l => l.TitleId).Distinct().CountAsync(ct);
-        if (loggedCount != request.TitleIds.Count)
+        if (loggedCount != added.Count)
             throw new ValidationException([new ValidationFailure("titleIds", "Yalnız qiymətləndirdiyin filmləri seçə bilərsən.")]);
 
         // Köhnələri dərhal silirik: eyni (user, position) açarı ilə yenisini əlavə etmək üçün

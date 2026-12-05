@@ -181,7 +181,7 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
               </button>
               <button type="button" onClick={() => remove(f.id)} disabled={save.isPending}
                 aria-label={`${t('settings.favoritesRemove')}: ${f.name}`}
-                className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-secondary text-foreground opacity-0 shadow-md ring-1 ring-border transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:bg-destructive hover:text-white [@media(hover:none)]:opacity-100">
+                className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-secondary text-foreground opacity-0 shadow-md ring-1 ring-border transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                 <X className="size-3.5" strokeWidth={3} />
               </button>
             </div>
