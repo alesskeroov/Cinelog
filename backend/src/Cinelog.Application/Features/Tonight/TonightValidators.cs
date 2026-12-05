@@ -20,5 +20,7 @@ public sealed class TonightRequestValidator : AbstractValidator<TonightRequest>
         RuleFor(x => x.MinRating).Must(r => r is >= 0.5m and <= 5m && r * 2 % 1 == 0)
             .When(x => x.RatingSource == TonightRatingSource.Cinelog && x.MinRating is not null)
             .WithMessage("Cinelog reytinqi 0.5–5 arası, yarım ulduz addımla olmalıdır.");
+        RuleFor(x => x.Exclude!.Count).LessThanOrEqualTo(TonightRules.MaxExclude).When(x => x.Exclude is not null)
+            .WithName("exclude").WithMessage($"Ən çox {TonightRules.MaxExclude} film istisna edilə bilər.");
     }
 }

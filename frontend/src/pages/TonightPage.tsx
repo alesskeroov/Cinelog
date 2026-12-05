@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
-import { useTonight, type TonightFilters, type TonightRating, type TonightType } from '@/api/tonight'
+import { exclusionKey, MAX_EXCLUDE, useTonight, type TonightFilters, type TonightRating, type TonightType } from '@/api/tonight'
 import type { TonightCandidateDto } from '@/api/types'
 import { Select } from '@/components/BrowseFilters'
 import { ErrorState } from '@/components/ErrorState'
@@ -38,7 +38,9 @@ const prefersReducedMotion = () =>
 export function TonightPage() {
   const { t } = useTranslation()
   const [filters, setFilters] = useState<TonightFilters>({ type: 'all', genre: null, decade: null })
-  const tonight = useTonight(filters)
+  // "Yeni çarx": bu filtrdə artıq göstərilmiş filmlər — server onları bir daha gətirmir
+  const [exclude, setExclude] = useState<string[]>([])
+  const tonight = useTonight(filters, exclude)
 
   const [removed, setRemoved] = useState<string[]>([])
   const [rotation, setRotation] = useState(0)
@@ -55,7 +57,17 @@ export function TonightPage() {
     [tonight.data, removed])
 
   const reset = () => { setRemoved([]); setPick(null); setPending(null); setSpinning(false) }
-  const changeFilters = (next: TonightFilters) => { reset(); setFilters(next) }
+  const changeFilters = (next: TonightFilters) => { reset(); setExclude([]); setFilters(next) }
+
+  const shown = tonight.data?.items ?? []
+  const newWheel = () => {
+    if (spinning) return
+    reset()
+    setExclude(prev => [...new Set([...prev, ...shown.map(exclusionKey).filter(Boolean)])].slice(-MAX_EXCLUDE))
+  }
+  const startOver = () => { reset(); setExclude([]) }
+  // Bütün hovuz göstərilib: istisnalarla server 2 film tapa bilmir
+  const exhausted = tonight.isSuccess && exclude.length > 0 && shown.length < MIN_ITEMS
 
   const spin = (items: TonightCandidateDto[] = visible) => {
     if (spinning || items.length < MIN_ITEMS) return
@@ -153,6 +165,14 @@ export function TonightPage() {
               <Idle title={t('tonight.spinning')} hint={t('tonight.spinningHint')} />
             ) : pick ? (
               <TonightResult key={candidateKey(pick)} pick={pick} onAnother={another} />
+            ) : exhausted ? (
+              <Idle title={t('tonight.exhaustedTitle')} hint={t('tonight.exhaustedHint')}>
+                <Button variant="outline" className="mt-4" onClick={startOver}>{t('tonight.startOver')}</Button>
+              </Idle>
+            ) : tonight.isSuccess && visible.length === 0 && removed.length > 0 ? (
+              <Idle title={t('tonight.allRemovedTitle')} hint={t('tonight.allRemovedHint')}>
+                <Button className="mt-4" onClick={newWheel}>{t('tonight.newWheel')}</Button>
+              </Idle>
             ) : tonight.isSuccess && visible.length < MIN_ITEMS ? (
               <Idle title={t(visible.length === 0 ? 'tonight.noneTitle' : 'tonight.oneTitle')} hint={t('tonight.emptyHint')}>
                 {visible.length === 1 && (
@@ -164,6 +184,14 @@ export function TonightPage() {
             ) : tonight.isSuccess ? (
               <Idle title={t('tonight.count', { count: visible.length })} hint={t('tonight.countHint')} />
             ) : null}
+
+            {/* Çarxdakı filmlərin heç biri xoşa gəlmirsə: əvvəlkilər olmadan təzə dəst */}
+            {tonight.isSuccess && !spinning && !exhausted && shown.length >= MIN_ITEMS && visible.length > 0 && (
+              <div className="mt-6">
+                <Button variant="outline" onClick={newWheel}>{t('tonight.newWheel')}</Button>
+                <p className="mt-2 text-xs text-muted-foreground">{t('tonight.newWheelHint')}</p>
+              </div>
+            )}
 
             {removed.length > 0 && !spinning && (
               <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-border pt-4 text-sm text-muted-foreground">

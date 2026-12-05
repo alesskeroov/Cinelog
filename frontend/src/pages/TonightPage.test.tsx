@@ -73,7 +73,7 @@ describe('TonightPage', () => {
     expect(await screen.findByText(/sənə uyğun insanların ən çox bəyəndiyi/)).toBeInTheDocument()
     await spinToResult(user)
     expect(screen.getByText('Sənə 87% uyğun 3 nəfər bəyənib')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Watchlist/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /İzləyəcəyəm/ })).toBeInTheDocument()
   })
 
   it('watchlist source has no add button', async () => {
@@ -82,7 +82,7 @@ describe('TonightPage', () => {
     renderApp('/tonight', { loggedIn: true })
 
     await spinToResult(user)
-    expect(screen.queryByRole('button', { name: /Watchlist/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /İzləyəcəyəm/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/sənə uyğun insanların/)).not.toBeInTheDocument()
   })
 
@@ -94,7 +94,7 @@ describe('TonightPage', () => {
     await spinToResult(user)
     expect(screen.getByText('Uyğun insanlardan')).toBeInTheDocument()
     expect(screen.getByText('Sənə 90% uyğun 2 nəfər bəyənib')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Watchlist/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /İzləyəcəyəm/ })).toBeInTheDocument()
     expect(screen.queryByText(/sənə uyğun insanların/)).not.toBeInTheDocument()
   })
 
@@ -104,7 +104,7 @@ describe('TonightPage', () => {
     renderApp('/tonight', { loggedIn: true })
 
     await spinToResult(user)
-    expect(screen.getByText('Watchlist-indən')).toBeInTheDocument()
+    expect(screen.getByText('İzləyəcəklərindən')).toBeInTheDocument()
   })
 
   it('none shows empty state', async () => {
@@ -163,11 +163,11 @@ describe('TonightPage', () => {
       renderApp('/tonight', { loggedIn: true })
 
       await user.click(await screen.findByRole('button', { name: 'Fırlat' }))
-      await user.click(await screen.findByRole('button', { name: '+ Watchlist' }))
-      expect(await screen.findByRole('button', { name: 'Watchlist-də ✓' })).toBeInTheDocument()
+      await user.click(await screen.findByRole('button', { name: '+ İzləyəcəyəm' }))
+      expect(await screen.findByRole('button', { name: 'İzləyəcəklərimdədir ✓' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /Başqası/ }))
 
-      expect(await screen.findByRole('button', { name: '+ Watchlist' })).toBeEnabled()
+      expect(await screen.findByRole('button', { name: '+ İzləyəcəyəm' })).toBeEnabled()
     } finally { restore() }
   })
 

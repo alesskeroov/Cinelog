@@ -8,10 +8,14 @@ public enum TonightType { All, Movie, Tv, Anime }
 /// <summary>Reytinq filtrinin mənbəyi: IMDb (10 üzərindən) və ya Cinelog istifadəçilərinin ortalaması (5 ulduz).</summary>
 public enum TonightRatingSource { Imdb, Cinelog }
 
-/// <summary><see cref="MinRating"/> yalnız <see cref="RatingSource"/> ilə birlikdə verilir.</summary>
+/// <summary>
+/// <see cref="MinRating"/> yalnız <see cref="RatingSource"/> ilə birlikdə verilir.
+/// <see cref="Exclude"/>: "Yeni çarx" üçün artıq göstərilmiş filmlər — "Movie:603" / "TvShow:1396" (TMDB) və ya başlığın Guid-i.
+/// </summary>
 public sealed record TonightRequest(
     TonightType Type, int? Genre, int? Decade,
-    TonightRatingSource? RatingSource = null, decimal? MinRating = null);
+    TonightRatingSource? RatingSource = null, decimal? MinRating = null,
+    IReadOnlyList<string>? Exclude = null);
 
 /// <summary>
 /// Çarxdakı bir film. Watchlist və uyğunluq pilləsində film bazadadır (<see cref="TitleId"/> dolu);
@@ -49,4 +53,8 @@ public static class TonightRules
     public const decimal LikedRating = 4m;
     /// <summary>IMDb filtrində bir sorğuda yoxlanan ən çox film (TMDB + OMDb çağırışı, 24 saat keşli).</summary>
     public const int ImdbLookups = 36;
+    /// <summary>"Yeni çarx"da göndərilə bilən ən çox istisna (URL çox uzanmasın).</summary>
+    public const int MaxExclude = 200;
+    /// <summary>Populyar pillədə istisnalardan sonra film çatmayanda TMDB-nin ən çox bu qədər səhifəsinə baxılır.</summary>
+    public const int PopularPages = 5;
 }

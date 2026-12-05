@@ -135,26 +135,33 @@ public sealed class TonightService(
             _ => (MediaType.Movie, r.Genre),
         };
 
-        IReadOnlyList<TitleSummaryDto> page;
+        var logged = (await db.LogEntries.AsNoTracking()
+            .Where(l => l.UserId == me && l.Title.MediaType == mediaType && l.Title.TmdbId != null)
+            .Select(l => l.Title.TmdbId!.Value)
+            .ToListAsync(ct)).ToHashSet();
+        var excluded = Excluded.From(r);
+
+        // Adətən ilk səhifə bəs edir; "Yeni çarx"da göstərilənlər çıxılandan sonra çatmasa, növbəti səhifələrə keçilir
+        var fresh = new List<TitleSummaryDto>();
         try
         {
-            page = (await titles.DiscoverAsync(new DiscoverTitlesRequest(
-                mediaType, genre, Year: null, r.Decade, TmdbPrefilter(r), TmdbDiscoverSort.Popular, Page: 1), ct)).Items;
+            for (var p = 1; p <= TonightRules.PopularPages && fresh.Count < take; p++)
+            {
+                var page = await titles.DiscoverAsync(new DiscoverTitlesRequest(
+                    mediaType, genre, Year: null, r.Decade, TmdbPrefilter(r), TmdbDiscoverSort.Popular, Page: p), ct);
+                fresh.AddRange(page.Items.Where(t => !logged.Contains(t.TmdbId) && !excluded.HasTmdb(t.MediaType, t.TmdbId)));
+                if (!page.HasMore) break;
+            }
         }
         catch (TmdbUnavailableException ex)
         {
-            // Son pillədir: TMDB çökübsə, səhifə 500 yox, "film tapılmadı" göstərsin
+            // Son pillədir: TMDB çökübsə, səhifə 500 yox, "film tapılmadı" göstərsin (alınan səhifələr qalır)
             logger.LogWarning(ex, "Tonight: TMDB populyar siyahısı alınmadı");
-            return [];
         }
 
-        var logged = await db.LogEntries.AsNoTracking()
-            .Where(l => l.UserId == me && l.Title.MediaType == mediaType && l.Title.TmdbId != null)
-            .Select(l => l.Title.TmdbId!.Value)
-            .ToListAsync(ct);
-
-        var fresh = page.Where(t => !logged.Contains(t.TmdbId)).ToArray();
-        Random.Shared.Shuffle(fresh);
+        var shuffled = fresh.DistinctBy(t => t.TmdbId).ToArray();
+        Random.Shared.Shuffle(shuffled);
+        fresh = [.. shuffled];
         return fresh.Take(take)
             .Select(t => new TonightCandidateDto(null, t.TmdbId, t.MediaType, r.Type == TonightType.Anime, t.Name,
                 t.ReleaseYear, t.PosterPath, [], TonightSources.Popular))
@@ -226,6 +233,27 @@ public sealed class TonightService(
         }
     }
 
+    /// <summary>"Yeni çarx" istisnaları: TMDB açarları ("Movie:603") və TMDB-siz başlıqların Guid-i. Tanınmayan açar sayılmır.</summary>
+    private sealed record Excluded(List<Guid> Ids, List<int> Movies, List<int> Shows)
+    {
+        public static Excluded From(TonightRequest r)
+        {
+            var result = new Excluded([], [], []);
+            foreach (var key in r.Exclude ?? [])
+            {
+                if (Guid.TryParse(key, out var id)) { result.Ids.Add(id); continue; }
+                var parts = key.Split(':');
+                if (parts.Length != 2 || !int.TryParse(parts[1], out var tmdbId)) continue;
+                if (parts[0].Equals(nameof(MediaType.Movie), StringComparison.OrdinalIgnoreCase)) result.Movies.Add(tmdbId);
+                else if (parts[0].Equals(nameof(MediaType.TvShow), StringComparison.OrdinalIgnoreCase)) result.Shows.Add(tmdbId);
+            }
+            return result;
+        }
+
+        public bool HasTmdb(MediaType type, int tmdbId) =>
+            (type == MediaType.Movie ? Movies : Shows).Contains(tmdbId);
+    }
+
     private const int AnimationGenreId = 16;
 
     /// <summary>
@@ -258,6 +286,12 @@ public sealed class TonightService(
             query = query.Where(t => t.GenreIds.Any(g => ids.Contains(g)));
         }
         if (r.Decade is { } decade) query = query.Where(t => t.ReleaseYear >= decade && t.ReleaseYear < decade + 10);
+        var excluded = Excluded.From(r);
+        if (excluded.Ids.Count > 0) query = query.Where(t => !excluded.Ids.Contains(t.Id));
+        if (excluded.Movies.Count > 0)
+            query = query.Where(t => !(t.MediaType == MediaType.Movie && t.TmdbId != null && excluded.Movies.Contains(t.TmdbId.Value)));
+        if (excluded.Shows.Count > 0)
+            query = query.Where(t => !(t.MediaType == MediaType.TvShow && t.TmdbId != null && excluded.Shows.Contains(t.TmdbId.Value)));
         if (r.RatingSource == TonightRatingSource.Cinelog && r.MinRating is { } min)
         {
             var rated = CinelogRatedTitleIds(min);
