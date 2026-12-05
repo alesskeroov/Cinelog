@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { errorMessage } from '@/api/problem'
-import { useTitleReviews } from '@/api/reviews'
+import { useTitleReviews, type ReviewSort } from '@/api/reviews'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
 import { LikeButton } from './LikeButton'
+import { Segmented } from './Segmented'
 import { Avatar } from './Avatar'
 import { ErrorState } from './ErrorState'
 import { RatingBadge } from './RatingBadge'
@@ -13,13 +15,18 @@ import { SpoilerText } from './SpoilerText'
 export function TitleReviews({ titleId }: { titleId: string }) {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const reviews = useTitleReviews(titleId)
+  const [sort, setSort] = useState<ReviewSort>('popular')
+  const reviews = useTitleReviews(titleId, sort)
   const items = reviews.data?.pages.flatMap(p => p.items) ?? []
   const isMine = (userName: string) => user?.userName.toLowerCase() === userName.toLowerCase()
 
   return (
     <section aria-labelledby="reviews-heading" className="mt-10">
-      <h2 id="reviews-heading" className="text-lg font-semibold">{t('reviews.title')}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="reviews-heading" className="text-lg font-semibold">{t('reviews.title')}</h2>
+        <Segmented label={t('sort.label')} value={sort} onChange={setSort}
+          options={[{ value: 'popular', label: t('sort.popular') }, { value: 'recent', label: t('sort.recent') }]} />
+      </div>
       {reviews.isError && <div className="mt-3"><ErrorState message={errorMessage(reviews.error, t)} /></div>}
       {reviews.isSuccess && items.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{t('reviews.empty')}</p>}
 

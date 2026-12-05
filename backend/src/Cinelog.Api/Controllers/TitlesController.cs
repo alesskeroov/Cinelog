@@ -73,11 +73,11 @@ public sealed class TitlesController(TitleService titles) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<TitleStatsDto> Stats(Guid id, CancellationToken ct) => titles.GetStatsAsync(id, ct);
 
-    /// <summary>Başlığın rəyləri (spoiler bayrağı ilə), yenidən köhnəyə.</summary>
+    /// <summary>Başlığın rəyləri (spoiler bayrağı ilə). sort: popular (standart) və ya recent.</summary>
     [HttpGet("{id:guid}/reviews")]
     [ProducesResponseType<PagedResult<ReviewDto>>(StatusCodes.Status200OK)]
-    public Task<PagedResult<ReviewDto>> Reviews(Guid id, [FromQuery] int page = 1, CancellationToken ct = default) =>
-        titles.GetReviewsAsync(id, page, ct);
+    public Task<PagedResult<ReviewDto>> Reviews(Guid id, [FromQuery] int page = 1, [FromQuery] string? sort = null, CancellationToken ct = default) =>
+        titles.GetReviewsAsync(id, page, popular: sort != "recent", ct);
 
     /// <summary>
     /// TMDB başlığını açır: bazada yoxdursa TMDB-dən gətirib yazır.

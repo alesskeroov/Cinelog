@@ -93,18 +93,21 @@ public sealed class TitleService(
         return result!;
     }
 
-    /// <summary>Mətni olan rəylər, yenidən köhnəyə (20-lik səhifələrlə).</summary>
-    public async Task<PagedResult<ReviewDto>> GetReviewsAsync(Guid titleId, int page, CancellationToken ct)
+    /// <summary>Mətni olan rəylər (20-lik səhifələrlə). popular = ən çox bəyənilən yuxarıda, əks halda yenidən köhnəyə.</summary>
+    public async Task<PagedResult<ReviewDto>> GetReviewsAsync(Guid titleId, int page, bool popular, CancellationToken ct)
     {
         page = Math.Max(1, page);
         const int pageSize = 20;
 
         var viewer = currentUser.Id;
-        var rows = await db.LogEntries.AsNoTracking()
+        var filtered = db.LogEntries.AsNoTracking()
             .Where(l => l.TitleId == titleId && l.Review != null)
             .Where(l => viewer == null || !db.Blocks.Any(b =>
-                (b.BlockerId == viewer && b.BlockedId == l.UserId) || (b.BlockerId == l.UserId && b.BlockedId == viewer)))
-            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+                (b.BlockerId == viewer && b.BlockedId == l.UserId) || (b.BlockerId == l.UserId && b.BlockedId == viewer)));
+        var ordered = popular
+            ? filtered.OrderByDescending(l => db.ReviewLikes.Count(x => x.LogEntryId == l.Id)).ThenByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            : filtered.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id);
+        var rows = await ordered
             .Skip((page - 1) * pageSize).Take(pageSize + 1)
             .Select(l => new ReviewDto(
                 l.Id, new UserSummaryDto(l.User.UserName, l.User.DisplayName, l.User.AvatarUrl),

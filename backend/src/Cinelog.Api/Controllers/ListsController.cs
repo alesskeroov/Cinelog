@@ -11,11 +11,11 @@ namespace Cinelog.Api.Controllers;
 [Route("api/lists")]
 public sealed class ListsController(ListService lists, CommentService comments) : ControllerBase
 {
-    /// <summary>Bütün açıq siyahılar, yenilər yuxarıda, 30-luq səhifələrlə (qonaq da baxa bilər).</summary>
+    /// <summary>Bütün açıq siyahılar, 30-luq səhifələrlə (qonaq da baxa bilər). sort: popular (standart) və ya recent.</summary>
     [HttpGet]
     [ProducesResponseType<PagedResult<ListSummaryDto>>(StatusCodes.Status200OK)]
-    public Task<PagedResult<ListSummaryDto>> Browse([FromQuery] int page = 1, CancellationToken ct = default) =>
-        lists.BrowseAsync(page, ct);
+    public Task<PagedResult<ListSummaryDto>> Browse([FromQuery] int page = 1, [FromQuery] string? sort = null, CancellationToken ct = default) =>
+        lists.BrowseAsync(page, popular: sort != "recent", ct);
 
     /// <summary>Filmi siyahının sonuna əlavə et. Artıq varsa da 204.</summary>
     [HttpPost("{id:guid}/items")]

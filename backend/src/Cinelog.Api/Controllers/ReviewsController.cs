@@ -9,8 +9,18 @@ namespace Cinelog.Api.Controllers;
 
 [ApiController]
 [Route("api/reviews")]
-public sealed class ReviewsController(ReviewService reviews, CommentService comments) : ControllerBase
+public sealed class ReviewsController(ReviewService reviews, CommentService comments, TimeProvider time) : ControllerBase
 {
+    /// <summary>Populyar rəylər (açıq), 20-lik səhifələr. period: week, month, year, all (standart: month).</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<PopularReviewDto>>(StatusCodes.Status200OK)]
+    public Task<PagedResult<PopularReviewDto>> Popular([FromQuery] int page = 1, [FromQuery] string? period = null, CancellationToken ct = default)
+    {
+        int? days = period switch { "week" => 7, "year" => 365, "all" => null, _ => 30 };
+        return reviews.GetPopularAsync(page, days, time.GetUtcNow().UtcDateTime, ct);
+    }
+
     /// <summary>Tək rəy (açıq). id = qeydin id-si.</summary>
     [HttpGet("{logId:guid}")]
     [AllowAnonymous]

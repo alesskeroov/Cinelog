@@ -1,4 +1,4 @@
-import { Bell, Compass, Dices, Home, ListVideo, MessageCircle, Search, User, type LucideIcon } from 'lucide-react'
+import { Bell, Compass, Dices, Home, ListVideo, MessageCircle, NotebookText, Search, User, type LucideIcon } from 'lucide-react'
 import type { CountsDto } from '@/api/types'
 
 export type NavItem = {
@@ -19,6 +19,7 @@ export function navItems(userName?: string | null): NavItem[] {
     { to: '/discover', labelKey: 'nav.discover', icon: Compass },
     { to: '/search', labelKey: 'nav.search', icon: Search },
     { to: '/lists', labelKey: 'nav.lists', icon: ListVideo },
+    { to: '/reviews', labelKey: 'nav.reviews', icon: NotebookText, desktopOnly: true },
     // Telefonda alt menyuda yer yoxdur — orada ana səhifədəki düymə ilə açılır
     { to: '/tonight', labelKey: 'nav.tonight', icon: Dices, desktopOnly: true },
     { to: '/messages', labelKey: 'nav.messages', icon: MessageCircle, badge: 'messages' },

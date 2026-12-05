@@ -21,6 +21,7 @@
     "profileOf": "Profil",
     "home": "Lent",
     "lists": "Siyahılar",
+    "reviews": "Rəylər",
     "notifications": "Bildirişlər",
     "tonight": "Bu gün nə izləyim?"
   },
@@ -651,5 +652,21 @@
     "delete": "Şərhi sil",
     "more": "Daha çox şərh",
     "signIn": "Şərh yazmaq üçün daxil ol"
+  },
+  "sort": {
+    "label": "Sırala",
+    "popular": "Populyar",
+    "recent": "Ən yeni"
+  },
+  "popularReviews": {
+    "title": "Populyar rəylər",
+    "period": "Dövr",
+    "empty": "Bu dövrdə rəy yoxdur.",
+    "periods": {
+      "week": "Bu həftə",
+      "month": "Bu ay",
+      "year": "Bu il",
+      "all": "Hamısı"
+    }
   }
 }

@@ -104,3 +104,17 @@ export type DiaryEntryDto = {
   hasReview: boolean
 }
 export type DiaryPage = { items: DiaryEntryDto[]; page: number; hasMore: boolean }
+
+/** Populyar rəy. Əl ilə yazılıb — növbəti `pnpm gen:api`-dən sonra `S['PopularReviewDto']` ilə əvəz et. */
+export type PopularReviewDto = {
+  logId: string
+  user: UserSummaryDto
+  title: TitleRefDto
+  rating: number | null
+  review: string
+  containsSpoilers: boolean
+  createdAt: string
+  likeCount: number
+  likedByMe: boolean
+}
+export type PopularReviewPage = { items: PopularReviewDto[]; page: number; hasMore: boolean }

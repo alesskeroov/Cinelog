@@ -82,8 +82,11 @@ public sealed class ListService(
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Ümumi səhifə: bütün açıq siyahılar, yenilər yuxarıda. "Kəşfdə göstər" ayarı burada rol oynamır.</summary>
-    public async Task<PagedResult<ListSummaryDto>> BrowseAsync(int page, CancellationToken ct)
+    /// <summary>
+    /// Ümumi səhifə: bütün açıq siyahılar. popular = ən çox bəyənilən yuxarıda (bərabərdə yenisi), əks halda yenilər yuxarıda.
+    /// "Kəşfdə göstər" ayarı burada rol oynamır.
+    /// </summary>
+    public async Task<PagedResult<ListSummaryDto>> BrowseAsync(int page, bool popular, CancellationToken ct)
     {
         page = Math.Max(1, page);
         var query = db.UserLists.AsNoTracking().Where(l => l.IsPublic);
@@ -91,7 +94,10 @@ public sealed class ListService(
             query = query.Where(l => !db.Blocks.Any(b =>
                 (b.BlockerId == me && b.BlockedId == l.OwnerId) || (b.BlockerId == l.OwnerId && b.BlockedId == me)));
 
-        return await PageAsync(query.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id), page, ct);
+        var ordered = popular
+            ? query.OrderByDescending(l => db.ListLikes.Count(x => x.ListId == l.Id)).ThenByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            : query.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id);
+        return await PageAsync(ordered, page, ct);
     }
 
     /// <summary>Profil tabı: sahibi hamısını, başqası yalnız açıqları görür. Blok → 404.</summary>
