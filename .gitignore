@@ -508,3 +508,4 @@ uploads/
 # Cloudflare wrangler
 .wrangler/
 .dev.vars*
+!frontend/functions/uploads/
