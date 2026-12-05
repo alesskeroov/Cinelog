@@ -101,7 +101,9 @@
       "passwordMax": "Parol 128 simvoldan uzun ola bilməz.",
       "passwordLetter": "Parolda ən azı bir hərf olmalıdır.",
       "passwordDigit": "Parolda ən azı bir rəqəm olmalıdır."
-    }
+    },
+    "panelQuote": "Hər film bir söhbətin başlanğıcı ola bilər",
+    "panelFrame": "Kadr: {{name}} ({{year}})"
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
@@ -526,30 +528,68 @@
     "next": "Növbəti filmlər"
   },
   "landing": {
-    "title": "Film zövqünə uyğun insanları tap",
-    "subtitle": "Filmləri və serialları qiymətləndir, Cinelog sənə zövqü sənə ən yaxın olan insanları göstərsin. Tanış ol, söhbət et, birlikdə yeni filmlər kəşf et.",
-    "register": "Qeydiyyatdan keç",
     "login": "Daxil ol",
-    "howTitle": "Necə işləyir?",
-    "step1": "Qiymətləndir",
-    "step1Text": "Bir neçə film və serialı ulduzla qiymətləndir. 5 film kifayətdir.",
-    "step2": "Uyğunluğu gör",
-    "step2Text": "Reytinqlərinə görə hər kəslə uyğunluq faizin hesablanır.",
-    "step3": "Tanış ol",
-    "step3Text": "Uyğun insanların profilinə bax, izlə və söhbətə başla.",
-    "cta": "Hazırsan? Bir dəqiqədə başla.",
-    "titleStart": "Film zövqünə",
-    "titleAccent": "uyğun insanları",
-    "titleEnd": "tap",
-    "tagline": "Qiymətləndir, uyğunluğunu gör, tanış ol.",
-    "demoTitle": "Özün sına",
-    "demoText": "Bu filmlərə ulduz ver: Cinelog uyğunluğu belə hesablayır.",
-    "demoProgress": "{{count}} / 3",
-    "demoSample": "Nümunə nəticə",
-    "demoMatch": "ən yüksək uyğunluq",
-    "demoHint": "Demo nümunədir. Qeydiyyatdan sonra real insanlarla uyğunluğunu görəcəksən.",
-    "demoCta": "Real uyğunluqlarını gör",
-    "sharedFilms": "{{count}} ortaq film"
+    "register": "Qeydiyyatdan keç",
+    "navRegister": "Qeydiyyat",
+    "navAbout": "Haqqımda",
+    "navHow": "Necə işləyir",
+    "eyebrow": "Zövqünə uyğun insanlar bu gün də burada",
+    "titleStart": "Eyni filmləri sevənlər",
+    "titleAccent": "danışmağa",
+    "titleEnd": "başlayır",
+    "subtitle": "Filmləri qiymətləndir — Cinelog sənə zövqcə ən yaxın insanları göstərsin. Sevdiyin filmi göndər, söhbət özü başlasın.",
+    "cta": "Pulsuz qoşul",
+    "chat": {
+      "name": "Fidan",
+      "active": "indi aktivdir",
+      "match": "92% uyğun",
+      "genre": "Elmi-fantastika",
+      "rating": "Fidan: 5",
+      "m1": "Bunu izləmisən? 🙌",
+      "m2": "Əlbəttə! Mən də 5 vermişəm",
+      "m3": "Sən «Interstellar»ı da sevərsən",
+      "m4": "Bu axşam baxıram, sağ ol ✨",
+      "input": "Mesaj yaz…"
+    },
+    "how": {
+      "kicker": "Necə işləyir",
+      "title": "Üç addım — və artıq kiminləsə danışırsan",
+      "step1": "Filmləri qiymətləndir",
+      "step1Text": "İzlədiyin film, serial və animelərə ulduz ver. Nə qədər çox, o qədər dəqiq.",
+      "step2": "Zövq qohumlarını tap",
+      "step2Text": "Cinelog qiymətlərini müqayisə edir və sənə ən yaxın insanları uyğunluq faizi ilə göstərir.",
+      "step3": "Film göndər, söhbət et",
+      "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır.",
+      "miniReply": "Mən də sevirəm!",
+      "miniAsk": "Bu axşam nə baxaq?"
+    },
+    "about": {
+      "kicker": "Haqqımda",
+      "title": "Cinelog-u bir tələbə qurur",
+      "hello": "👋 Salam!",
+      "p1": "Salam! Bu hissəni tezliklə öz sözlərimlə yazacağam.",
+      "p2": "Cinelog-u tək başıma, boş vaxtlarımda qururam. Hər rəy və təklif mənim üçün dəyərlidir.",
+      "favorites": "Sevimli filmlərim",
+      "github": "GitHub",
+      "contact": "Yaz mənə"
+    },
+    "faq": {
+      "kicker": "Suallar",
+      "title": "Bilmək istədiyin",
+      "q1": "Uyğunluq faizi necə hesablanır?",
+      "a1": "İkinizin də qiymətləndirdiyi filmlərə baxırıq: qiymətləriniz nə qədər yaxındırsa, faiz o qədər yüksək olur.",
+      "q2": "Pulsuzdur?",
+      "a2": "Bəli, Cinelog tamamilə pulsuzdur.",
+      "q3": "Neçə film qiymətləndirməliyəm?",
+      "a3": "Başlamaq üçün 5 film kifayətdir. Nə qədər çox qiymətləndirsən, uyğunluqlar o qədər dəqiq olur.",
+      "q4": "Mənə kim yaza bilər?",
+      "a4": "Səninlə ən azı 50% uyğun olan insanlar mesaj sorğusu göndərə bilər. Sən cavab verənə və ya bir-birinizi izləyənə qədər onlar ən çox 3 mesaj yaza bilər."
+    },
+    "closing": {
+      "title": "Sənin “92%”-in artıq buradadır",
+      "text": "Bir neçə filmi qiymətləndir və kimin səninlə eyni zövqdə olduğunu gör.",
+      "madeBy": "bir tələbə tərəfindən ❤ ilə"
+    }
   },
   "browse": {
     "title": "Kəşf et",
