@@ -559,7 +559,12 @@
     "senderRating": "{{name}}: ★ {{rating}}",
     "addWatchlist": "Посмотреть",
     "inWatchlist": "В «Посмотреть»",
-    "openFilm": "Открыть фильм"
+    "openFilm": "Открыть фильм",
+    "wallpaper": "Фон чата",
+    "wallpaperHint": "Выбери кадр из фильма, который ты оценил. Фон видишь только ты.",
+    "wallpaperNone": "Без фона",
+    "wallpaperEmpty": "Нет оценённых фильмов с кадрами.",
+    "activeNow": "Сейчас в сети"
   },
   "moderation": {
     "more": "Ещё",

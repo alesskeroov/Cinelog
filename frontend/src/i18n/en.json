@@ -545,7 +545,12 @@
     "senderRating": "{{name}}: ★ {{rating}}",
     "addWatchlist": "Watchlist",
     "inWatchlist": "In watchlist",
-    "openFilm": "View film"
+    "openFilm": "View film",
+    "wallpaper": "Chat background",
+    "wallpaperHint": "Pick a still from a film you rated. Only you see this background.",
+    "wallpaperNone": "None",
+    "wallpaperEmpty": "No rated films with a still yet.",
+    "activeNow": "Active now"
   },
   "moderation": {
     "more": "More",

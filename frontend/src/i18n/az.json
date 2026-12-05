@@ -537,7 +537,12 @@
     "senderRating": "{{name}}: ★ {{rating}}",
     "addWatchlist": "İzləyəcəyəm",
     "inWatchlist": "İzləyəcəklərimdədir",
-    "openFilm": "Filmə bax"
+    "openFilm": "Filmə bax",
+    "wallpaper": "Söhbət fonu",
+    "wallpaperHint": "Qiymətləndirdiyin filmlərin kadrlarından birini seç. Fonu yalnız sən görürsən.",
+    "wallpaperNone": "Fonsuz",
+    "wallpaperEmpty": "Kadrı olan qiymətləndirilmiş film yoxdur.",
+    "activeNow": "İndi aktivdir"
   },
   "moderation": {
     "more": "Daha çox",
