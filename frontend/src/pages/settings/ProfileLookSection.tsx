@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/problem'
 import type { ProfileDto } from '@/api/types'
 import { useUpdateAppearance, useUserRatings } from '@/api/users'
 import { ErrorState } from '@/components/ErrorState'
+import { toast } from '@/components/Toaster'
 import { ProfileBanner } from '@/components/ProfileBanner'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/Avatar'
@@ -26,7 +27,6 @@ export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
   const [banner, setBanner] = useState<{ id: string; path: string } | null>(
     profile.look?.bannerTitleId && profile.look.bannerPath ? { id: profile.look.bannerTitleId, path: profile.look.bannerPath } : null)
   const [accent, setAccent] = useState<string | null>(profile.look?.accentColor ?? null)
-  const [saved, setSaved] = useState(false)
 
   // Yalnız kadrı olan filmlər; eyni film təkrarlanmır (hər başlıq üçün son qeyd onsuz da birdir)
   const options = pager.items
@@ -35,8 +35,7 @@ export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
   const dirty = banner?.id !== (profile.look?.bannerTitleId ?? undefined) || accent !== (profile.look?.accentColor ?? null)
 
   const submit = () => {
-    setSaved(false)
-    save.mutate({ bannerTitleId: banner?.id ?? null, accentColor: accent }, { onSuccess: () => setSaved(true) })
+    save.mutate({ bannerTitleId: banner?.id ?? null, accentColor: accent }, { onSuccess: () => toast(t('settings.saved')) })
   }
 
   return (
@@ -100,12 +99,9 @@ export function ProfileLookSection({ profile }: { profile: ProfileDto }) {
       </fieldset>
 
       {save.isError && <ErrorState message={errorMessage(save.error, t)} />}
-      <div className="flex items-center gap-3">
-        <Button onClick={submit} disabled={!dirty || save.isPending} className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
-          {t('settings.save')}
-        </Button>
-        {saved && !dirty && <span role="status" className="text-sm text-muted-foreground">{t('settings.saved')}</span>}
-      </div>
+      <Button onClick={submit} disabled={!dirty || save.isPending} className="min-h-11 self-start bg-brand text-brand-foreground hover:bg-brand/90">
+        {t('settings.save')}
+      </Button>
     </section>
   )
 }

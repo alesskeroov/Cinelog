@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
 import { AuthShell } from '@/components/AuthLayout'
+import { Toaster } from '@/components/Toaster'
 import { useAuth } from '@/auth/useAuth'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { FeedPage } from '@/pages/FeedPage'
@@ -37,6 +38,8 @@ import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
 export function AppRoutes() {
   return (
+    <>
+    <Toaster />
     <Routes>
       <Route element={<AuthShell />}>
         <Route path="/login" element={<LoginPage />} />
@@ -81,6 +84,7 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   )
 }
 
