@@ -1,6 +1,7 @@
 import { CircleCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useMyLogs } from '@/api/logs'
 import { errorMessage } from '@/api/problem'
 import { useOnboardingTitles } from '@/api/titles'
@@ -19,7 +20,19 @@ export function OnboardingPage() {
   if (myLogs.isError) return <ErrorState message={errorMessage(myLogs.error, t)} />
   if (popular.isPending || myLogs.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
 
-  return <OnboardingGrid popular={popular.data} myLogs={myLogs.data} />
+  return <OnboardingGate popular={popular.data} myLogs={myLogs.data} />
+}
+
+/**
+ * Onboarding birdəfəlik ilk tapşırıqdır: səhifə açılanda istifadəçinin artıq 5+ qiymətləndirilmiş filmi
+ * varsa, bir daha göstərilmir — birbaşa Kəşf et-ə yönləndirilir. Yoxlama yalnız girişdə edilir (useState),
+ * ona görə səhifədə 5-ci filmi qiymətləndirəndə istifadəçi "Davam et"-i görür, atılmır.
+ */
+function OnboardingGate({ popular, myLogs }: { popular: TitleSummaryDto[]; myLogs: MyLogDto[] }) {
+  const [alreadyDone] = useState(
+    () => new Set(myLogs.filter(l => l.rating !== null).map(l => l.titleId)).size >= ONBOARDING_MIN_RATINGS)
+  if (alreadyDone) return <Navigate to="/discover" replace />
+  return <OnboardingGrid popular={popular} myLogs={myLogs} />
 }
 
 function OnboardingGrid({ popular, myLogs }: { popular: TitleSummaryDto[]; myLogs: MyLogDto[] }) {
@@ -46,7 +59,7 @@ function OnboardingGrid({ popular, myLogs }: { popular: TitleSummaryDto[]; myLog
               style={{ width: `${Math.min(100, (ratedCount / ONBOARDING_MIN_RATINGS) * 100)}%` }} />
           </div>
           {!ready && <Link to="/discover" className="text-sm text-muted-foreground hover:text-foreground">{t('onboarding.later')}</Link>}
-          <Button disabled={!ready || anyPending} onClick={() => navigate('/discover')}
+          <Button disabled={!ready || anyPending} onClick={() => navigate('/discover', { replace: true })}
             className="min-h-11 bg-brand text-brand-foreground hover:bg-brand/90">
             {t('onboarding.continue')}
           </Button>

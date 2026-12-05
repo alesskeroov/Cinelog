@@ -184,7 +184,7 @@
     "title": "People who match you",
     "needRatings": "Rate at least 5 films to find people who match you ({{count}} / 5).",
     "rateMore": "Rate films",
-    "empty": "No one matches you yet. Rate more films and the list will update.",
+    "empty": "You don't share 5 rated films with anyone yet — that's what a match needs. Search for films you've seen and rate them, or find people by name above.",
     "sharedCount": "{{count}} films in common",
     "sharedCount_one": "{{count}} film in common",
     "more": "More",
