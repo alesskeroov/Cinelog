@@ -155,6 +155,26 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff",
 });
 
+// Cloudflare Worker proxy: bütün sorğular Cloudflare IP-sindən gəlir, IP-yə görə limitlər hamını bir yerə yığar.
+// Worker real IP-ni X-Client-IP ilə ötürür; ona yalnız X-Proxy-Secret Proxy:SharedSecret ilə üst-üstə düşəndə inanırıq.
+var proxySecret = app.Configuration["Proxy:SharedSecret"];
+if (!string.IsNullOrEmpty(proxySecret))
+{
+    var expected = Encoding.UTF8.GetBytes(proxySecret);
+    app.Use((context, next) =>
+    {
+        var headers = context.Request.Headers;
+        if (System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(headers["X-Proxy-Secret"].ToString()), expected) &&
+            System.Net.IPAddress.TryParse(headers["X-Client-IP"].ToString(), out var clientIp))
+        {
+            context.Connection.RemoteIpAddress = clientIp;
+        }
+        headers.Remove("X-Proxy-Secret");
+        return next(context);
+    });
+}
+
 app.UseCors(FrontendCorsPolicy);
 app.UseRateLimiter();
 app.UseAuthentication();
