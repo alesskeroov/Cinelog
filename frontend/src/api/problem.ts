@@ -8,6 +8,10 @@ export type Problem = {
   /** Maşın üçün xəta kodu (məs. "email_not_confirmed"). */
   code?: string
   errors?: Record<string, string[]>
+  /** account_banned: admin yazdığı səbəb. */
+  reason?: string
+  /** account_banned: banın bitmə anı (ISO); null = daimi. */
+  until?: string | null
 }
 
 /** HTTP xətası: status + backend-in izahı (varsa). */
@@ -42,6 +46,11 @@ export function errorMessage(error: unknown, t: TFunction): string {
   }
   if (error instanceof TypeError) return t('errors.network')   // fetch şəbəkə xətası
   return t('errors.unknown')
+}
+
+/** Parol düzdür, amma hesab admin tərəfindən bloklanıb (403). */
+export function isAccountBanned(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.status === 403 && error.problem?.code === 'account_banned'
 }
 
 /** Parol düzdür, amma email təsdiqlənməyib (403). */

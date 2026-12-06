@@ -186,7 +186,11 @@
     "linkInvalid": "Ссылка недействительна или устарела.",
     "verifyTitle": "Подтверждение email",
     "verifying": "Подтверждаем email…",
-    "verifyFailed": "Не удалось подтвердить email."
+    "verifyFailed": "Не удалось подтвердить email.",
+    "banned": "Ваш аккаунт заблокирован.",
+    "bannedReason": "Причина: {{reason}}",
+    "bannedUntil": "Блокировка закончится {{date}}.",
+    "bannedForever": "Блокировка бессрочная."
   },
   "discover": {
     "title": "Похожие на тебя",
@@ -699,7 +703,8 @@
   "userMenu": {
     "open": "Меню аккаунта",
     "profile": "Мой профиль",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "admin": "Админ-панель"
   },
   "feed": {
     "title": "Лента",

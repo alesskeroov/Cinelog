@@ -183,7 +183,11 @@
     "linkInvalid": "Link etibarsızdır və ya vaxtı keçib.",
     "verifyTitle": "Email təsdiqi",
     "verifying": "Emailin təsdiqlənir…",
-    "verifyFailed": "Email təsdiqlənmədi."
+    "verifyFailed": "Email təsdiqlənmədi.",
+    "banned": "Hesabınız bloklanıb.",
+    "bannedReason": "Səbəb: {{reason}}",
+    "bannedUntil": "Blok {{date}} tarixində bitir.",
+    "bannedForever": "Blok daimidir."
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
@@ -677,7 +681,8 @@
   "userMenu": {
     "open": "Hesab menyusu",
     "profile": "Profilim",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "admin": "Admin panel"
   },
   "feed": {
     "title": "Lent",

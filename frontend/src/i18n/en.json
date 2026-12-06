@@ -185,7 +185,11 @@
     "linkInvalid": "The link is invalid or has expired.",
     "verifyTitle": "Email confirmation",
     "verifying": "Confirming your email…",
-    "verifyFailed": "Email could not be confirmed."
+    "verifyFailed": "Email could not be confirmed.",
+    "banned": "Your account has been suspended.",
+    "bannedReason": "Reason: {{reason}}",
+    "bannedUntil": "The suspension ends on {{date}}.",
+    "bannedForever": "The suspension is permanent."
   },
   "discover": {
     "title": "People who match you",
@@ -685,7 +689,8 @@
   "userMenu": {
     "open": "Account menu",
     "profile": "My profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "admin": "Admin panel"
   },
   "feed": {
     "title": "Feed",
