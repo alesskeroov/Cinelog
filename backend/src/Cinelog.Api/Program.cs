@@ -181,8 +181,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-// Token bitəndə bağlantı da bağlanır: banlanan şəxs ən çox 15 dəq real-time qalır
-app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
+// CloseOnAuthenticationExpiration qəsdən qoşulmayıb: klient hub token-ini yeniləmir, hamının söhbəti 15 dəq sonra kəsilərdi.
+// Banlanan şəxsin bağlantısını "sessionEnded" hadisəsi bağlayır.
+app.MapHub<ChatHub>("/hubs/chat");
 app.MapHealthChecks("/health");
 
 // Production: frontend build-i (Dockerfile-da wwwroot-a kopyalanır) eyni ünvandan verilir.

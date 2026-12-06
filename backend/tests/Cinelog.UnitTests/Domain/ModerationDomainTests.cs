@@ -89,4 +89,15 @@ public sealed class ModerationDomainTests
     [Fact]
     public void Close_note_longer_than_1000_throws()
         => Assert.Throws<DomainException>(() => NewReport().Close(Admin, new string('x', Report.AdminNoteMaxLength + 1), Now));
+
+    [Fact]
+    public void Evidence_only_from_conversation_between_reporter_and_reported()
+    {
+        Guid reporter = Guid.NewGuid(), reported = Guid.NewGuid(), stranger = Guid.NewGuid();
+        var report = Report.Create(reporter, reported, Guid.NewGuid(), ReportReason.Harassment, null, Now);
+
+        Assert.True(report.IsEvidenceConversation(Conversation.Start(reported, reporter, false, Now)));
+        // Şikayətçi başqasının söhbət ID-sini göndərib: admin o yazışmanı görməməlidir
+        Assert.False(report.IsEvidenceConversation(Conversation.Start(reported, stranger, false, Now)));
+    }
 }

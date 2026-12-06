@@ -33,7 +33,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     hub.on('typing', (conversationId: string) => setTyping(conversationId))
     hub.on('presenceChanged', (userName: string, online: boolean) => setOnline(userName, online))
     // Admin banladı: bütün açıq səhifələr çıxış edir (giriş səhifəsi səbəbi göstərir)
-    hub.on('sessionEnded', () => { void logoutRef.current() })
+    // RealtimeProvider router-dən kənardadır: keçid tam səhifə yüklənməsi ilə
+    hub.on('sessionEnded', () => { void logoutRef.current().finally(() => window.location.assign('/login')) })
     hub.on('countsChanged', () => {
       void client.invalidateQueries({ queryKey: ['counts'] })
       void client.invalidateQueries({ queryKey: ['notifications'] })   // bildiriş səhifəsi açıqdırsa, siyahı da yenilənsin

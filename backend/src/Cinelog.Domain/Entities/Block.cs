@@ -38,6 +38,13 @@ public sealed class Report : Entity
     public Guid? ClosedById { get; private set; }
     public string? AdminNote { get; private set; }
 
+    /// <summary>
+    /// Sübut yalnız şikayətçi ilə şikayət olunanın öz söhbətindən götürülür: şikayətçi başqasının
+    /// söhbət ID-sini göndərsə, admin o yazışmanı görməməlidir.
+    /// </summary>
+    public bool IsEvidenceConversation(Conversation conversation) =>
+        conversation.Involves(ReporterId) && conversation.Involves(ReportedUserId);
+
     /// <summary>Admin şikayəti bağlayır. Artıq bağlıdırsa heç nə dəyişmir.</summary>
     public void Close(Guid adminId, string? note, DateTime now)
     {

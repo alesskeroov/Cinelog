@@ -35,7 +35,12 @@ public sealed class AdminService(IAppDbContext db, ICurrentUser currentUser, ICh
 
         // Məxfilik: yalnız şikayət olunanın həmin söhbətdəki mesajları, qarşı tərəfinki heç vaxt
         IReadOnlyList<AdminEvidenceMessageDto> messages = [];
-        if (r.ConversationId is { } conversationId)
+        var conversation = r.ConversationId is { } cid
+            ? await db.Conversations.AsNoTracking().FirstOrDefaultAsync(c => c.Id == cid, ct)
+            : null;
+        if (conversation is not null && r.IsEvidenceConversation(conversation))
+        {
+            var conversationId = conversation.Id;
             messages = await db.Messages.AsNoTracking()
                 .Where(m => m.ConversationId == conversationId && m.SenderId == r.ReportedUserId)
                 .OrderByDescending(m => m.SentAt)
@@ -44,6 +49,7 @@ public sealed class AdminService(IAppDbContext db, ICurrentUser currentUser, ICh
                     m.SentAt, m.DeletedAt == null ? m.Body : null, m.Title != null ? m.Title.Name : null,
                     m.DeletedAt != null, m.IsHidden, m.EditedAt))
                 .ToListAsync(ct);
+        }
 
         var reported = users[r.ReportedUserId];
         return new AdminReportDetailDto(
