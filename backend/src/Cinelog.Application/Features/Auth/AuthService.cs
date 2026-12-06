@@ -60,6 +60,7 @@ public sealed class AuthService(
         {
             var session = IssueTokens(user, persistent: true);
             await db.SaveChangesAsync(ct);
+            await emails.SendWelcomeAsync(user, ct);
             return new RegisterResult(session, email);
         }
 
@@ -116,6 +117,7 @@ public sealed class AuthService(
         stored.User.ConfirmEmail(Now);
         var result = IssueTokens(stored.User, persistent: true);
         await db.SaveChangesAsync(ct);
+        await emails.SendWelcomeAsync(stored.User, ct);
         return result;
     }
 
@@ -156,6 +158,7 @@ public sealed class AuthService(
 
         await db.SaveChangesAsync(ct);
         await RevokeAllForUserAsync(user.Id, ct);
+        await emails.SendPasswordChangedAsync(user, now, ct);
     }
 
     /// <summary>
@@ -191,6 +194,7 @@ public sealed class AuthService(
 
         var result = IssueTokens(user, request.RememberMe) with { IsNewUser = isNew };
         await db.SaveChangesAsync(ct);
+        if (isNew) await emails.SendWelcomeAsync(user, ct);
         return result;
     }
 

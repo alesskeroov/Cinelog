@@ -21,6 +21,7 @@ public sealed class UserService(
     IValidator<SetFavoritesRequest> favoritesValidator,
     IValidator<ChangePasswordRequest> passwordValidator,
     IPasswordHasher passwordHasher,
+    IAuthEmailSender emails,
     IFileStorage storage,
     NotificationService notifications,
     IChatNotifier notifier)
@@ -332,6 +333,7 @@ public sealed class UserService(
             throw new ValidationException([new ValidationFailure("currentPassword", "Hazırkı parol səhvdir.")]);
         user.ChangePasswordHash(passwordHasher.Hash(user, request.NewPassword));
         await db.SaveChangesAsync(ct);
+        await emails.SendPasswordChangedAsync(user, Now, ct);
     }
 
     public const long AvatarMaxBytes = 1024 * 1024;
