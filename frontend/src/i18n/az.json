@@ -35,7 +35,9 @@
     "lists": "Siyahılar",
     "reviews": "Rəylər",
     "notifications": "Bildirişlər",
-    "tonight": "Bu gün nə izləyim?"
+    "tonight": "Bu gün nə izləyim?",
+    "tonightShort": "Çarx",
+    "more": "Menyu"
   },
   "tonight": {
     "title": "Bu gün nə izləyim?",
@@ -506,6 +508,7 @@
     "typing": "yazır…",
     "match": "{{percent}}% uyğun",
     "shared": "Ortaq:",
+    "sharedToggle": "Ortaq filmləri göstər/gizlət",
     "today": "Bu gün",
     "yesterday": "Dünən",
     "unread": "{{count}} oxunmamış mesaj",

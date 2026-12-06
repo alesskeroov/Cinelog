@@ -116,6 +116,9 @@ describe('ConversationView', () => {
     renderApp('/messages/c1', { loggedIn: true })
 
     expect(await screen.findByText('87% uyğun')).toBeInTheDocument()
+    // Ortaq filmlər zolağı bağlıdır — nişana basanda açılır
+    expect(screen.queryByRole('link', { name: 'Arrival' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ortaq filmləri göstər/gizlət' }))
     expect(screen.getByRole('link', { name: 'Arrival' })).toHaveAttribute('href', '/titles/t1')
     expect(screen.getByText('+5')).toBeInTheDocument()
   })

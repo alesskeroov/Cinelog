@@ -1,5 +1,5 @@
 import { Ban, Flag, MoreHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useBlock } from '@/api/moderation'
@@ -10,10 +10,15 @@ import {
 import { ConfirmDialog } from './ConfirmDialog'
 import { ReportDialog } from './ReportDialog'
 
-type Props = { userName: string; displayName: string; conversationId?: string | null }
+type Props = {
+  userName: string; displayName: string; conversationId?: string | null
+  /** Menyunun əvvəlinə əlavə sətirlər (məs. söhbətdə telefonda "Fon") */
+  extraItems?: ReactNode
+  triggerClassName?: string
+}
 
 /** "⋯" menyusu: Blokla (təsdiqlə) və Şikayət et. Profildə və söhbət başlığında istifadə olunur. */
-export function UserActionsMenu({ userName, displayName, conversationId = null }: Props) {
+export function UserActionsMenu({ userName, displayName, conversationId = null, extraItems, triggerClassName = 'size-11' }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const block = useBlock(userName)
@@ -24,9 +29,10 @@ export function UserActionsMenu({ userName, displayName, conversationId = null }
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-11" aria-label={t('moderation.more')}><MoreHorizontal /></Button>
+          <Button variant="ghost" size="icon" className={triggerClassName} aria-label={t('moderation.more')}><MoreHorizontal /></Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {extraItems}
           <DropdownMenuItem onSelect={() => setReporting(true)}><Flag />{t('moderation.report')}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setConfirmBlock(true)} className="text-destructive focus:text-destructive">
             <Ban />{t('moderation.block')}

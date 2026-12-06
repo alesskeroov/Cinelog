@@ -36,7 +36,9 @@
     "lists": "Lists",
     "reviews": "Reviews",
     "notifications": "Notifications",
-    "tonight": "What to watch tonight?"
+    "tonight": "What to watch tonight?",
+    "tonightShort": "Tonight",
+    "more": "Menu"
   },
   "tonight": {
     "title": "What to watch tonight?",
@@ -513,6 +515,7 @@
     "typing": "typing…",
     "match": "{{percent}}% match",
     "shared": "In common:",
+    "sharedToggle": "Show/hide shared films",
     "today": "Today",
     "yesterday": "Yesterday",
     "unread": "{{count}} unread messages",

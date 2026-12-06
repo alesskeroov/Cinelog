@@ -79,7 +79,7 @@ export function Wheel({ items, rotation, spinning, reducedMotion, onSpin, onSett
               </g>
               <path d={d} fill="none" className="stroke-background" strokeWidth={3} />
               <text transform={`rotate(${mid}) translate(${R - 18} 0)`} textAnchor="end" dominantBaseline="middle"
-                fill="#fff" fontSize={14} fontWeight={600} style={{ paintOrder: 'stroke', stroke: '#0008', strokeWidth: 3 }}>
+                fill="#fff" fontSize={16} fontWeight={600} style={{ paintOrder: 'stroke', stroke: '#0008', strokeWidth: 3 }}>
                 {short(c.name)}
               </text>
             </g>

@@ -33,9 +33,10 @@ export function TonightResult({ pick, onAnother }: Props) {
   const genre = pick.genreIds[0] != null ? t(`title.genres.${pick.genreIds[0]}`) : null
 
   return (
-    <div className="flex animate-in gap-6 fade-in slide-in-from-bottom-2">
+    <div className="animate-in fade-in slide-in-from-bottom-2">
+      <div className="flex gap-4 sm:gap-6">
       <Poster path={pick.posterPath} name={pick.name} year={pick.releaseYear} mediaType={pick.mediaType}
-        className="w-36 shrink-0 shadow-lg sm:w-44" />
+        className="w-28 shrink-0 shadow-lg sm:w-44" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold tracking-[0.1em] text-brand uppercase">{t('tonight.pick')}</span>
@@ -44,7 +45,7 @@ export function TonightResult({ pick, onAnother }: Props) {
             {t(`tonight.sources.${pick.source}`)}
           </span>
         </div>
-        <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{pick.name}</h2>
+        <h2 className="mt-2 text-xl leading-tight font-semibold tracking-tight sm:text-3xl">{pick.name}</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {[pick.releaseYear, kind, genre].filter(Boolean).join(' · ')}
         </p>
@@ -53,7 +54,10 @@ export function TonightResult({ pick, onAnother }: Props) {
             {t('tonight.matchLine', { percent: pick.matchPercent, count: pick.likedByCount })}
           </p>
         )}
-        <div className="mt-5 flex flex-wrap gap-2">
+      </div>
+      </div>
+      {/* Telefonda düymələr posterin altında, tam endə (barmaqla rahat basılır) */}
+        <div className="mt-5 grid gap-2 sm:ml-50 sm:flex sm:flex-wrap [&>button]:h-11 sm:[&>button]:h-9">
           <Button onClick={open} disabled={opener.importer.isPending}>{t('tonight.open')}</Button>
           {pick.source !== 'watchlist' && (
             <Button variant="secondary" onClick={() => addToWatchlist.mutate()}
@@ -63,7 +67,6 @@ export function TonightResult({ pick, onAnother }: Props) {
           )}
           <Button variant="outline" onClick={onAnother}>{t('tonight.another')}</Button>
         </div>
-      </div>
     </div>
   )
 }

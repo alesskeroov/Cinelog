@@ -8,21 +8,18 @@ export type NavItem = {
   end?: boolean
   /** Hansı sayğac nişanı göstərilsin. */
   badge?: 'messages' | 'notifications'
-  /** Telefonda alt menyuda yox (yer azdır) — zəng yuxarı başlıqdadır. */
-  desktopOnly?: boolean
 }
 
-/** Menyu. "Profil" daxil olmuş istifadəçinin öz səhifəsinə aparır. */
+/** Kompüter menyusu (telefonun öz tabları BottomTabs-dadır). "Profil" daxil olmuş istifadəçinin öz səhifəsinə aparır. */
 export function navItems(userName?: string | null): NavItem[] {
   return [
     { to: '/', labelKey: 'nav.home', icon: Home, end: true },
     { to: '/discover', labelKey: 'nav.discover', icon: Compass },
     { to: '/search', labelKey: 'nav.search', icon: Search },
     { to: '/lists', labelKey: 'nav.lists', icon: ListVideo },
-    // Telefonda alt menyuda yer yoxdur — orada ana səhifədəki düymə ilə açılır
-    { to: '/tonight', labelKey: 'nav.tonight', icon: Dices, desktopOnly: true },
+    { to: '/tonight', labelKey: 'nav.tonight', icon: Dices },
     { to: '/messages', labelKey: 'nav.messages', icon: MessageCircle, badge: 'messages' },
-    { to: '/notifications', labelKey: 'nav.notifications', icon: Bell, badge: 'notifications', desktopOnly: true },
+    { to: '/notifications', labelKey: 'nav.notifications', icon: Bell, badge: 'notifications' },
     { to: userName ? `/u/${userName}` : '/profile', labelKey: 'nav.profile', icon: User },
   ]
 }
