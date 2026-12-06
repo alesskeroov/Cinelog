@@ -127,19 +127,19 @@ export function TonightPage() {
               </button>
             ))}
           </div>
-          {/* Telefonda filtrlər bir sırada yana sürüşür */}
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] *:shrink-0 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-          <Select label={t('browse.genre')} value={filters.genre ?? ''}
+          {/* Telefonda 3 filtr bərabər sütunlarda — hamısı birdən görünür */}
+          <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap">
+          <Select stacked label={t('browse.genre')} value={filters.genre ?? ''}
             onChange={v => changeFilters({ ...filters, genre: v ? Number(v) : null })}>
             <option value="">{t('browse.anyGenre')}</option>
             {genreOptions(genreType, t).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
           </Select>
-          <Select label={t('browse.period')} value={filters.decade ?? ''}
+          <Select stacked label={t('browse.period')} value={filters.decade ?? ''}
             onChange={v => changeFilters({ ...filters, decade: v ? Number(v) : null })}>
             <option value="">{t('tonight.anyDecade')}</option>
             {DECADES.map(d => <option key={d} value={d}>{t('browse.decade', { value: d })}</option>)}
           </Select>
-          <Select label={t('tonight.rating')} value={ratingValue(filters.rating)}
+          <Select stacked label={t('tonight.rating')} value={ratingValue(filters.rating)}
             onChange={v => changeFilters({ ...filters, rating: parseRating(v) })}>
             <option value="">{t('tonight.anyRating')}</option>
             <optgroup label={t('tonight.ratingImdbGroup')}>
