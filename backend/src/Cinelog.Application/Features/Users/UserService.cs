@@ -28,6 +28,7 @@ public sealed class UserService(
 {
     private const int RatingsPageSize = 30;
     private const int SharedOnProfile = 12;
+    private const int SharedAllLimit = 1000;
     private const string UserNotFound = "İstifadəçi tapılmadı.";
     private const int SearchMinLength = 2;
     private const int SearchMaxLength = 50;
@@ -37,6 +38,17 @@ public sealed class UserService(
     private const int DiaryPageSize = 50;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    /// <summary>Baxanla istifadəçinin bütün ortaq filmləri (ikisinin də qiyməti ilə), ən çox bəyənilənlər yuxarıda.</summary>
+    public async Task<IReadOnlyList<SharedTitleDto>> GetSharedTitlesAsync(string userName, CancellationToken ct)
+    {
+        var user = await FindUserAsync(userName, ct);
+        var me = currentUser.RequiredId;
+        if (me == user.Id) return [];
+        if (await db.IsBlockedAsync(me, user.Id, ct)) throw new NotFoundException(UserNotFound);
+        var shared = await matching.GetSharedTitlesAsync(me, [user.Id], SharedAllLimit, ct);
+        return shared.Select(s => new SharedTitleDto(MatchService.ToTitleRef(s), s.MyRating, s.TheirRating)).ToList();
+    }
 
     public async Task<ProfileDto> GetProfileAsync(string userName, CancellationToken ct)
     {

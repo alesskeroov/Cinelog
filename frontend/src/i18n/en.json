@@ -228,8 +228,13 @@
     "verdict": "Taste verdict",
     "mostInSync": "Most in sync",
     "upForDebate": "Up for debate",
-    "moreShared": "+{{count}} more in common",
-    "tier": { "soulmates": "Soulmates", "kindred": "Kindred spirits", "commonGround": "Common ground", "different": "Different tastes", "opposites": "Opposites" },
+    "tier": {
+      "soulmates": "Soulmates",
+      "kindred": "Kindred spirits",
+      "commonGround": "Common ground",
+      "different": "Different tastes",
+      "opposites": "Opposites"
+    },
     "favorites": "My top 4 films",
     "favoritesEmptyMine": "Don't forget to pick your favorite films — in Settings.",
     "save": "Save",
@@ -314,7 +319,13 @@
       "rated": "watched and rated",
       "reviewed": "watched and reviewed"
     },
-    "activityEmpty": "No activity yet."
+    "activityEmpty": "No activity yet.",
+    "allShared": "All films in common",
+    "sharedWith": "Films in common with {{name}}",
+    "sortTogether": "Loved most together",
+    "sortAgree": "Most in sync",
+    "sortDebate": "Most debated",
+    "you": "You"
   },
   "errors": {
     "serviceUnavailable": "The film service is currently unavailable.",
@@ -565,7 +576,8 @@
     "wallpaperHint": "Pick a still from a film you rated. Only you see this background.",
     "wallpaperNone": "None",
     "wallpaperEmpty": "No rated films with a still yet.",
-    "activeNow": "Active now"
+    "activeNow": "Active now",
+    "openVerdict": "Open taste verdict"
   },
   "moderation": {
     "more": "More",

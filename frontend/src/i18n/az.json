@@ -222,8 +222,13 @@
     "verdict": "Zövq verdikti",
     "mostInSync": "Ən çox razı",
     "upForDebate": "Mübahisəli",
-    "moreShared": "+{{count}} ortaq film daha",
-    "tier": { "soulmates": "Ruh əkizləri", "kindred": "Doğma zövqlər", "commonGround": "Ortaq dil", "different": "Fərqli zövqlər", "opposites": "Əks qütblər" },
+    "tier": {
+      "soulmates": "Ruh əkizləri",
+      "kindred": "Doğma zövqlər",
+      "commonGround": "Ortaq dil",
+      "different": "Fərqli zövqlər",
+      "opposites": "Əks qütblər"
+    },
     "favorites": "Ən sevdiyim 4 film",
     "favoritesEmptyMine": "Sevimli filmlərini seçməyi unutma — Ayarlarda.",
     "save": "Yadda saxla",
@@ -308,7 +313,13 @@
       "rated": "izlədi və qiymətləndirdi",
       "reviewed": "izlədi və rəy yazdı"
     },
-    "activityEmpty": "Hələ fəaliyyət yoxdur."
+    "activityEmpty": "Hələ fəaliyyət yoxdur.",
+    "allShared": "Bütün ortaq filmlər",
+    "sharedWith": "{{name}} ilə ortaq filmlər",
+    "sortTogether": "Birlikdə ən çox bəyənilən",
+    "sortAgree": "Ən çox razı",
+    "sortDebate": "Ən mübahisəli",
+    "you": "Sən"
   },
   "errors": {
     "serviceUnavailable": "Film xidməti hazırda əlçatan deyil.",
@@ -557,7 +568,8 @@
     "wallpaperHint": "Qiymətləndirdiyin filmlərin kadrlarından birini seç. Fonu yalnız sən görürsən.",
     "wallpaperNone": "Fonsuz",
     "wallpaperEmpty": "Kadrı olan qiymətləndirilmiş film yoxdur.",
-    "activeNow": "İndi aktivdir"
+    "activeNow": "İndi aktivdir",
+    "openVerdict": "Zövq verdiktini aç"
   },
   "moderation": {
     "more": "Daha çox",

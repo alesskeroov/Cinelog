@@ -28,6 +28,14 @@ public sealed class UsersController(UserService users, ModerationService moderat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<ProfileDto> Get(string userName, CancellationToken ct) => users.GetProfileAsync(userName, ct);
 
+    /// <summary>Daxil olmuş istifadəçi ilə bu istifadəçinin bütün ortaq filmləri (ikisinin də qiyməti ilə).</summary>
+    [HttpGet("shared")]
+    [Authorize]
+    [ProducesResponseType<IReadOnlyList<SharedTitleDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<IReadOnlyList<SharedTitleDto>> Shared(string userName, CancellationToken ct) =>
+        users.GetSharedTitlesAsync(userName, ct);
+
     /// <summary>"İzləyəcəyəm" siyahısı (açıq), son əlavə olunanlar yuxarıda, 30-luq səhifələr.</summary>
     [HttpGet("watchlist")]
     [AllowAnonymous]

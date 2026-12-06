@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from './client'
-import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, DiaryPage, FeedPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto, UserStatsDto } from './types'
+import type { AvatarDto, BlockedUserDto, ChangePasswordRequest, SharedTitleDto, DiaryPage, FeedPage, FollowPage, ProfileDto, RatedTitlePage, UpdateAppearanceRequest, UpdateProfileRequest, UserReviewPage, UserSearchResultDto, UserStatsDto } from './types'
 
 export const profileKey = (userName: string) => ['profile', userName.toLowerCase()] as const
 
@@ -206,5 +206,15 @@ export function useResolveUserName(userName: string, enabled: boolean) {
     queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/resolve`, { signal }),
     enabled,
     retry: false,
+  })
+}
+
+/** Daxil olmuş istifadəçi ilə bu adamın bütün ortaq filmləri (ikisinin də qiyməti ilə). Yalnız lazım olanda yüklənir. */
+export function useSharedTitles(userName: string, enabled = true) {
+  return useQuery<SharedTitleDto[], ApiError>({
+    queryKey: [...profileKey(userName), 'shared'],
+    queryFn: ({ signal }) => apiFetch(`/api/users/${encodeURIComponent(userName)}/shared`, { signal }),
+    enabled,
+    staleTime: 5 * 60_000,
   })
 }
