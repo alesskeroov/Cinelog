@@ -173,7 +173,7 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
               {!p.isMe && status === 'authenticated' && p.isFollowing !== null && (
                 <>
                   <FollowButton userName={p.userName} following={p.isFollowing} />
-                  {p.canMessage && <MessageButton userName={p.userName} displayName={p.displayName} conversationId={p.conversationId ?? null} />}
+                  {p.canMessage && <MessageButton userName={p.userName} conversationId={p.conversationId ?? null} />}
                   <UserActionsMenu userName={p.userName} displayName={p.displayName} />
                 </>
               )}

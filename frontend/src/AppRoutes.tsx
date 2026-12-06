@@ -60,6 +60,7 @@ export function AppRoutes() {
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="messages/new/:userName" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
         <Route path="u/:userName" element={<ProfilePage />}>
