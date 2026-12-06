@@ -11,6 +11,7 @@ import { MessageButton } from '@/components/MessageButton'
 import { UserActionsMenu } from '@/components/UserActionsMenu'
 import { Button } from '@/components/ui/button'
 import { ProfileBanner } from '@/components/ProfileBanner'
+import { SlidingTabs } from '@/components/SlidingTabs'
 import { accentColor, showsAccent } from '@/lib/accent'
 import { cn } from '@/lib/utils'
 
@@ -94,26 +95,14 @@ type Tab = { path: string; key: string; end?: boolean; also?: string[]; count?: 
 const SEGMENT_KEYS = ['overview', 'diary', 'lists', 'watchlist']
 
 /** Telefon: Letterboxd kimi yuxarıda seqment idarəsi (Profil · Gündəlik · Siyahılar · İzləyəcəyəm). */
+/** Ana səhifənin tabları ilə eyni: kiçik, seçili fon tablar arasında yumşaq sürüşür. */
 function MobileSegments({ base, tabs, section }: { base: string; tabs: Tab[]; section: string }) {
-  return (
-    <div className="-mt-1 flex rounded-lg bg-card p-0.5 ring-1 ring-border md:hidden">
-      {tabs.map(tab => {
-        const active = tab.path === section
-        return (
-          <Link key={tab.key} to={base + tab.path} aria-current={active ? 'page' : undefined}
-            className={cn('flex min-h-9 flex-1 items-center justify-center truncate rounded-md px-1 text-[13px] font-semibold transition-colors',
-              active ? 'bg-accent text-foreground shadow-sm' : 'text-muted-foreground')}>
-            <SegmentLabel k={tab.key} />
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
-
-function SegmentLabel({ k }: { k: string }) {
   const { t } = useTranslation()
-  return <>{t(`profile.tabs.${k}`)}</>
+  return (
+    <SlidingTabs label={t('profile.sections')} className="-mt-1 md:hidden"
+      active={tabs.findIndex(tab => tab.path === section)}
+      tabs={tabs.map(tab => ({ to: base + tab.path, label: t(`profile.tabs.${tab.key}`) }))} />
+  )
 }
 
 /** Telefon: profilin altında bölmələr sətir-sətir (Letterboxd mobil tətbiqi kimi) — üfüqi tab zolağı əvəzinə. */
