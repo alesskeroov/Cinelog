@@ -17,6 +17,7 @@ public sealed class AdminController(AdminService admin) : ControllerBase
         admin.ListReportsAsync(status, page, ct);
 
     [HttpGet("reports/{id:guid}")]
+    [ProducesResponseType<AdminReportDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<AdminReportDetailDto> Report(Guid id, CancellationToken ct) => admin.GetReportAsync(id, ct);
 
@@ -34,6 +35,7 @@ public sealed class AdminController(AdminService admin) : ControllerBase
     public Task<IReadOnlyList<AdminUserRowDto>> Users([FromQuery] string? q, CancellationToken ct) => admin.SearchUsersAsync(q, ct);
 
     [HttpGet("users/{userName}")]
+    [ProducesResponseType<AdminUserDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<AdminUserDetailDto> UserDetail(string userName, CancellationToken ct) => admin.GetUserAsync(userName, ct);
 
