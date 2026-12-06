@@ -37,7 +37,8 @@
     "notifications": "Bildirişlər",
     "tonight": "Bu gün nə izləyim?",
     "tonightShort": "Çarx",
-    "more": "Menyu"
+    "more": "Menyu",
+    "sections": "Bölmələr"
   },
   "tonight": {
     "title": "Bu gün nə izləyim?",
@@ -839,7 +840,9 @@
       "link": "Siyahının linki",
       "copy": "Linki kopyala",
       "youWatched": "İzləmisən",
-      "watchedOf": "{{total}} filmdən {{watched}}"
+      "watchedOf": "{{total}} filmdən {{watched}}",
+      "likeShort": "Bəyən?",
+      "readMore": "Təsvirin hamısını göstər"
     },
     "editor": {
       "newTitle": "Yeni siyahı",

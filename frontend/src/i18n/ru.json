@@ -40,7 +40,8 @@
     "notifications": "Уведомления",
     "tonight": "Что посмотреть сегодня?",
     "tonightShort": "Рулетка",
-    "more": "Меню"
+    "more": "Меню",
+    "sections": "Разделы"
   },
   "tonight": {
     "title": "Что посмотреть сегодня?",
@@ -881,7 +882,9 @@
       "link": "Ссылка на список",
       "copy": "Скопировать ссылку",
       "youWatched": "Ты посмотрел(а)",
-      "watchedOf": "{{watched}} из {{total}}"
+      "watchedOf": "{{watched}} из {{total}}",
+      "likeShort": "Нравится?",
+      "readMore": "Показать описание полностью"
     },
     "editor": {
       "newTitle": "Новый список",

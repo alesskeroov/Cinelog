@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Copy, Eye, Heart, LayoutGrid, List as ListIcon, Lock, Pencil, Trash2 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
@@ -121,7 +121,8 @@ export function ListPage() {
         </div>
 
         <h1 className="mt-5 text-2xl font-bold break-words sm:text-3xl">{l.name}</h1>
-        {l.description && <p className="mt-3 font-serif text-lg whitespace-pre-line text-muted-foreground">{l.description}</p>}
+        {l.description && <Description text={l.description} />}
+        <StatusBar list={l} watched={watched} showWatched={!!user && l.items.length > 0} />
         {remove.isError && <p role="alert" className="mt-3 text-sm text-destructive">{errorMessage(remove.error, t)}</p>}
 
         <div className="mt-8">
@@ -166,7 +167,7 @@ export function ListPage() {
 
       <aside className="flex flex-col gap-4 lg:pt-1">
         <div className="overflow-hidden rounded-md bg-muted/70 text-sm text-muted-foreground [&>*+*]:border-t [&>*+*]:border-background/60">
-          {l.isPublic && <LikeRow list={l} />}
+          {l.isPublic && <LikeRow list={l} className="max-lg:hidden" />}
           {l.isPublic && <ShareRow />}
           {l.isMine && (
             <>
@@ -181,7 +182,7 @@ export function ListPage() {
           )}
         </div>
 
-        {user && l.items.length > 0 && <WatchedBox watched={watched} total={l.items.length} />}
+        {user && l.items.length > 0 && <div className="max-lg:hidden"><WatchedBox watched={watched} total={l.items.length} /></div>}
       </aside>
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm}
@@ -208,14 +209,82 @@ function FilterSelect({ label, prefix, icon, value, onChange, compact, children 
   )
 }
 
-/** "Bu siyahını bəyən?" / "Bəyəndin" + say. Öz siyahın: yalnız say. Qonaq: girişə. */
-function LikeRow({ list }: { list: ListDetailsDto }) {
+/** Təsvir: ilk 3 sətir solğun sonluqla; uzundursa klikdə tam açılır (Letterboxd kimi). */
+function Description({ text }: { text: string }) {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const location = useLocation()
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [open, setOpen] = useState(false)
+  const [long, setLong] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || open) return
+    const check = () => setLong(el.scrollHeight > el.clientHeight + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [text, open])
+  const folded = !open && long
+  return (
+    <div className="mt-3">
+      <p ref={ref} onClick={folded ? () => setOpen(true) : undefined}
+        className={cn('font-serif text-lg whitespace-pre-line text-muted-foreground', !open && 'line-clamp-3',
+          folded && 'cursor-pointer [mask-image:linear-gradient(to_bottom,black_55%,transparent)]')}>
+        {text}
+      </p>
+      {folded && <button type="button" onClick={() => setOpen(true)} className="sr-only">{t('lists.page.readMore')}</button>}
+    </div>
+  )
+}
+
+/** Bəyən düyməsinin vəziyyəti: gözləyən klikdə dərhal göstərilir. */
+function useListLike(list: ListDetailsDto) {
   const toggle = useToggleLike('lists', list.id)
   const liked = toggle.isPending ? toggle.variables : list.likedByMe
   const count = toggle.isPending ? list.likeCount + (toggle.variables === list.likedByMe ? 0 : toggle.variables ? 1 : -1) : list.likeCount
+  return { toggle, liked, count }
+}
+
+/** Telefon: təsvirin altında solda "Bəyən?", sağda göz + izləmə faizi. Geniş ekranda bunlar sağ sütundadır. */
+function StatusBar({ list, watched, showWatched }: { list: ListDetailsDto; watched: number; showWatched: boolean }) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const location = useLocation()
+  const { toggle, liked, count } = useListLike(list)
+  if (!list.isPublic && !showWatched) return null
+  const pct = Math.round((watched / Math.max(1, list.items.length)) * 100)
+  const heart = (
+    <>
+      <Heart className={cn('size-6', liked ? 'fill-orange-400 text-orange-400' : 'text-muted-foreground')} strokeWidth={1.5} aria-hidden />
+      <span className="text-sm tracking-[0.12em] uppercase">
+        {list.isMine ? t('likes.count', { count }) : liked ? t('lists.page.liked') : t('lists.page.likeShort')}
+      </span>
+    </>
+  )
+  const likeCls = 'flex min-h-11 items-center gap-2.5 text-muted-foreground'
+  return (
+    <div className="mt-4 flex items-center justify-between gap-4 lg:hidden">
+      {!list.isPublic ? <span />
+        : list.isMine ? <div className={likeCls}>{heart}</div>
+        : !user ? <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className={likeCls}>{heart}</Link>
+        : <button type="button" aria-pressed={liked} disabled={toggle.isPending} onClick={() => toggle.mutate(!liked)} className={likeCls}>{heart}</button>}
+      {showWatched && (
+        <span className="flex items-center gap-2 text-sky-500" title={t('lists.page.watchedOf', { watched, total: list.items.length })}
+          aria-label={`${t('lists.page.youWatched')} ${pct}%`}>
+          <Eye className="size-6" aria-hidden />
+          <span className="text-base tabular-nums">{pct}%</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** "Bu siyahını bəyən?" / "Bəyəndin" + say. Öz siyahın: yalnız say. Qonaq: girişə. */
+function LikeRow({ list, className }: { list: ListDetailsDto; className?: string }) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const location = useLocation()
+  const { toggle, liked, count } = useListLike(list)
   const inner = (
     <>
       <Heart className={cn('size-4', liked ? 'fill-orange-400 text-orange-400' : 'fill-current')} aria-hidden />
@@ -223,7 +292,7 @@ function LikeRow({ list }: { list: ListDetailsDto }) {
       <span className="text-muted-foreground">{t('likes.count', { count })}</span>
     </>
   )
-  const cls = 'flex min-h-12 w-full items-center justify-center gap-2 px-3'
+  const cls = cn('flex min-h-12 w-full items-center justify-center gap-2 px-3', className)
   if (list.isMine) return <div className={cls}>{inner}</div>
   if (!user) return <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className={cn(cls, 'hover:bg-muted')}>{inner}</Link>
   return (

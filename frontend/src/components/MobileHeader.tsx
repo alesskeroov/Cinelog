@@ -1,7 +1,7 @@
-import { Bell, ListVideo, LogIn, LogOut, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
+import { Bell, LogIn, LogOut, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
 import {
@@ -12,11 +12,15 @@ import { currentLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { LanguageFlag } from './LanguageFlag'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { HOME_SECTION, isHomeSection } from './navItems'
 import { Logo } from './Logo'
 
 const iconBtn = 'relative grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground active:bg-card aria-[current=page]:text-foreground'
 
-/** Telefon (<768px): yuxarıda yapışqan başlıq — loqo, axtarış, bildirişlər və "daha çox" menyusu. */
+/**
+ * Telefon (<768px): yuxarıda yapışqan başlıq — loqo, axtarış, bildirişlər və "daha çox" menyusu.
+ * Ana bölmədə (lent, rəylər, siyahılar) altında Letterboxd kimi tablar görünür.
+ */
 export function MobileHeader() {
   const { t } = useTranslation()
   const { status } = useAuth()
@@ -43,7 +47,30 @@ export function MobileHeader() {
           )}
         </div>
       </div>
+      <SectionTabs />
     </header>
+  )
+}
+
+function SectionTabs() {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  if (!isHomeSection(pathname)) return null
+
+  return (
+    <nav aria-label={t('nav.sections')} className="px-3 pb-2.5">
+      <div className="flex rounded-xl bg-card p-1 ring-1 ring-border">
+        {HOME_SECTION.map(({ to, labelKey }) => (
+          <NavLink key={to} to={to} end
+            className={({ isActive }) => cn(
+              'flex min-h-9 flex-1 items-center justify-center rounded-lg text-[15px] font-semibold transition-colors',
+              isActive ? 'bg-accent text-foreground shadow-sm' : 'text-muted-foreground active:text-foreground',
+            )}>
+            {t(labelKey)}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
   )
 }
 
@@ -63,7 +90,7 @@ function MobileBell() {
 
 const row = 'min-h-11 gap-3 rounded-lg px-3 text-[15px]'
 
-/** Alt menyuya sığmayanlar: siyahılar, ayarlar, dil, tema, çıxış. */
+/** Hesab işləri: ayarlar, dil, tema, çıxış. (Siyahılar yuxarıdakı tablardadır.) */
 function MoreMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -81,7 +108,6 @@ function MoreMenu() {
         <Menu className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-xl p-1.5">
-        <Item icon={<ListVideo />} onSelect={() => navigate('/lists')}>{t('nav.lists')}</Item>
         <Item icon={<Settings />} onSelect={() => navigate('/settings')}>{t('userMenu.settings')}</Item>
         <Item icon={theme === 'dark' ? <Sun /> : <Moon />}
           onSelect={e => { e.preventDefault(); setTheme(theme === 'dark' ? 'light' : 'dark') }}>

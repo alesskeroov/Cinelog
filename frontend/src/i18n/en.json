@@ -38,7 +38,8 @@
     "notifications": "Notifications",
     "tonight": "What to watch tonight?",
     "tonightShort": "Tonight",
-    "more": "Menu"
+    "more": "Menu",
+    "sections": "Sections"
   },
   "tonight": {
     "title": "What to watch tonight?",
@@ -853,7 +854,9 @@
       "link": "List link",
       "copy": "Copy link",
       "youWatched": "You've watched",
-      "watchedOf": "{{watched}} of {{total}}"
+      "watchedOf": "{{watched}} of {{total}}",
+      "likeShort": "Like?",
+      "readMore": "Show the full description"
     },
     "editor": {
       "newTitle": "New list",

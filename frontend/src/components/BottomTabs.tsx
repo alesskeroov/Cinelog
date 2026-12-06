@@ -1,21 +1,23 @@
 import { Compass, Dices, Home, MessageCircle, User, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
 import { cn } from '@/lib/utils'
-import { badgeCount, type NavItem } from './navItems'
+import { badgeCount, isHomeSection, type NavItem } from './navItems'
 
 type Tab = { to: string; labelKey: string; icon: LucideIcon; end?: boolean; badge?: NavItem['badge']; center?: boolean }
 
 /**
  * Telefon (<768px): ekranın altında 5 tab. Letterboxd kimi yalnız ikonlar; ortada yaşıl dairəvi "Çarx" — tətbiqin əsas əyləncəli hissəsi.
- * Axtarış, bildirişlər və siyahılar yuxarı başlıqdadır (MobileHeader).
+ * Axtarış və bildirişlər yuxarı başlıqdadır; rəylər və siyahılar "Lent" bölməsinin yuxarı tablarındadır (MobileHeader).
  */
 export function BottomTabs() {
   const { t } = useTranslation()
   const counts = useCounts()
   const { user } = useAuth()
+  const { pathname } = useLocation()
+  const inHome = isHomeSection(pathname)
 
   const tabs: Tab[] = [
     { to: '/', labelKey: 'nav.home', icon: Home, end: true },
@@ -43,9 +45,9 @@ export function BottomTabs() {
             <NavLink key={to} to={to} end={end} aria-label={count > 0 ? `${t(labelKey)} ${count}` : t(labelKey)} title={t(labelKey)}
               className={({ isActive }) => cn(
               'relative flex flex-1 items-center justify-center text-muted-foreground transition-colors active:text-foreground',
-              isActive && 'text-foreground',
+              (isActive || (to === '/' && inHome)) && 'text-foreground',
             )}>
-              {({ isActive }) => (
+              {({ isActive: exact }) => { const isActive = exact || (to === '/' && inHome); return (
                 <>
                   <span className="relative">
                     <Icon className={cn('size-6', isActive && 'text-brand')} strokeWidth={isActive ? 2.3 : 1.7} />
@@ -54,7 +56,7 @@ export function BottomTabs() {
                     )}
                   </span>
                 </>
-              )}
+              ) }}
             </NavLink>
           )
         })}

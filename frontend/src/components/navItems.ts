@@ -29,3 +29,12 @@ export function badgeCount(badge: NavItem['badge'], counts: CountsDto | undefine
   if (!counts || !badge) return 0
   return badge === 'messages' ? counts.pendingRequests + counts.unreadMessages : counts.unreadNotifications
 }
+
+/** Ana bölmənin tabları (Letterboxd-un "Films | Reviews | Lists" kimi). Alt menyudakı "Lent" ikonu bu üç səhifənin hamısında seçili qalır. */
+export const HOME_SECTION = [
+  { to: '/', labelKey: 'nav.home' },
+  { to: '/reviews', labelKey: 'nav.reviews' },
+  { to: '/lists', labelKey: 'nav.lists' },
+] as const
+
+export const isHomeSection = (pathname: string) => HOME_SECTION.some(s => s.to === (pathname.replace(/\/+$/, '') || '/'))
