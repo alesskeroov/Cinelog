@@ -229,16 +229,16 @@ public sealed class ListsTests(CinelogApiFactory api)
     }
 
     [Fact]
-    public async Task Summary_has_count_and_first_four_posters()
+    public async Task Summary_has_count_and_first_six_posters()
     {
         var a = await api.NewUserAsync();
-        var t = await api.NewTitlesAsync(6);
+        var t = await api.NewTitlesAsync(8);
         var list = await CreateAsync(a, "Top", t);
 
         var summary = (await UserListsAsync(a.Client, a.UserName)).Items.Single(l => l.Id == list.Id);
 
-        Assert.Equal(6, summary.FilmCount);
-        var expected = list.Items.Select(i => i.Title.PosterPath).OfType<string>().Take(4).ToList();
+        Assert.Equal(8, summary.FilmCount);
+        var expected = list.Items.Select(i => i.Title.PosterPath).OfType<string>().Take(6).ToList();
         Assert.Equal(expected, summary.PreviewPosters);
     }
 

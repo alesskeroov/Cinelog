@@ -147,7 +147,7 @@ public sealed class ListService(
     private const string UserNotFound = "İstifadəçi tapılmadı.";
     private const int PageSize = 30;
     private const int DescriptionPreviewLength = 200;
-    private const int PreviewPosterCount = 4;
+    private const int PreviewPosterCount = 6;
 
     private async Task<PagedResult<ListSummaryDto>> PageAsync(IQueryable<UserList> ordered, int page, CancellationToken ct)
     {

@@ -6,7 +6,7 @@ import { useBrowseLists } from '@/api/lists'
 import { errorMessage } from '@/api/problem'
 import { useAuth } from '@/auth/useAuth'
 import { ErrorState } from '@/components/ErrorState'
-import { ListCard } from '@/components/ListCard'
+import { ListCard, ListRow } from '@/components/ListCard'
 import { Segmented } from '@/components/Segmented'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/Pagination'
@@ -37,7 +37,12 @@ export function ListsPage() {
       {lists.isError && <ErrorState message={errorMessage(lists.error, t)} />}
       {lists.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t('lists.empty')}</p>}
 
-      <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Telefonda Letterboxd kimi yığcam sətirlər, böyük ekranda kart şəbəkəsi */}
+      <div className="-mt-3 flex flex-col divide-y divide-border md:hidden">
+        {items.map(l => <ListRow key={l.id} list={l} />)}
+      </div>
+
+      <div className="hidden grid-cols-2 gap-x-5 gap-y-7 md:grid lg:grid-cols-3">
         {items.map(l => <ListCard key={l.id} list={l} />)}
       </div>
 

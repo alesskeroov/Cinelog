@@ -56,15 +56,21 @@ function SectionTabs() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   if (!isHomeSection(pathname)) return null
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const active = Math.max(0, HOME_SECTION.findIndex(s => s.to === path))
 
+  // Letterboxd kimi kiçik seqment: seçili fon ("pill") tablar arasında yumşaq sürüşür.
   return (
-    <nav aria-label={t('nav.sections')} className="px-3 pb-2.5">
-      <div className="flex rounded-xl bg-card p-1 ring-1 ring-border">
+    <nav aria-label={t('nav.sections')} className="px-3 pb-2">
+      <div className="relative flex h-8 rounded-[9px] bg-card p-0.5">
+        <span aria-hidden
+          className="absolute inset-y-0.5 left-0.5 rounded-[7px] bg-accent shadow-sm transition-transform duration-300 ease-[cubic-bezier(.3,.7,.2,1)] motion-reduce:transition-none"
+          style={{ width: `calc((100% - 4px) / ${HOME_SECTION.length})`, transform: `translateX(${active * 100}%)` }} />
         {HOME_SECTION.map(({ to, labelKey }) => (
           <NavLink key={to} to={to} end
             className={({ isActive }) => cn(
-              'flex min-h-9 flex-1 items-center justify-center rounded-lg text-[15px] font-semibold transition-colors',
-              isActive ? 'bg-accent text-foreground shadow-sm' : 'text-muted-foreground active:text-foreground',
+              'relative z-10 flex flex-1 items-center justify-center text-[13px] font-semibold tracking-tight transition-colors duration-300',
+              isActive ? 'text-foreground' : 'text-muted-foreground active:text-foreground',
             )}>
             {t(labelKey)}
           </NavLink>
