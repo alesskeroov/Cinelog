@@ -111,6 +111,39 @@ public sealed class User : Entity
 
     public void PromoteToAdmin() => Role = UserRole.Admin;
 
+    /// <summary>Admin banı: dolu olanda istifadəçi daxil ola bilmir (yazdıqları görünməyə davam edir).</summary>
+    public DateTime? BannedAt { get; private set; }
+    /// <summary>Banın bitmə anı. Boş və <see cref="BannedAt"/> dolu = daimi ban.</summary>
+    public DateTime? BannedUntil { get; private set; }
+    public string? BanReason { get; private set; }
+    public Guid? BannedById { get; private set; }
+
+    public const int BanReasonMaxLength = 500;
+
+    public bool IsBanned(DateTime now) => BannedAt != null && (BannedUntil == null || BannedUntil > now);
+
+    /// <summary>Banlayır. Təkrar çağırış köhnə banın üzərinə yazır (müddəti dəyişmək üçün).</summary>
+    public void Ban(Guid adminId, string reason, DateTime? until, DateTime now)
+    {
+        reason = reason?.Trim() ?? "";
+        if (reason.Length == 0) throw new DomainException("Ban səbəbi yazılmalıdır.");
+        if (reason.Length > BanReasonMaxLength) throw new DomainException($"Ban səbəbi {BanReasonMaxLength} simvoldan uzun ola bilməz.");
+        if (until is not null && until <= now) throw new DomainException("Banın bitmə vaxtı gələcəkdə olmalıdır.");
+
+        BannedAt = now;
+        BannedUntil = until;
+        BanReason = reason;
+        BannedById = adminId;
+    }
+
+    public void Unban()
+    {
+        BannedAt = null;
+        BannedUntil = null;
+        BanReason = null;
+        BannedById = null;
+    }
+
     public void SetDiscoverable(bool value) => IsDiscoverable = value;
 
     /// <summary>Banner filmi və profil rəngi. Filmin istifadəçiyə aid olmasını Application qatı yoxlayır.</summary>

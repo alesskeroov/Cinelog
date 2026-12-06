@@ -68,6 +68,9 @@ internal sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Reason).HasConversion<string>().HasMaxLength(20);
         builder.Property(r => r.Note).HasMaxLength(Report.NoteMaxLength);
+        builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(r => r.AdminNote).HasMaxLength(Report.AdminNoteMaxLength);
+        builder.HasIndex(r => new { r.Status, r.CreatedAt });
         builder.HasOne<User>().WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>().WithMany().HasForeignKey(r => r.ReportedUserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Conversation>().WithMany().HasForeignKey(r => r.ConversationId).OnDelete(DeleteBehavior.SetNull);
