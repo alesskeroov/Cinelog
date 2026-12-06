@@ -3,6 +3,7 @@ using Cinelog.Application.Abstractions;
 using Cinelog.Application.Common.Exceptions;
 using Cinelog.Domain.Common;
 using Cinelog.Domain.Entities;
+using Cinelog.Domain.Enums;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -28,6 +29,7 @@ public sealed class AuthService(
     private const string InvalidSession = "Sessiya etibarsızdır. Yenidən daxil olun.";
     private const string InvalidLink = "Link etibarsızdır və ya vaxtı keçib.";
     private const string EmailNotConfirmed = "Email hələ təsdiqlənməyib. Poçt qutundakı linkə klikləyin.";
+    private const string AccountBanned = "Hesabınız bloklanıb.";
 
     private static readonly TimeSpan ConfirmationLifetime = TimeSpan.FromHours(24);
     private static readonly TimeSpan ResetLifetime = TimeSpan.FromHours(1);
@@ -87,6 +89,9 @@ public sealed class AuthService(
         if (RequireConfirmedEmail && !user.IsEmailConfirmed)
             throw new EmailNotConfirmedException(EmailNotConfirmed);
 
+        // Parol düz olandan SONRA: ban səbəbi yalnız parolu bilənə açılır
+        EnsureNotBanned(user);
+
         if (needsRehash)
             user.ChangePasswordHash(passwordHasher.Hash(user, request.Password));
 
@@ -113,6 +118,7 @@ public sealed class AuthService(
     public async Task<AuthResult> ConfirmEmailAsync(TokenRequest request, CancellationToken ct)
     {
         var stored = await FindUsableTokenAsync(request.Token, UserTokenPurpose.EmailConfirmation, ct);
+        EnsureNotBanned(stored.User);
         stored.MarkUsed(Now);
         stored.User.ConfirmEmail(Now);
         var result = IssueTokens(stored.User, persistent: true);
@@ -188,6 +194,7 @@ public sealed class AuthService(
             db.Users.Add(user);
             isNew = true;
         }
+        else EnsureNotBanned(user);
 
         user.LinkGoogle(identity.Subject);
         user.ConfirmEmail(Now);   // Google emailin sahibini artıq yoxlayıb
@@ -224,6 +231,12 @@ public sealed class AuthService(
         }
 
         stored.Revoke(Now);
+        // Ban anında token-lər ləğv olunur; bu, ehtiyat yoxlamadır (adi 401, səbəb girişdə görünür)
+        if (stored.User.IsBanned(Now))
+        {
+            await db.SaveChangesAsync(ct);
+            throw new UnauthorizedException(InvalidSession);
+        }
         var result = IssueTokens(stored.User, stored.IsPersistent);
         await db.SaveChangesAsync(ct);
         return result;
@@ -248,8 +261,28 @@ public sealed class AuthService(
         return UserDto.From(user);
     }
 
+    private void EnsureNotBanned(User user)
+    {
+        if (user.IsBanned(Now))
+            throw new AccountBannedException(AccountBanned, user.BanReason!, user.BannedUntil);
+    }
+
+    /// <summary>
+    /// Auth:AdminEmails siyahısındakı, e-poçtu TƏSDİQLƏNMİŞ hesabı admin edir. Təsdiq şərti RequireConfirmedEmail=false
+    /// olanda da qalır: əks halda yad biri sahibin e-poçtu ilə qeydiyyatdan keçib admin ola bilərdi.
+    /// </summary>
+    private void PromoteIfConfiguredAdmin(User user)
+    {
+        if (user.Role == UserRole.Admin || !user.IsEmailConfirmed || string.IsNullOrWhiteSpace(options.Value.AdminEmails)) return;
+        var isListed = options.Value.AdminEmails
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(e => string.Equals(e, user.Email, StringComparison.OrdinalIgnoreCase));
+        if (isListed) user.PromoteToAdmin();
+    }
+
     private AuthResult IssueTokens(User user, bool persistent)
     {
+        PromoteIfConfiguredAdmin(user);   // yeni JWT Admin rolunu daşısın
         var access = tokenService.CreateAccessToken(user);
         var refreshPlain = tokenService.GenerateRefreshToken();
         var lifetime = persistent ? tokenService.RefreshTokenLifetime : SessionOnlyLifetime;

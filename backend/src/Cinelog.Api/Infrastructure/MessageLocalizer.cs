@@ -24,6 +24,7 @@ public static class MessageLocalizer
         ("Daxil olmaq lazımdır.", "You need to sign in.", "Нужно войти в аккаунт."),
 
         // Auth
+        ("Hesabınız bloklanıb.", "Your account has been suspended.", "Ваш аккаунт заблокирован."),
         ("Email/istifadəçi adı və ya parol səhvdir.", "Wrong email/username or password.", "Неверный email/имя пользователя или пароль."),
         ("Sessiya etibarsızdır. Yenidən daxil olun.", "Session is invalid. Please sign in again.", "Сессия недействительна. Войдите снова."),
         ("Bu istifadəçi adı artıq tutulub.", "This username is already taken.", "Это имя пользователя уже занято."),
