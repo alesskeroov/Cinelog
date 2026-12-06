@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { ListEditorRow, ListEditorTile, type DragHandlers, type EditorRow } from '@/components/lists/ListEditorRow'
 import { TitlePicker } from '@/components/lists/TitlePicker'
 import { Button } from '@/components/ui/button'
+import { useTouchReorder } from '@/hooks/useTouchReorder'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -144,9 +145,16 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
   // Sürüklə-burax: hansı sətir tutulub, hansının üstündəyik
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState<number | null>(null)
+  // Telefonda HTML5 drag işləmir — barmaqla sürükləmə ayrıca
+  const touch = useTouchReorder({ group: 'list-editor', onMove: (from, to) => move(from, to) })
+  const lifted = dragFrom ?? touch.from
+  const target = dragFrom !== null ? dragOver : touch.over
   const dragFor = (i: number): DragHandlers => ({
-    dragging: dragFrom === i,
-    over: dragOver === i && dragFrom !== null && dragFrom !== i,
+    dragging: lifted === i,
+    over: target === i && lifted !== null && lifted !== i,
+    touchSlot: touch.slot(i),
+    touchHandle: touch.bind(i, { handle: true }),
+    touchItem: touch.bind(i),
     onDragStart: e => { e.dataTransfer.effectAllowed = 'move'; setDragFrom(i) },
     onDragOver: e => { if (dragFrom === null) return; e.preventDefault(); if (dragOver !== i) setDragOver(i) },
     onDrop: e => { e.preventDefault(); if (dragFrom !== null && dragFrom !== i) move(dragFrom, i); setDragFrom(null); setDragOver(null) },

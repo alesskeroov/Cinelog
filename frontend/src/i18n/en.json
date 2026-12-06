@@ -597,7 +597,7 @@
       "Other": "Other"
     },
     "favorites": "Favorite films",
-    "favoritesHint": "Click a poster or an empty slot to change it. Drag posters to reorder.",
+    "favoritesHint": "Click a poster or an empty slot to change it. Drag posters to reorder (on a phone: press and hold, then drag).",
     "favoritesAdd": "Add a favorite film",
     "favoritesChange": "Change favorites",
     "favoritesRemove": "Remove from favorites",

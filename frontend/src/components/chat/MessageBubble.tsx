@@ -79,7 +79,7 @@ export function MessageBubble({ message: m, attachment, joinPrev = false, joinNe
         </DropdownMenu>
       )}
 
-      <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onContextMenu={e => canAct && e.preventDefault()}
+      <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onPointerCancel={endPress} onContextMenu={e => canAct && e.preventDefault()}
         className={cn('max-w-[78%] rounded-2xl px-3 py-1.5 text-sm leading-snug break-words select-text md:max-w-[62%]',
           m.isDeleted ? 'border border-dashed border-border bg-background/60 italic text-muted-foreground'
             // Qaranlıq temada parlaq yaşıl göz yorur — WhatsApp kimi tünd, sakit yaşıl

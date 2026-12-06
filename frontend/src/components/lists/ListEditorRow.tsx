@@ -8,6 +8,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Textarea } from '@/components/ui/textarea'
+import type { ReorderBind, ReorderSlot } from '@/hooks/useTouchReorder'
 import { cn } from '@/lib/utils'
 
 export type EditorRow = { title: TitleRefDto; note: string }
@@ -22,6 +23,10 @@ export type DragHandlers = {
   onDragOver: (e: DragEvent) => void
   onDrop: (e: DragEvent) => void
   onDragEnd: () => void
+  /** Telefon: buraxıla biləcək yer, tutacaq (dərhal qalxır), bütün element (basıb saxla) */
+  touchSlot: ReorderSlot
+  touchHandle: ReorderBind
+  touchItem: ReorderBind
 }
 
 type Props = {
@@ -39,9 +44,10 @@ export function ListEditorRow({ row, index, count, drag, onMove, onRemove, onNot
   const { t } = useTranslation()
   const [noteOpen, setNoteOpen] = useState(row.note !== '')
   return (
-    <li draggable onDragStart={drag.onDragStart} onDragOver={drag.onDragOver} onDrop={drag.onDrop} onDragEnd={drag.onDragEnd}
+    <li draggable onDragStart={drag.onDragStart} onDragOver={drag.onDragOver} onDrop={drag.onDrop} onDragEnd={drag.onDragEnd} {...drag.touchSlot}
       className={cn('flex border-b border-border last:border-b-0', drag.dragging && 'opacity-40', drag.over && 'bg-accent/40')}>
-      <span className="flex w-10 shrink-0 cursor-grab items-center justify-center border-r border-border bg-muted/30 text-muted-foreground active:cursor-grabbing"
+      <span {...drag.touchHandle}
+        className="flex w-10 shrink-0 cursor-grab touch-none items-center justify-center border-r border-border bg-muted/30 text-muted-foreground select-none active:cursor-grabbing"
         aria-hidden>
         <GripVertical className="size-4" />
       </span>
@@ -85,8 +91,9 @@ export function ListEditorTile({ row, index, count, drag, onMove, onRemove }: Om
   const { t } = useTranslation()
   return (
     <li draggable onDragStart={drag.onDragStart} onDragOver={drag.onDragOver} onDrop={drag.onDrop} onDragEnd={drag.onDragEnd}
+      {...drag.touchSlot} {...drag.touchItem}
       title={row.title.releaseYear ? `${row.title.name} (${row.title.releaseYear})` : row.title.name}
-      className={cn('flex w-28 cursor-grab flex-col gap-1 rounded-md bg-muted/40 p-1.5 active:cursor-grabbing',
+      className={cn('flex w-28 cursor-grab flex-col gap-1 rounded-md bg-muted/40 p-1.5 select-none active:cursor-grabbing [-webkit-touch-callout:none] [&_img]:pointer-events-none',
         drag.dragging && 'opacity-40', drag.over && 'ring-2 ring-brand')}>
       <Poster path={row.title.posterPath} name={row.title.name} className="w-full rounded ring-1 ring-border" />
       <DropdownMenu>
