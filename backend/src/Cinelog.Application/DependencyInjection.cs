@@ -1,3 +1,4 @@
+using Cinelog.Application.Features.Admin;
 using Cinelog.Application.Features.Notifications;
 using Cinelog.Application.Features.Watchlist;
 using Cinelog.Application.Features.Likes;
@@ -34,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<ConversationService>();
         services.AddScoped<ChatPresenceService>();
         services.AddScoped<ModerationService>();
+        services.AddScoped<AdminService>();
         services.AddScoped<FeedService>();
         services.AddScoped<ListService>();
         services.AddScoped<WatchlistService>();

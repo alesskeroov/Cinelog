@@ -181,7 +181,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<ChatHub>("/hubs/chat");
+// Token bitəndə bağlantı da bağlanır: banlanan şəxs ən çox 15 dəq real-time qalır
+app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
 app.MapHealthChecks("/health");
 
 // Production: frontend build-i (Dockerfile-da wwwroot-a kopyalanır) eyni ünvandan verilir.

@@ -47,6 +47,9 @@ internal sealed class SignalRChatNotifier(IHubContext<ChatHub> hub) : IChatNotif
     public Task CountsChangedAsync(Guid userId, CancellationToken ct) =>
         hub.Clients.User(userId.ToString()).SendAsync("countsChanged", ct);
 
+    public Task SessionEndedAsync(Guid userId, CancellationToken ct) =>
+        hub.Clients.User(userId.ToString()).SendAsync("sessionEnded", ct);
+
     public Task MessageUpdatedAsync(Guid recipientId, MessageDto message, CancellationToken ct) =>
         hub.Clients.User(recipientId.ToString()).SendAsync("messageUpdated", message, ct);
 
