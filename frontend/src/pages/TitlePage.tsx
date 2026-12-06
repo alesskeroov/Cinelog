@@ -67,7 +67,7 @@ export function TitlePage() {
         </header>
 
         <div className="flex flex-col gap-6 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-4">
-          <TitleActions titleId={data.id} logs={authenticated ? (myLogs.data ?? []) : null} onOpenLog={openLog} />
+          <TitleActions titleId={data.id} titleName={data.name} year={data.releaseYear} logs={authenticated ? (myLogs.data ?? []) : null} onOpenLog={openLog} />
           <TitleRatings stats={stats.data} imdbId={extra?.imdbId} imdb={extra?.imdb} />
         </div>
 

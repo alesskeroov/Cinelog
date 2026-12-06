@@ -432,7 +432,13 @@
       "reviewOrLog": "Review or log…",
       "unwatch": "Remove from watched",
       "unwatchTitle": "Remove from watched?",
-      "unwatchText": "Your rating, review and dates for this film will be deleted too. This can't be undone."
+      "unwatchText": "Your rating, review and dates for this film will be deleted too. This can't be undone.",
+      "sheetOpen": "Rate, log, review + more",
+      "youWatched": "You've watched this film",
+      "youReviewed": "You've reviewed this film",
+      "youRated": "You've rated this film",
+      "done": "Done",
+      "more": "More actions"
     }
   },
   "log": {

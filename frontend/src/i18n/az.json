@@ -426,7 +426,13 @@
       "reviewOrLog": "Rəy yaz və ya qeyd et…",
       "unwatch": "İzlədim işarəsini sil",
       "unwatchTitle": "İzlədim işarəsi silinsin?",
-      "unwatchText": "Bu filmə verdiyin qiymət, rəy və tarixlər də silinəcək. Geri qaytarmaq olmur."
+      "unwatchText": "Bu filmə verdiyin qiymət, rəy və tarixlər də silinəcək. Geri qaytarmaq olmur.",
+      "sheetOpen": "Qiymət ver, qeyd et, rəy yaz…",
+      "youWatched": "Bu filmi izləmisən",
+      "youReviewed": "Bu filmə rəy yazmısan",
+      "youRated": "Bu filmə qiymət vermisən",
+      "done": "Hazır",
+      "more": "Digər əməliyyatlar"
     }
   },
   "log": {
