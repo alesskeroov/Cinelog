@@ -4,6 +4,7 @@ import { useWatched } from '@/api/logs'
 import type { ProfileDto } from '@/api/types'
 import { useUserDiary, useUserRatings } from '@/api/users'
 import { useUserWatchlist } from '@/api/watchlist'
+import { TasteVerdict } from '@/components/match/TasteVerdict'
 import { Poster } from '@/components/Poster'
 import { useProfileContext } from './profileContext'
 import { CalendarBadge, diaryDate, HeadingLink, PosterTile, SectionHeading } from './ui'
@@ -25,47 +26,11 @@ export function ProfileOverview() {
         <RecentSection profile={profile} />
       </div>
       <aside className="flex min-w-0 flex-col gap-10">
-        {profile.match && <MatchSection profile={profile} />}
+        {profile.match && <TasteVerdict match={profile.match} userName={profile.userName} otherName={profile.displayName} />}
         <WatchlistPreview profile={profile} />
         <DiaryPreview profile={profile} />
       </aside>
     </div>
-  )
-}
-
-function MatchSection({ profile }: { profile: ProfileDto }) {
-  const { t } = useTranslation()
-  const match = profile.match!
-  return (
-    <section className="rounded-2xl border border-border bg-card p-5">
-      {match.percent !== null ? (
-        <div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-semibold text-brand tabular-nums">{match.percent}%</span>
-            <span className="text-muted-foreground">{t('profile.matchLabel')}</span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">{t('profile.sharedCount', { count: match.sharedCount })}</p>
-        </div>
-      ) : (
-        <div>
-          <p className="font-medium">{t('profile.fewShared', { count: match.sharedCount })}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t('profile.fewSharedHint')}</p>
-        </div>
-      )}
-      {match.shared.length > 0 && (
-        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-3">
-          {match.shared.map(s => (
-            <Link key={s.title.id} to={`/titles/${s.title.id}`} className="flex flex-col gap-1">
-              <Poster path={s.title.posterPath} name={s.title.name} />
-              <span className="line-clamp-1 text-xs font-medium">{s.title.name}</span>
-              <span className="text-[11px] text-muted-foreground">
-                {t('profile.sharedRatings', { mine: s.myRating, name: profile.displayName, theirs: s.theirRating })}
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
-    </section>
   )
 }
 

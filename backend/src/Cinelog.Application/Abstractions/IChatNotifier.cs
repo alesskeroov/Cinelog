@@ -11,6 +11,9 @@ public interface IChatNotifier
     /// <summary>İstifadəçinin sayğacları (sorğular, oxunmamışlar) dəyişdi — yenidən soruşsun.</summary>
     Task CountsChangedAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>Admin istifadəçini banladı: onun açıq səhifələri çıxış etsin.</summary>
+    Task SessionEndedAsync(Guid userId, CancellationToken ct);
+
     /// <summary>Mesaj redaktə olundu və ya silindi (qəbul edənin baxışından).</summary>
     Task MessageUpdatedAsync(Guid recipientId, MessageDto message, CancellationToken ct);
 

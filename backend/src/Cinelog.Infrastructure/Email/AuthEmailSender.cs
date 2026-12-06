@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace Cinelog.Infrastructure.Email;
 
 /// <summary>
-/// Təsdiq və parol bərpası məktubları (az / en / ru — sorğunun dili). Brevo API və ya SMTP ilə göndərilir;
+/// Auth məktubları — təsdiq, parol bərpası, xoş gəldin, parol dəyişdi (az / en / ru — sorğunun dili). Brevo API və ya SMTP ilə göndərilir;
 /// heç biri qurulmayıbsa link loga yazılır. Göndərmə xətası istifadəçiyə qaytarılmır — yalnız loga
 /// (istifadəçi "yenidən göndər" ilə təkrar cəhd edə bilər).
 /// </summary>
@@ -26,19 +26,69 @@ internal sealed class AuthEmailSender(
     public Task SendEmailConfirmationAsync(User user, string token, CancellationToken ct)
     {
         var link = Link("verify-email", token);
-        var t = Texts.For(CultureInfo.CurrentUICulture).Confirm;
-        return SendAsync(user.Email, t.Subject, Html(user.UserName, t, link), link, ct);
+        var t = Texts;
+        return SendAsync(user.Email, t.Confirm.Subject, Render(t, ActionMail(t, t.Confirm, user.UserName, link)), link, ct);
     }
 
     public Task SendPasswordResetAsync(User user, string token, CancellationToken ct)
     {
         var link = Link("reset-password", token);
-        var t = Texts.For(CultureInfo.CurrentUICulture).Reset;
-        return SendAsync(user.Email, t.Subject, Html(user.UserName, t, link), link, ct);
+        var t = Texts;
+        return SendAsync(user.Email, t.Reset.Subject, Render(t, ActionMail(t, t.Reset, user.UserName, link)), link, ct);
     }
 
+    public Task SendWelcomeAsync(User user, CancellationToken ct)
+    {
+        var t = Texts;
+        var w = t.Welcome;
+        var home = HomeUrl;
+        var content = new EmailContent(
+            w.Preheader,
+            string.Format(CultureInfo.InvariantCulture, w.Heading, user.UserName),
+            [w.Body],
+            ButtonText: w.Button,
+            ButtonUrl: home,
+            Bullets: w.Bullets,
+            Note: w.Note);
+        return SendAsync(user.Email, w.Subject, Render(t, content), home, ct);
+    }
+
+    public Task SendPasswordChangedAsync(User user, DateTime changedAtUtc, CancellationToken ct)
+    {
+        var t = Texts;
+        var m = t.PasswordChanged;
+        var link = $"{HomeUrl}/forgot-password";
+        var when = changedAtUtc.ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture) + " (UTC)";
+        var content = new EmailContent(
+            m.Preheader,
+            m.Heading,
+            [string.Format(CultureInfo.InvariantCulture, t.Greeting, user.UserName), m.Body],
+            ButtonText: m.Button,
+            ButtonUrl: link,
+            Highlight: $"{t.WhenLabel}: {when}",
+            Note: m.Note);
+        return SendAsync(user.Email, m.Subject, Render(t, content), link, ct);
+    }
+
+    private static AuthEmailTexts Texts => AuthEmailTexts.For(CultureInfo.CurrentUICulture);
+
+    private string HomeUrl => _options.FrontendUrl.TrimEnd('/');
+
     private string Link(string path, string token) =>
-        $"{_options.FrontendUrl.TrimEnd('/')}/{path}?token={Uri.EscapeDataString(token)}";
+        $"{HomeUrl}/{path}?token={Uri.EscapeDataString(token)}";
+
+    /// <summary>Düyməli link məktubu (təsdiq, bərpa): salam + izah + düymə + qeyd + ehtiyat link.</summary>
+    private static EmailContent ActionMail(AuthEmailTexts t, AuthEmailTexts.Mail m, string userName, string link) => new(
+        m.Preheader,
+        m.Heading,
+        [string.Format(CultureInfo.InvariantCulture, t.Greeting, userName), m.Body],
+        ButtonText: m.Button,
+        ButtonUrl: link,
+        Note: m.Note,
+        FallbackLabel: t.FallbackLabel);
+
+    private string Render(AuthEmailTexts t, EmailContent content) =>
+        EmailLayout.Render(content, t.Footer, HomeUrl, t.Lang);
 
     private async Task SendAsync(string to, string subject, string html, string link, CancellationToken ct)
     {
@@ -116,59 +166,5 @@ internal sealed class AuthEmailSender(
         {
             logger.LogError(ex, "Məktub göndərilmədi: {Subject} → {To}", subject, to);
         }
-    }
-
-    private static string Html(string userName, MailText t, string link)
-    {
-        var name = WebUtility.HtmlEncode(userName);
-        var href = WebUtility.HtmlEncode(link);
-        return $"""
-            <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111">
-              <h2 style="margin:0 0 16px">Cinelog</h2>
-              <p>{string.Format(CultureInfo.InvariantCulture, t.Greeting, name)}</p>
-              <p>{t.Body}</p>
-              <p style="margin:24px 0">
-                <a href="{href}" style="background:#14b8a6;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">{t.Button}</a>
-              </p>
-              <p style="font-size:13px;color:#666">{t.Ignore}</p>
-              <p style="font-size:12px;color:#999;word-break:break-all">{href}</p>
-            </div>
-            """;
-    }
-
-    private sealed record MailText(string Subject, string Greeting, string Body, string Button, string Ignore);
-
-    private sealed record Texts(MailText Confirm, MailText Reset)
-    {
-        public static Texts For(CultureInfo culture) => culture.TwoLetterISOLanguageName switch
-        {
-            "en" => En,
-            "ru" => Ru,
-            _ => Az
-        };
-
-        private static readonly Texts Az = new(
-            new("Emailini təsdiqlə — Cinelog", "Salam, {0}!",
-                "Cinelog-a xoş gəldin. Hesabını aktivləşdirmək üçün emailini təsdiqlə. Link 24 saat etibarlıdır.",
-                "Emaili təsdiqlə", "Qeydiyyatdan sən keçməmisənsə, bu məktubu nəzərə alma."),
-            new("Parolun bərpası — Cinelog", "Salam, {0}!",
-                "Parolunu sıfırlamaq üçün sorğu aldıq. Yeni parol qoymaq üçün düyməyə klikləyin. Link 1 saat etibarlıdır.",
-                "Yeni parol qoy", "Bu sorğunu sən göndərməmisənsə, məktubu nəzərə alma — parolun dəyişməyəcək."));
-
-        private static readonly Texts En = new(
-            new("Confirm your email — Cinelog", "Hi, {0}!",
-                "Welcome to Cinelog. Confirm your email to activate your account. The link is valid for 24 hours.",
-                "Confirm email", "If you didn't sign up, you can ignore this email."),
-            new("Reset your password — Cinelog", "Hi, {0}!",
-                "We received a request to reset your password. Click the button to set a new one. The link is valid for 1 hour.",
-                "Set a new password", "If you didn't request this, ignore this email — your password won't change."));
-
-        private static readonly Texts Ru = new(
-            new("Подтверди email — Cinelog", "Привет, {0}!",
-                "Добро пожаловать в Cinelog. Подтверди email, чтобы активировать аккаунт. Ссылка действует 24 часа.",
-                "Подтвердить email", "Если ты не регистрировался, просто проигнорируй это письмо."),
-            new("Восстановление пароля — Cinelog", "Привет, {0}!",
-                "Мы получили запрос на сброс пароля. Нажми кнопку, чтобы задать новый. Ссылка действует 1 час.",
-                "Задать новый пароль", "Если это был не ты, проигнорируй письмо — пароль не изменится."));
     }
 }

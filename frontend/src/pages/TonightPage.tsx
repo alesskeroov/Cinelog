@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/api/problem'
 import { exclusionKey, MAX_EXCLUDE, useTonight, type TonightFilters, type TonightRating, type TonightType } from '@/api/tonight'
@@ -78,6 +78,15 @@ export function TonightPage() {
     setSpinning(true)
   }
 
+  // Telefonda nəticə çarxın altındadır — görünmürsə ora sürüşdürülür
+  const resultRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!pick || window.matchMedia?.('(min-width: 768px)').matches) return
+    const el = resultRef.current
+    if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6)
+      el.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }, [pick])
+
   const settle = () => { setSpinning(false); setPick(pending) }
 
   // Ehtiyat: keçid hadisəsi itərsə (fon tab, brauzer xüsusiyyəti), çarx "Fırlanır…"da ilişib qalmasın
@@ -98,37 +107,39 @@ export function TonightPage() {
   const genreType = filters.type === 'tv' || filters.type === 'anime' ? 'tv' : 'movie'
 
   return (
-    <div className="pb-16">
-      <header className="flex flex-wrap items-end justify-between gap-6 pt-2 pb-5">
+    <div className="pb-6 md:pb-16">
+      <header className="flex flex-col gap-4 pt-1 pb-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6 md:pt-2">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{t('tonight.title')}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{t('tonight.title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(fallback ? 'tonight.subFallback' : 'tonight.subWatchlist')}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
           <div role="radiogroup" aria-label={t('tonight.type')} className="flex rounded-md bg-card p-0.5 ring-1 ring-border">
             {TYPES.map(type => (
               <button key={type} type="button" role="radio" aria-checked={filters.type === type}
                 // Janr id-ləri film və serialda fərqlidir — növ dəyişəndə janr sıfırlanır
                 onClick={() => filters.type !== type && changeFilters({ ...filters, type, genre: null })}
-                className={cn('min-h-9 rounded-[5px] px-3 text-sm transition-colors',
+                className={cn('min-h-10 flex-1 rounded-[5px] px-3 text-sm transition-colors md:min-h-9 md:flex-none',
                   filters.type === type ? 'bg-brand text-brand-foreground' : 'text-muted-foreground hover:text-foreground')}>
                 {t(`tonight.types.${type}`)}
               </button>
             ))}
           </div>
-          <Select label={t('browse.genre')} value={filters.genre ?? ''}
+          {/* Telefonda 3 filtr bərabər sütunlarda — hamısı birdən görünür */}
+          <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap">
+          <Select stacked label={t('browse.genre')} value={filters.genre ?? ''}
             onChange={v => changeFilters({ ...filters, genre: v ? Number(v) : null })}>
             <option value="">{t('browse.anyGenre')}</option>
             {genreOptions(genreType, t).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
           </Select>
-          <Select label={t('browse.period')} value={filters.decade ?? ''}
+          <Select stacked label={t('browse.period')} value={filters.decade ?? ''}
             onChange={v => changeFilters({ ...filters, decade: v ? Number(v) : null })}>
             <option value="">{t('tonight.anyDecade')}</option>
             {DECADES.map(d => <option key={d} value={d}>{t('browse.decade', { value: d })}</option>)}
           </Select>
-          <Select label={t('tonight.rating')} value={ratingValue(filters.rating)}
+          <Select stacked label={t('tonight.rating')} value={ratingValue(filters.rating)}
             onChange={v => changeFilters({ ...filters, rating: parseRating(v) })}>
             <option value="">{t('tonight.anyRating')}</option>
             <optgroup label={t('tonight.ratingImdbGroup')}>
@@ -138,15 +149,16 @@ export function TonightPage() {
               {CINELOG_MINS.map(m => <option key={m} value={`cinelog:${m}`}>{t('tonight.ratingCinelog', { value: m })}</option>)}
             </optgroup>
           </Select>
+          </div>
         </div>
       </header>
 
       {tonight.isError ? <ErrorState message={errorMessage(tonight.error, t)} /> : (
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,480px)_minmax(0,1fr)] md:gap-12">
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,480px)_minmax(0,1fr)] md:gap-12">
           <Wheel items={visible} rotation={rotation} spinning={spinning} reducedMotion={prefersReducedMotion()}
             onSpin={() => spin()} onSettled={settle} />
 
-          <section aria-live="polite" className="min-h-[320px]">
+          <section ref={resultRef} aria-live="polite" className="scroll-mt-20 md:min-h-[320px]">
             {spinning ? (
               <Idle title={t('tonight.spinning')} hint={t('tonight.spinningHint')} />
             ) : pick ? (

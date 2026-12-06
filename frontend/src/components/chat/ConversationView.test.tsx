@@ -20,6 +20,17 @@ const follows = (a: HTMLElement, b: HTMLElement) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 describe('ConversationView', () => {
+  it('locks_composer_after_three_unanswered_request_messages', async () => {
+    serve(conversation({ status: 'Request', isInitiator: true, requestMessagesLeft: 0 }), [
+      message('m1', 'Bir', true), message('m2', 'İki', true), message('m3', 'Üç', true),
+    ])
+    renderApp('/messages/c1', { loggedIn: true })
+
+    expect(await screen.findByText('Cavab gələnə qədər daha mesaj göndərə bilməzsən.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Mesaj' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Göndər' })).toBeDisabled()
+  })
+
   it('renders_unread_line_once', async () => {
     serve(conversation({ myLastReadAt: '2026-12-02T10:00:00Z' }), [
       message('m1', 'Köhnə', true, { sentAt: '2026-12-02T09:59:00Z' }),
@@ -116,6 +127,9 @@ describe('ConversationView', () => {
     renderApp('/messages/c1', { loggedIn: true })
 
     expect(await screen.findByText('87% uyğun')).toBeInTheDocument()
+    // Ortaq filmlər zolağı bağlıdır — nişana basanda açılır
+    expect(screen.queryByRole('link', { name: 'Arrival' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ortaq filmləri göstər/gizlət' }))
     expect(screen.getByRole('link', { name: 'Arrival' })).toHaveAttribute('href', '/titles/t1')
     expect(screen.getByText('+5')).toBeInTheDocument()
   })

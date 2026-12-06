@@ -77,22 +77,27 @@ export function BrowseFilters({ value, onChange, currentYear }: Props) {
 }
 
 /** Yığcam native select: etiket yuxarıda kiçik, dəyər seçilibsə vurğulanır. */
-export function Select({ label, value, onChange, children }: {
-  label: string; value: string | number; onChange: (value: string) => void; children: ReactNode
+/** stacked: telefonda başlıq üstdə, dəyər altda — dar sütuna (3 filtr yan-yana) sığır. */
+export function Select({ label, value, onChange, children, stacked }: {
+  label: string; value: string | number; onChange: (value: string) => void; children: ReactNode; stacked?: boolean
 }) {
   const active = value !== '' && value !== 'popular' && value !== 'recent'
   return (
     <label className={cn('relative inline-flex min-h-9 items-center rounded-md bg-card ring-1 transition-colors',
-      active ? 'ring-brand/60' : 'ring-border hover:ring-foreground/30')}>
-      <span className="pointer-events-none pl-3 text-xs tracking-wider text-muted-foreground uppercase">{label}</span>
+      active ? 'ring-brand/60' : 'ring-border hover:ring-foreground/30',
+      stacked && 'max-md:flex max-md:min-w-0 max-md:flex-col max-md:items-stretch max-md:py-1.5')}>
+      <span className={cn('pointer-events-none pl-3 text-xs tracking-wider text-muted-foreground uppercase',
+        stacked && 'max-md:truncate max-md:pl-2.5 max-md:text-[10px] max-md:leading-4')}>{label}</span>
       <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}
         // Açılan siyahının rəngi seçilmiş vəziyyətdən asılı olmasın: hər seçim həmişə kartın rəngində
         className={cn('min-h-9 cursor-pointer appearance-none bg-transparent py-1 pr-8 pl-2 text-sm outline-none',
           '[&_optgroup]:bg-card [&_optgroup]:text-muted-foreground [&_option]:bg-card [&_option]:text-foreground',
-          active ? 'text-foreground' : 'text-muted-foreground')}>
+          active ? 'text-foreground' : 'text-muted-foreground',
+          stacked && 'max-md:min-h-0 max-md:w-full max-md:truncate max-md:py-0 max-md:pr-6 max-md:pl-2.5 max-md:text-[13px] max-md:leading-5')}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-4 text-muted-foreground" aria-hidden />
+      <ChevronDown className={cn('pointer-events-none absolute right-2 size-4 text-muted-foreground',
+        stacked && 'max-md:right-1.5 max-md:bottom-2 max-md:size-3.5')} aria-hidden />
     </label>
   )
 }

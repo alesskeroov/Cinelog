@@ -36,7 +36,10 @@
     "lists": "Lists",
     "reviews": "Reviews",
     "notifications": "Notifications",
-    "tonight": "What to watch tonight?"
+    "tonight": "What to watch tonight?",
+    "tonightShort": "Tonight",
+    "more": "Menu",
+    "sections": "Sections"
   },
   "tonight": {
     "title": "What to watch tonight?",
@@ -182,7 +185,11 @@
     "linkInvalid": "The link is invalid or has expired.",
     "verifyTitle": "Email confirmation",
     "verifying": "Confirming your email…",
-    "verifyFailed": "Email could not be confirmed."
+    "verifyFailed": "Email could not be confirmed.",
+    "banned": "Your account has been suspended.",
+    "bannedReason": "Reason: {{reason}}",
+    "bannedUntil": "The suspension ends on {{date}}.",
+    "bannedForever": "The suspension is permanent."
   },
   "discover": {
     "title": "People who match you",
@@ -222,6 +229,16 @@
     "fewShared": "Few films in common so far ({{count}})",
     "fewSharedHint": "The percentage appears after at least 5 films in common.",
     "sharedRatings": "You {{mine}} · {{name}} {{theirs}}",
+    "verdict": "Taste verdict",
+    "mostInSync": "Most in sync",
+    "upForDebate": "Up for debate",
+    "tier": {
+      "soulmates": "Soulmates",
+      "kindred": "Kindred spirits",
+      "commonGround": "Common ground",
+      "different": "Different tastes",
+      "opposites": "Opposites"
+    },
     "favorites": "My top 4 films",
     "favoritesEmptyMine": "Don't forget to pick your favorite films — in Settings.",
     "save": "Save",
@@ -306,7 +323,13 @@
       "rated": "watched and rated",
       "reviewed": "watched and reviewed"
     },
-    "activityEmpty": "No activity yet."
+    "activityEmpty": "No activity yet.",
+    "allShared": "All films in common",
+    "sharedWith": "Films in common with {{name}}",
+    "sortTogether": "Loved most together",
+    "sortAgree": "Most in sync",
+    "sortDebate": "Most debated",
+    "you": "You"
   },
   "errors": {
     "serviceUnavailable": "The film service is currently unavailable.",
@@ -430,7 +453,13 @@
       "reviewOrLog": "Review or log…",
       "unwatch": "Remove from watched",
       "unwatchTitle": "Remove from watched?",
-      "unwatchText": "Your rating, review and dates for this film will be deleted too. This can't be undone."
+      "unwatchText": "Your rating, review and dates for this film will be deleted too. This can't be undone.",
+      "sheetOpen": "Rate, log, review + more",
+      "youWatched": "You've watched this film",
+      "youReviewed": "You've reviewed this film",
+      "youRated": "You've rated this film",
+      "done": "Done",
+      "more": "More actions"
     }
   },
   "log": {
@@ -513,6 +542,7 @@
     "typing": "typing…",
     "match": "{{percent}}% match",
     "shared": "In common:",
+    "sharedToggle": "Show/hide shared films",
     "today": "Today",
     "yesterday": "Yesterday",
     "unread": "{{count}} unread messages",
@@ -550,7 +580,8 @@
     "wallpaperHint": "Pick a still from a film you rated. Only you see this background.",
     "wallpaperNone": "None",
     "wallpaperEmpty": "No rated films with a still yet.",
-    "activeNow": "Active now"
+    "activeNow": "Active now",
+    "openVerdict": "Open taste verdict"
   },
   "moderation": {
     "more": "More",
@@ -594,7 +625,7 @@
       "Other": "Other"
     },
     "favorites": "Favorite films",
-    "favoritesHint": "Click a poster or an empty slot to change it. Drag posters to reorder.",
+    "favoritesHint": "Click a poster or an empty slot to change it. Drag posters to reorder (on a phone: press and hold, then drag).",
     "favoritesAdd": "Add a favorite film",
     "favoritesChange": "Change favorites",
     "favoritesRemove": "Remove from favorites",
@@ -658,7 +689,8 @@
   "userMenu": {
     "open": "Account menu",
     "profile": "My profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "admin": "Admin panel"
   },
   "feed": {
     "title": "Feed",
@@ -844,7 +876,9 @@
       "link": "List link",
       "copy": "Copy link",
       "youWatched": "You've watched",
-      "watchedOf": "{{watched}} of {{total}}"
+      "watchedOf": "{{watched}} of {{total}}",
+      "likeShort": "Like?",
+      "readMore": "Show the full description"
     },
     "editor": {
       "newTitle": "New list",

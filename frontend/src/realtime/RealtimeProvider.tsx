@@ -1,6 +1,6 @@
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getAccessToken } from '@/api/client'
 import type { MessageDto } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
@@ -10,9 +10,12 @@ import { resetChatEvents, setOnline, setTyping } from './chatEvents'
 
 /** Daxil olmuş istifadəçi üçün SignalR bağlantısı: mesajlar, ✓ işarələri, "yazır…", onlayn və sayğac dərhal yenilənir. */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
-  const { status, user } = useAuth()
+  const { status, user, logout } = useAuth()
   const client = useQueryClient()
   const [connection, setConnection] = useState<HubConnection | null>(null)
+  // logout hər render-də yeni funksiya ola bilər: bağlantını yenidən qurmamaq üçün ref-də saxlanır
+  const logoutRef = useRef(logout)
+  useEffect(() => { logoutRef.current = logout }, [logout])
 
   useEffect(() => {
     if (status !== 'authenticated') return
@@ -29,6 +32,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     hub.on('messagesDelivered', (conversationId: string, at: string) => applyMessagesDelivered(client, conversationId, at))
     hub.on('typing', (conversationId: string) => setTyping(conversationId))
     hub.on('presenceChanged', (userName: string, online: boolean) => setOnline(userName, online))
+    // Admin banladı: bütün açıq səhifələr çıxış edir (giriş səhifəsi səbəbi göstərir)
+    // RealtimeProvider router-dən kənardadır: keçid tam səhifə yüklənməsi ilə
+    hub.on('sessionEnded', () => { void logoutRef.current().finally(() => window.location.assign('/login')) })
     hub.on('countsChanged', () => {
       void client.invalidateQueries({ queryKey: ['counts'] })
       void client.invalidateQueries({ queryKey: ['notifications'] })   // bildiriş səhifəsi açıqdırsa, siyahı da yenilənsin

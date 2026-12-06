@@ -1,4 +1,4 @@
-import { Check, Heart, LogIn, Share2 } from 'lucide-react'
+import { Check, Heart, LogIn, MoreHorizontal, Share2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -9,26 +9,35 @@ import { useToggleWatchlist, useWatchlistStatus } from '@/api/watchlist'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { AddToListDialog } from '@/components/lists/AddToListDialog'
 import { StarRating } from '@/components/StarRating'
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
+import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery'
+import { Stars } from '@/pages/profile/ui'
 import { cn } from '@/lib/utils'
 
 type Props = {
   titleId: string
+  /** Telefonda aşağıdan açılan panelin başlığı üçün */
+  titleName: string
+  year?: number | null
   /** null = qonaq (daxil olmayıb) */
   logs: MyLogDto[] | null
   /** Tam qeyd dialoqu: mövcud qeydi (varsa) redaktə və ya yeni qeyd */
   onOpenLog: (existing?: MyLogDto) => void
 }
 
-const row = 'flex min-h-11 w-full items-center justify-center px-4 text-sm transition-colors hover:bg-accent'
+const row = 'flex min-h-13 w-full items-center justify-center px-4 text-base transition-colors hover:bg-accent md:min-h-11 md:text-sm'
 
 /**
  * Letterboxd üslubunda əməliyyat paneli: izlədim / bəyən / izləyəcəyəm, sürətli qiymət,
  * "rəyini dəyiş…" (rəy varsa), "rəy yaz və ya qeyd et…", siyahılar, paylaş.
  * Sürətli qiymət ən son qeydi yeniləyir; qeyd yoxdursa, yalnız qiymətli yeni qeyd yaradır.
  * "İzlədim"i geri almaq qeydləri silir; qiymət/rəy/tarix varsa, əvvəl təsdiq soruşulur.
+ * Telefonda panel səhifədə açıq durmur: kiçik zolaq göstərilir, toxunanda aşağıdan açılır (Letterboxd kimi).
  */
-export function TitleActions({ titleId, logs, onOpenLog }: Props) {
+export function TitleActions({ titleId, titleName, year, logs, onOpenLog }: Props) {
   const { t } = useTranslation()
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const create = useCreateLog()
   const update = useUpdateLog()
   const remove = useDeleteLog()
@@ -77,7 +86,7 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
   const removeAll = () => logs.forEach(l => remove.mutate(l.id))
   const toggleWatched = () => {
     if (!watched) create.mutate({ titleId, watchedOn: null, rating: null, review: null, containsSpoilers: false, isRewatch: false })
-    else if (hasData) setConfirmUnwatch(true)
+    else if (hasData) { setSheetOpen(false); setConfirmUnwatch(true) }
     else removeAll()
   }
 
@@ -90,7 +99,13 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
     }
   }
 
-  return (
+  // Telefonda panel bağlanır, sonra növbəti pəncərə açılır (iç-içə pəncərə olmasın)
+  const fromSheet = (action: () => void) => () => {
+    setSheetOpen(false)
+    action()
+  }
+
+  const panel = (
     <Panel>
       <div className="grid grid-cols-3 py-2">
         <IconAction active={watched} disabled={pending} onClick={toggleWatched} activeClassName="text-[#00e054]"
@@ -113,16 +128,12 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
       </div>
 
       {reviewedLog && (
-        <button type="button" onClick={() => onOpenLog(reviewedLog)} className={row}>{t('title.actions.editReview')}</button>
+        <button type="button" onClick={fromSheet(() => onOpenLog(reviewedLog))} className={row}>{t('title.actions.editReview')}</button>
       )}
 
-      <button type="button" onClick={() => onOpenLog()} className={row}>{t('title.actions.reviewOrLog')}</button>
+      <button type="button" onClick={fromSheet(() => onOpenLog())} className={row}>{t('title.actions.reviewOrLog')}</button>
 
-      <button type="button" onClick={() => setListsOpen(true)} className={row}>{t('title.actions.addToLists')}</button>
-      <AddToListDialog titleId={titleId} open={listsOpen} onOpenChange={setListsOpen} />
-      <ConfirmDialog open={confirmUnwatch} onOpenChange={setConfirmUnwatch}
-        title={t('title.actions.unwatchTitle')} description={t('title.actions.unwatchText')}
-        confirmLabel={t('log.delete')} onConfirm={removeAll} />
+      <button type="button" onClick={fromSheet(() => setListsOpen(true))} className={row}>{t('title.actions.addToLists')}</button>
 
       <button type="button" onClick={share} className={cn(row, 'gap-2')}>
         {copied && <Check className="size-4" />}
@@ -130,20 +141,61 @@ export function TitleActions({ titleId, logs, onOpenLog }: Props) {
       </button>
     </Panel>
   )
+
+  const dialogs = (
+    <>
+      <AddToListDialog titleId={titleId} open={listsOpen} onOpenChange={setListsOpen} />
+      <ConfirmDialog open={confirmUnwatch} onOpenChange={setConfirmUnwatch}
+        title={t('title.actions.unwatchTitle')} description={t('title.actions.unwatchText')}
+        confirmLabel={t('log.delete')} onConfirm={removeAll} />
+    </>
+  )
+
+  if (isDesktop) return <>{panel}{dialogs}</>
+
+  // Göz ikonu görünürsə yazı da "izləmisən" deməlidir — rəy/qiymət ayrıca ulduzlarla görünür.
+  const summary = watched ? 'title.actions.youWatched' : rating !== null ? 'title.actions.youRated' : 'title.actions.sheetOpen'
+
+  return (
+    <>
+      <button type="button" onClick={() => setSheetOpen(true)} aria-haspopup="dialog"
+        className="flex min-h-13 w-full items-center gap-3 rounded-lg bg-card px-4 text-left text-sm ring-1 ring-border transition-colors active:bg-accent">
+        {watched && <EyeIcon className="h-4 w-6 shrink-0 text-[#00e054]" />}
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em] text-foreground/80">{t(summary)}</span>
+        {rating !== null && <Stars value={rating} className="text-base text-[#00e054]" />}
+        <MoreHorizontal className="size-5 shrink-0 text-muted-foreground" aria-label={t('title.actions.more')} />
+      </button>
+
+      <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
+        <DrawerContent className="border-none bg-transparent px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+          <div className="pt-2 pb-4 text-center">
+            <DrawerTitle className="text-lg font-semibold">{titleName}</DrawerTitle>
+            <DrawerDescription className="text-muted-foreground">{year ?? ''}</DrawerDescription>
+          </div>
+          <div className="min-h-0 overflow-y-auto rounded-xl">{panel}</div>
+          <button type="button" onClick={() => setSheetOpen(false)}
+            className="mt-3 min-h-13 w-full rounded-xl bg-card text-base font-semibold ring-1 ring-border transition-colors active:bg-accent">
+            {t('title.actions.done')}
+          </button>
+        </DrawerContent>
+      </Drawer>
+      {dialogs}
+    </>
+  )
 }
 
 function Panel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col divide-y divide-border overflow-hidden rounded-md bg-card ring-1 ring-border">
+    <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-card ring-1 ring-border md:rounded-md">
       {children}
     </div>
   )
 }
 
 /** Dolu göz: badam forması `currentColor`, bəbək kartın fonu rəngində. */
-function EyeIcon() {
+function EyeIcon({ className = 'h-7 w-10' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 36 24" className="h-7 w-10" aria-hidden="true">
+    <svg viewBox="0 0 36 24" className={className} aria-hidden="true">
       <path d="M18 1C9.5 1 3.2 6.6 1 12c2.2 5.4 8.5 11 17 11s14.8-5.6 17-11C32.8 6.6 26.5 1 18 1Z" fill="currentColor" />
       <circle cx="18" cy="12" r="6.5" className="fill-card" />
       <circle cx="18" cy="12" r="3" fill="currentColor" />

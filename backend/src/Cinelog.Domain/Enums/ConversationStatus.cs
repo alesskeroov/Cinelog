@@ -26,3 +26,9 @@ public enum ReportReason
     FakeProfile = 3,
     Other = 4
 }
+
+public enum ReportStatus
+{
+    Open = 1,
+    Closed = 2
+}

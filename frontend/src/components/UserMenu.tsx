@@ -66,6 +66,9 @@ export function UserMenu({ user }: { user: UserDto }) {
         className="w-auto min-w-48 rounded-xl rounded-tl-none border-t border-border bg-card p-0 py-1.5 shadow-xl ring-0 data-open:zoom-in-100">
         <DropdownMenuItem className={item} onSelect={() => navigate(`/u/${user.userName}`)}>{t('userMenu.profile')}</DropdownMenuItem>
         <DropdownMenuItem className={item} onSelect={() => navigate('/settings')}>{t('userMenu.settings')}</DropdownMenuItem>
+        {user.role === 'Admin' && (
+          <DropdownMenuItem className={item} onSelect={() => navigate('/admin')}>{t('userMenu.admin')}</DropdownMenuItem>
+        )}
         <DropdownMenuSeparator className="mx-0 my-1.5" />
         {/* Dar kompüter ekranında (lg-dən kiçik) başlıqdakı dil seçicisi gizlənir — dil buradan dəyişilir */}
         {LANGUAGES.filter(lng => lng !== currentLanguage()).map(lng => (

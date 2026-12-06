@@ -20,7 +20,7 @@ function serve(p: ProfileDto) {
 }
 
 describe('Profile messaging', () => {
-  it('starts a conversation from the profile', async () => {
+  it('starts a conversation in the messages section, not a dialog', async () => {
     let body: unknown
     serve(profile({ canMessage: true, conversationId: null }))
     server.use(http.post('/api/conversations', async ({ request }) => {
@@ -31,9 +31,10 @@ describe('Profile messaging', () => {
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Mesaj yaz' }))
-    const dialog = await screen.findByRole('dialog')
-    await user.type(within(dialog).getByRole('textbox'), 'Salam, zövqümüz çox oxşayır!')
-    await user.click(within(dialog).getByRole('button', { name: 'Göndər' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/messages/new/nigar'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.type(await screen.findByRole('textbox', { name: 'Mesaj' }), 'Salam, zövqümüz çox oxşayır!')
+    await user.click(screen.getByRole('button', { name: 'Göndər' }))
 
     await waitFor(() => expect(body).toEqual({ userName: 'nigar', body: 'Salam, zövqümüz çox oxşayır!' }))
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/messages/new1'))

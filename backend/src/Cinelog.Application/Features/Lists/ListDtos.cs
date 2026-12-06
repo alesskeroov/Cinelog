@@ -17,7 +17,7 @@ public sealed record ListDetailsDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner, bool IsMine,
     int Version, IReadOnlyList<ListItemDto> Items, DateTime CreatedAt, DateTime UpdatedAt, int LikeCount, bool LikedByMe);
 
-/// <summary>Siyahı kartı: ad, müəllif, film sayı və kollaj üçün ilk 4 poster.</summary>
+/// <summary>Siyahı kartı: ad, müəllif, film sayı və kollaj üçün ilk 6 poster.</summary>
 public sealed record ListSummaryDto(
     Guid Id, string Name, string? Description, bool IsPublic, UserSummaryDto Owner,
     int FilmCount, IReadOnlyList<string> PreviewPosters, DateTime UpdatedAt, int LikeCount);

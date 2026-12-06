@@ -4,6 +4,346 @@
  */
 
 export interface paths {
+    "/api/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["ReportStatus"];
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminReportListDto"];
+                        "application/json": components["schemas"]["AdminReportListDto"];
+                        "text/json": components["schemas"]["AdminReportListDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminReportDetailDto"];
+                        "application/json": components["schemas"]["AdminReportDetailDto"];
+                        "text/json": components["schemas"]["AdminReportDetailDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CloseReportRequest"];
+                    "text/json": components["schemas"]["CloseReportRequest"];
+                    "application/*+json": components["schemas"]["CloseReportRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminUserRowDto"][];
+                        "application/json": components["schemas"]["AdminUserRowDto"][];
+                        "text/json": components["schemas"]["AdminUserRowDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminUserDetailDto"];
+                        "application/json": components["schemas"]["AdminUserDetailDto"];
+                        "text/json": components["schemas"]["AdminUserDetailDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userName}/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BanRequest"];
+                    "text/json": components["schemas"]["BanRequest"];
+                    "application/*+json": components["schemas"]["BanRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userName}/unban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -39,6 +379,17 @@ export interface paths {
                         "text/json": components["schemas"]["AuthResponse"];
                     };
                 };
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RegisterPendingResponse"];
+                        "application/json": components["schemas"]["RegisterPendingResponse"];
+                        "text/json": components["schemas"]["RegisterPendingResponse"];
+                    };
+                };
                 /** @description Bad Request */
                 400: {
                     headers: {
@@ -52,6 +403,242 @@ export interface paths {
                 };
                 /** @description Conflict */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TokenRequest"];
+                    "text/json": components["schemas"]["TokenRequest"];
+                    "application/*+json": components["schemas"]["TokenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuthResponse"];
+                        "application/json": components["schemas"]["AuthResponse"];
+                        "text/json": components["schemas"]["AuthResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/resend-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmailRequest"];
+                    "text/json": components["schemas"]["EmailRequest"];
+                    "application/*+json": components["schemas"]["EmailRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmailRequest"];
+                    "text/json": components["schemas"]["EmailRequest"];
+                    "application/*+json": components["schemas"]["EmailRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                    "text/json": components["schemas"]["ResetPasswordRequest"];
+                    "application/*+json": components["schemas"]["ResetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GoogleLoginRequest"];
+                    "text/json": components["schemas"]["GoogleLoginRequest"];
+                    "application/*+json": components["schemas"]["GoogleLoginRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuthResponse"];
+                        "application/json": components["schemas"]["AuthResponse"];
+                        "text/json": components["schemas"]["AuthResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -106,6 +693,17 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -724,6 +1322,58 @@ export interface paths {
                         "text/plain": components["schemas"]["PagedResultOfFeedItemDto"];
                         "application/json": components["schemas"]["PagedResultOfFeedItemDto"];
                         "text/json": components["schemas"]["PagedResultOfFeedItemDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PagedResultOfFeedItemDto"];
+                        "application/json": components["schemas"]["PagedResultOfFeedItemDto"];
+                        "text/json": components["schemas"]["PagedResultOfFeedItemDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
                     };
                 };
             };
@@ -2341,6 +2991,9 @@ export interface paths {
                     type?: string;
                     genre?: number;
                     decade?: number;
+                    ratingSource?: string;
+                    minRating?: number;
+                    exclude?: string[];
                 };
                 header?: never;
                 path?: never;
@@ -2780,6 +3433,54 @@ export interface paths {
                         "text/plain": components["schemas"]["ValidationProblemDetails"];
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                         "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/titles/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TitleSummaryDto"][];
+                        "application/json": components["schemas"]["TitleSummaryDto"][];
+                        "text/json": components["schemas"]["TitleSummaryDto"][];
                     };
                 };
                 /** @description Service Unavailable */
@@ -3308,6 +4009,56 @@ export interface paths {
                         "text/plain": components["schemas"]["ProfileDto"];
                         "application/json": components["schemas"]["ProfileDto"];
                         "text/json": components["schemas"]["ProfileDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{userName}/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SharedTitleDto"][];
+                        "application/json": components["schemas"]["SharedTitleDto"][];
+                        "text/json": components["schemas"]["SharedTitleDto"][];
                     };
                 };
                 /** @description Not Found */
@@ -3964,14 +4715,97 @@ export interface components {
             /** Format: uuid */
             titleId: string;
         };
+        AdminEvidenceMessageDto: {
+            /** Format: date-time */
+            sentAt: string;
+            body: null | string;
+            titleName: null | string;
+            isDeleted: boolean;
+            isHidden: boolean;
+            /** Format: date-time */
+            editedAt: null | string;
+        };
+        AdminReportDetailDto: {
+            /** Format: uuid */
+            id: string;
+            reporter: components["schemas"]["UserSummaryDto"];
+            reported: components["schemas"]["UserSummaryDto"];
+            reportedIsBanned: boolean;
+            reason: components["schemas"]["ReportReason"];
+            note: null | string;
+            /** Format: uuid */
+            conversationId: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            status: components["schemas"]["ReportStatus"];
+            /** Format: date-time */
+            closedAt: null | string;
+            closedByUserName: null | string;
+            adminNote: null | string;
+            messages: components["schemas"]["AdminEvidenceMessageDto"][];
+        };
+        AdminReportListDto: {
+            items: components["schemas"]["AdminReportRowDto"][];
+            /** Format: int32 */
+            total: number;
+        };
+        AdminReportRowDto: {
+            /** Format: uuid */
+            id: string;
+            reporter: components["schemas"]["UserSummaryDto"];
+            reported: components["schemas"]["UserSummaryDto"];
+            reportedIsBanned: boolean;
+            /** Format: int32 */
+            reportedOpenCount: number;
+            reason: components["schemas"]["ReportReason"];
+            notePreview: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            status: components["schemas"]["ReportStatus"];
+        };
+        AdminUserDetailDto: {
+            userName: string;
+            displayName: string;
+            email: string;
+            avatarUrl: null | string;
+            role: string;
+            /** Format: date-time */
+            createdAt: string;
+            emailConfirmed: boolean;
+            isBanned: boolean;
+            /** Format: date-time */
+            bannedAt: null | string;
+            /** Format: date-time */
+            bannedUntil: null | string;
+            banReason: null | string;
+            bannedByUserName: null | string;
+            reports: components["schemas"]["AdminReportRowDto"][];
+        };
+        AdminUserRowDto: {
+            userName: string;
+            displayName: string;
+            email: string;
+            avatarUrl: null | string;
+            role: string;
+            isBanned: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AuthResponse: {
             accessToken: string;
             /** Format: date-time */
             accessTokenExpiresAt: string;
             user: components["schemas"]["UserDto"];
+            /** @default false */
+            isNewUser: boolean;
         };
         AvatarDto: {
             avatarUrl: null | string;
+        };
+        BanRequest: {
+            /** Format: int32 */
+            days: null | number;
+            reason: string;
         };
         BlockedUserDto: {
             user: components["schemas"]["UserSummaryDto"];
@@ -3981,6 +4815,9 @@ export interface components {
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        CloseReportRequest: {
+            note: null | string;
         };
         CommentDto: {
             /** Format: uuid */
@@ -4069,10 +4906,14 @@ export interface components {
             rating: null | number;
             isRewatch: boolean;
             hasReview: boolean;
-            liked?: boolean;
+            /** @default false */
+            liked: boolean;
         };
         EditMessageRequest: {
             body: string;
+        };
+        EmailRequest: {
+            email: string;
         };
         FeedItemDto: {
             /** Format: uuid */
@@ -4094,11 +4935,31 @@ export interface components {
             user: components["schemas"]["UserSummaryDto"];
             bio: null | string;
             isFollowing: null | boolean;
-            watchedCount?: number;
-            listCount?: number;
-            likeCount?: number;
-            followers?: number;
-            following?: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            watchedCount: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            listCount: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            likeCount: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            followers: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            following: number;
         };
         /** @enum {unknown} */
         Gender: "Male" | "Female" | "Other" | null;
@@ -4106,6 +4967,11 @@ export interface components {
             /** Format: int32 */
             id: number;
             name: string;
+        };
+        GoogleLoginRequest: {
+            idToken: string;
+            /** @default true */
+            rememberMe: boolean;
         };
         /** Format: binary */
         IFormFile: string;
@@ -4190,6 +5056,8 @@ export interface components {
         LoginRequest: {
             login: string;
             password: string;
+            /** @default true */
+            rememberMe: boolean;
         };
         MatchDto: {
             user: components["schemas"]["UserSummaryDto"];
@@ -4437,7 +5305,11 @@ export interface components {
             look?: null | components["schemas"]["ProfileLookDto"];
             email?: null | string;
             gender?: null | components["schemas"]["Gender"];
-            listCount?: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            listCount: number;
         };
         ProfileLookDto: {
             bannerPath: null | string;
@@ -4461,7 +5333,12 @@ export interface components {
             containsSpoilers: boolean;
             /** Format: date-time */
             loggedAt: string;
-            liked?: boolean;
+            /** @default false */
+            liked: boolean;
+        };
+        RegisterPendingResponse: {
+            email: string;
+            requiresEmailConfirmation?: boolean;
         };
         RegisterRequest: {
             userName: string;
@@ -4470,6 +5347,12 @@ export interface components {
         };
         /** @enum {unknown} */
         ReportReason: "Spam" | "Harassment" | "FakeProfile" | "Other";
+        /** @enum {unknown} */
+        ReportStatus: "Open" | "Closed";
+        ResetPasswordRequest: {
+            token: string;
+            password: string;
+        };
         ReviewDetailsDto: {
             /** Format: uuid */
             logId: string;
@@ -4595,6 +5478,9 @@ export interface components {
             posterPath: null | string;
             /** Format: double */
             tmdbRating?: null | number;
+        };
+        TokenRequest: {
+            token: string;
         };
         TonightCandidateDto: {
             /** Format: uuid */

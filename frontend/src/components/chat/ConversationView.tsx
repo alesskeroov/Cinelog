@@ -156,7 +156,7 @@ export function ConversationView({ id }: { id: string }) {
       <ChatHeader conversation={c} onWallpaper={user ? () => setChoosingWallpaper(true) : undefined} />
 
       <div className="relative min-h-0 flex-1">
-        <div ref={scrollRef} onScroll={onScroll} className="h-full overflow-y-auto px-3 py-4 md:px-[6%]">
+        <div ref={scrollRef} onScroll={onScroll} className="h-full overflow-y-auto px-2.5 py-3 md:px-[6%] md:py-4">
           {messages.isError && <ErrorState message={errorMessage(messages.error, t)} />}
           <ul className="flex flex-col">
             <li ref={top} aria-hidden className="h-px" />
@@ -216,19 +216,19 @@ export function ConversationView({ id }: { id: string }) {
         </div>
       )}
 
-      <form onSubmit={submit} className="mx-3 mt-2 mb-3 flex items-end gap-1 rounded-3xl border border-border bg-card/85 p-1.5 backdrop-blur-md md:mx-[6%]">
+      <form onSubmit={submit} className="mx-2 mt-1.5 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-end gap-0.5 rounded-[1.25rem] border border-border bg-card/85 p-1 backdrop-blur-md md:mx-[6%] md:mb-3">
         {!editing && user && (
           <Button type="button" variant="ghost" size="icon" aria-label={t('messages.shareFilm')} disabled={locked}
-            onClick={() => setPicking(true)} className="size-10 shrink-0 rounded-full text-brand hover:bg-background/60">
+            onClick={() => setPicking(true)} className="size-9 shrink-0 rounded-full text-brand hover:bg-background/60">
             <Clapperboard />
           </Button>
         )}
         <Textarea ref={input} aria-label={t('messages.input')} placeholder={t('messages.placeholder')} value={text} rows={1}
           maxLength={2000} disabled={locked} onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
-          className="max-h-32 min-h-10 resize-none border-0 bg-transparent px-2 py-2.5 shadow-none focus-visible:ring-0 dark:bg-transparent" />
+          className="max-h-32 min-h-9 resize-none border-0 bg-transparent px-1.5 py-2 text-[15px] shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent" />
         <Button type="submit" size="icon" aria-label={t('messages.send')}
           disabled={(!text.trim() && !(editing ? editing.title : film)) || send.isPending || edit.isPending || locked}
-          className="size-10 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
+          className="size-9 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
           <SendHorizontal />
         </Button>
       </form>

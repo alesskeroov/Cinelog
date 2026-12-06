@@ -24,6 +24,16 @@ public static class MessageLocalizer
         ("Daxil olmaq lazımdır.", "You need to sign in.", "Нужно войти в аккаунт."),
 
         // Auth
+        ("Hesabınız bloklanıb.", "Your account has been suspended.", "Ваш аккаунт заблокирован."),
+
+        // Admin
+        ("Şikayət tapılmadı.", "Report not found.", "Жалоба не найдена."),
+        ("Ban səbəbi yazılmalıdır.", "A ban reason is required.", "Нужно указать причину блокировки."),
+        ("Ban səbəbi {0} simvoldan uzun ola bilməz.", "Ban reason cannot be longer than {0} characters.", "Причина блокировки не может быть длиннее {0} символов."),
+        ("Banın bitmə vaxtı gələcəkdə olmalıdır.", "The ban end must be in the future.", "Окончание блокировки должно быть в будущем."),
+        ("Ban müddəti 1, 7, 30 gün və ya daimi ola bilər.", "A ban can last 1, 7 or 30 days, or be permanent.", "Блокировка может быть на 1, 7, 30 дней или навсегда."),
+        ("Özünü banlamaq olmaz.", "You cannot ban yourself.", "Нельзя заблокировать себя."),
+        ("Admini banlamaq olmaz.", "You cannot ban an admin.", "Нельзя заблокировать администратора."),
         ("Email/istifadəçi adı və ya parol səhvdir.", "Wrong email/username or password.", "Неверный email/имя пользователя или пароль."),
         ("Sessiya etibarsızdır. Yenidən daxil olun.", "Session is invalid. Please sign in again.", "Сессия недействительна. Войдите снова."),
         ("Bu istifadəçi adı artıq tutulub.", "This username is already taken.", "Это имя пользователя уже занято."),

@@ -8,6 +8,7 @@ import {
   useBlocks, useChangePassword, useProfile, useRemoveAvatar, useSetFavorites, useUnblock, useUpdateProfile, useUpdateSettings, useUploadAvatar,
 } from '@/api/users'
 import { useAuth } from '@/auth/useAuth'
+import { useTouchReorder } from '@/hooks/useTouchReorder'
 import { Avatar } from '@/components/Avatar'
 import { ErrorState } from '@/components/ErrorState'
 import { FavoritesDialog } from '@/components/FavoritesDialog'
@@ -196,15 +197,20 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState<number | null>(null)
   const endDrag = () => { setDragFrom(null); setDragOver(null) }
+  const reorder = (from: number, to: number) => {
+    const next = [...favorites]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    commit(next)
+  }
   const drop = (to: number) => {
-    if (dragFrom !== null && dragFrom !== to) {
-      const next = [...favorites]
-      const [moved] = next.splice(dragFrom, 1)
-      next.splice(to, 0, moved)
-      commit(next)
-    }
+    if (dragFrom !== null && dragFrom !== to) reorder(dragFrom, to)
     endDrag()
   }
+  // Telefonda: plakatı basıb saxla, sonra sürüşdür
+  const touch = useTouchReorder({ group: 'favorites', onMove: reorder, disabled: save.isPending })
+  const lifted = dragFrom ?? touch.from
+  const target = dragFrom !== null ? dragOver : touch.over
 
   return (
     <section aria-labelledby="settings-favorites" className="flex flex-col gap-4 lg:pt-14">
@@ -215,14 +221,15 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
         {slots.map((f, i) => f
           ? (
             // Letterboxd kimi: plakatın üstündə × — sevimlidən çıxarır; plakatı sürüşdürüb sıranı dəyişmək olur
-            <div key={f.id} draggable={!save.isPending} data-testid="favorite-slot"
+            <div key={f.id} draggable={!save.isPending} data-testid="favorite-slot" {...touch.slot(i)} {...touch.bind(i)}
               onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; setDragFrom(i) }}
               onDragOver={e => { if (dragFrom === null) return; e.preventDefault(); if (dragOver !== i) setDragOver(i) }}
               onDrop={e => { e.preventDefault(); drop(i) }}
               onDragEnd={endDrag}
-              className={cn('group relative cursor-grab rounded-md transition-opacity active:cursor-grabbing [&_img]:pointer-events-none',
-                dragFrom === i && 'opacity-40',
-                dragOver === i && dragFrom !== null && dragFrom !== i && 'ring-2 ring-brand ring-offset-2 ring-offset-background')}>
+              className={cn('group relative cursor-grab touch-manipulation rounded-md transition-[opacity,transform] select-none active:cursor-grabbing [-webkit-touch-callout:none] [&_img]:pointer-events-none',
+                lifted === i && 'opacity-40',
+                touch.from === i && 'scale-105',
+                target === i && lifted !== null && lifted !== i && 'ring-2 ring-brand ring-offset-2 ring-offset-background')}>
               <button type="button" onClick={() => setSlot(i)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
                 className="w-full cursor-[inherit] rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
                 <Poster path={f.posterPath} name={f.name} className="shadow-lg" />

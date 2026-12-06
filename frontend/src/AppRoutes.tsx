@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { RequireAdmin } from '@/admin/RequireAdmin'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppShell } from '@/components/AppShell'
 import { AuthShell } from '@/components/AuthLayout'
@@ -35,6 +37,9 @@ import { TitlePage } from '@/pages/TitlePage'
 import { TonightPage } from '@/pages/TonightPage'
 import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
+// Admin panel ayrıca faylda yüklənir: adi istifadəçinin əsas JS-i böyümür
+const AdminRoutes = lazy(() => import('@/admin/AdminRoutes'))
+
 export function AppRoutes() {
   return (
     <>
@@ -48,6 +53,9 @@ export function AppRoutes() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
       <Route index element={<HomeGate />} />
+      <Route path="admin/*" element={
+        <RequireAuth><RequireAdmin><Suspense fallback={null}><AdminRoutes /></Suspense></RequireAdmin></RequireAuth>
+      } />
       <Route element={<AppShell />}>
         <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
@@ -60,6 +68,7 @@ export function AppRoutes() {
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="messages/:id" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+        <Route path="messages/new/:userName" element={<RequireAuth><MessagesPage /></RequireAuth>} />
         <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><MyProfileRedirect /></RequireAuth>} />
         <Route path="u/:userName" element={<ProfilePage />}>

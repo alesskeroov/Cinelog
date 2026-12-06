@@ -47,7 +47,7 @@ export function MessageBubble({ message: m, attachment, joinPrev = false, joinNe
 
   const meta = (
     <span className={cn('ml-2 inline-flex translate-y-0.5 items-center gap-1 whitespace-nowrap text-[10px] float-right',
-      m.isMine && !m.isDeleted ? 'text-brand-foreground/75' : 'text-muted-foreground')}>
+      m.isMine && !m.isDeleted ? 'text-brand-foreground/75 dark:text-foreground/55' : 'text-muted-foreground')}>
       {m.editedAt && !m.isDeleted && <span>{t('messages.edited')} ·</span>}
       {clock(m.sentAt)}
       {m.isMine && !m.isDeleted && <Ticks status={m.status} />}
@@ -55,7 +55,7 @@ export function MessageBubble({ message: m, attachment, joinPrev = false, joinNe
   )
 
   return (
-    <li className={cn('group flex items-center gap-1', m.isMine ? 'justify-end' : 'justify-start', joinPrev ? 'mt-0.5' : 'mt-2.5')}>
+    <li className={cn('group flex items-center gap-1', m.isMine ? 'justify-end' : 'justify-start', joinPrev ? 'mt-0.5' : 'mt-2')}>
       {canAct && (
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
@@ -79,13 +79,15 @@ export function MessageBubble({ message: m, attachment, joinPrev = false, joinNe
         </DropdownMenu>
       )}
 
-      <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onContextMenu={e => canAct && e.preventDefault()}
-        className={cn('max-w-[80%] rounded-[1.375rem] px-3.5 py-2 text-sm break-words select-text md:max-w-[62%]',
+      <div onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress} onPointerCancel={endPress} onContextMenu={e => canAct && e.preventDefault()}
+        className={cn('max-w-[78%] rounded-2xl px-3 py-1.5 text-sm leading-snug break-words select-text md:max-w-[62%]',
           m.isDeleted ? 'border border-dashed border-border bg-background/60 italic text-muted-foreground'
-            : m.isMine ? 'bg-brand text-brand-foreground shadow-sm shadow-brand/20' : 'border border-border/70 bg-card/90 backdrop-blur-sm',
+            // Qaranlıq temada parlaq yaşıl göz yorur — WhatsApp kimi tünd, sakit yaşıl
+            : m.isMine ? 'bg-brand text-brand-foreground dark:bg-[color-mix(in_oklab,var(--brand)_32%,var(--background))] dark:text-foreground'
+              : 'bg-card/95 backdrop-blur-sm dark:bg-[color-mix(in_oklab,var(--foreground)_9%,var(--background))]',
           // Qrup daxilində qonşu tərəfdəki künclər kiçilir (son mesajın "quyruğu" da kiçik qalır)
-          m.isMine ? cn(joinPrev && 'rounded-tr-md', 'rounded-br-md') : cn(joinPrev && 'rounded-tl-md', 'rounded-bl-md'),
-          joinNext && (m.isMine ? 'rounded-br-md' : 'rounded-bl-md'))}>
+          m.isMine ? cn(joinPrev && 'rounded-tr-sm', 'rounded-br-sm') : cn(joinPrev && 'rounded-tl-sm', 'rounded-bl-sm'),
+          joinNext && (m.isMine ? 'rounded-br-sm' : 'rounded-bl-sm'))}>
         {m.isDeleted ? (
           <p><Ban className="mr-1 inline size-3.5 -translate-y-px" />{t('messages.deleted')}{meta}</p>
         ) : (
@@ -108,7 +110,7 @@ export function MessageBubble({ message: m, attachment, joinPrev = false, joinNe
 function Ticks({ status }: { status: string | null }) {
   const { t } = useTranslation()
   if (status === 'seen')
-    return <CheckCheck aria-label={t('messages.status.seen')} className="size-3.5 text-sky-200 dark:text-blue-700" strokeWidth={2.5} />
+    return <CheckCheck aria-label={t('messages.status.seen')} className="size-3.5 text-sky-200 dark:text-sky-400" strokeWidth={2.5} />
   if (status === 'delivered')
     return <CheckCheck aria-label={t('messages.status.delivered')} className="size-3.5" />
   return <Check aria-label={t('messages.status.sent')} className="size-3.5" />

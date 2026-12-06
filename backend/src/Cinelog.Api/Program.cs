@@ -181,6 +181,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+// CloseOnAuthenticationExpiration qəsdən qoşulmayıb: klient hub token-ini yeniləmir, hamının söhbəti 15 dəq sonra kəsilərdi.
+// Banlanan şəxsin bağlantısını "sessionEnded" hadisəsi bağlayır.
 app.MapHub<ChatHub>("/hubs/chat");
 app.MapHealthChecks("/health");
 
