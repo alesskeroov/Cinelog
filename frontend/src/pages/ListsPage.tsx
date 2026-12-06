@@ -42,7 +42,7 @@ export function ListsPage() {
         {items.map(l => <ListRow key={l.id} list={l} />)}
       </div>
 
-      <div className="hidden grid-cols-2 gap-x-5 gap-y-7 md:grid lg:grid-cols-3">
+      <div className="hidden grid-cols-2 gap-x-8 gap-y-8 md:grid lg:grid-cols-3">
         {items.map(l => <ListCard key={l.id} list={l} />)}
       </div>
 
