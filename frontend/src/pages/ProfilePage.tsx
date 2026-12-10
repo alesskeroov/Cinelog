@@ -6,6 +6,7 @@ import type { ProfileDto } from '@/api/types'
 import { useProfile, useResolveUserName, useToggleFollow } from '@/api/users'
 import { useAuth } from '@/auth/useAuth'
 import { Avatar } from '@/components/Avatar'
+import { AvatarViewer } from '@/components/AvatarViewer'
 import { ErrorState } from '@/components/ErrorState'
 import { MessageButton } from '@/components/MessageButton'
 import { UserActionsMenu } from '@/components/UserActionsMenu'
@@ -158,8 +159,10 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
       <div className={cn('relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between', hasBanner && '-mt-16 md:-mt-20')}>
         <div className="flex min-w-0 flex-col items-center gap-3 text-center md:flex-row md:gap-6 md:text-left">
           <span className="shrink-0 rounded-full p-0.5" style={{ background: showsAccent(p.look?.accentColor) ? color : 'transparent' }}>
-            <Avatar name={p.displayName} src={p.avatarUrl} size="lg"
-              className="size-20 border-2 border-background text-3xl md:size-28 md:text-4xl" />
+            <AvatarViewer name={p.displayName} src={p.avatarUrl}>
+              <Avatar name={p.displayName} src={p.avatarUrl} size="lg"
+                className="size-20 border-2 border-background text-3xl md:size-28 md:text-4xl" />
+            </AvatarViewer>
           </span>
           <div className={cn('flex min-w-0 flex-col items-center md:block', hasBanner && 'md:pt-14')}>
             <h1 className="text-xl font-bold break-words md:text-[28px]">{p.displayName}</h1>

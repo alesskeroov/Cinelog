@@ -256,6 +256,8 @@
     "discoverable": "Show in Discover",
     "discoverableHint": "If you turn this off, you won't appear in match lists. Your profile stays open via link.",
     "edit": "Edit profile",
+    "viewAvatar": "View profile picture",
+    "closeAvatar": "Close",
     "sections": "Profile sections",
     "tabs": {
       "overview": "Profile",
