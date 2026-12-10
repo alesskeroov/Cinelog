@@ -484,6 +484,7 @@ $RECYCLE.BIN/
 # ---------- Cinelog ----------
 # Sənədlər (docs) yalnız lokal qalır: heç bir .md faylı GitHub-a getmir
 *.md
+!/README.md
 docs/
 
 # Lokal mühit faylları
