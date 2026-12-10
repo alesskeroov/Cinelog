@@ -1,4 +1,4 @@
-import { ImageUp, LogOut, Plus, Trash2, X } from 'lucide-react'
+import { ChevronDown, ImageUp, LogOut, Plus, Trash2, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { cn } from '@/lib/utils'
 import { EmailSection } from './settings/EmailSection'
 import { ProfileLookSection } from './settings/ProfileLookSection'
@@ -137,12 +138,16 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="gender">{t('settings.gender')}</Label>
-            <select id="gender" value={gender} onChange={e => setGender(e.target.value as Gender | '')}
+            <SelectMenu id="gender" value={gender} onChange={v => setGender(v as Gender | '')}
               aria-describedby="gender-hint"
-              className={cn(FIELD, 'w-full rounded-lg border px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm')}>
+              triggerClassName={cn(FIELD, 'flex w-full cursor-pointer items-center rounded-lg border px-2.5 text-left text-base focus-visible:border-ring md:text-sm')}
+              trigger={selected => <>
+                <span className="flex-1 truncate">{selected}</span>
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[state=open]/select:rotate-180" aria-hidden />
+              </>}>
               <option value="">{t('settings.genders.none')}</option>
               {GENDERS.map(g => <option key={g} value={g}>{t(`settings.genders.${g}`)}</option>)}
-            </select>
+            </SelectMenu>
             <p id="gender-hint" className="text-xs text-muted-foreground">{t('settings.genderHint')}</p>
           </div>
         </div>

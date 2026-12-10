@@ -5,6 +5,7 @@ import { Link, NavLink } from 'react-router'
 import type { TitleRefDto } from '@/api/types'
 import { useWatched } from '@/api/logs'
 import { Poster } from '@/components/Poster'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { cn } from '@/lib/utils'
 import { currentLanguage, currentLocale } from '@/i18n'
 
@@ -129,13 +130,14 @@ export function InlineSelect({ label, value, onChange, children }: {
   label: string; value: string; onChange: (value: string) => void; children: ReactNode
 }) {
   return (
-    <label className="relative inline-flex items-center gap-1 text-[12px] text-muted-foreground">
-      <span>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}
-        className="cursor-pointer appearance-none bg-transparent pr-4 tracking-[0.08em] text-foreground/80 uppercase outline-none hover:text-foreground [&_option]:bg-card [&_option]:text-foreground [&_option]:normal-case">
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-0 size-3.5" aria-hidden />
-    </label>
+    <SelectMenu value={value} onChange={onChange} aria-label={label} align="end"
+      triggerClassName="inline-flex cursor-pointer items-center gap-1 rounded-sm text-[12px] text-muted-foreground hover:text-foreground"
+      trigger={selected => <>
+        <span>{label}</span>
+        <span className="tracking-[0.08em] text-foreground/80 uppercase group-hover/select:text-foreground">{selected}</span>
+        <ChevronDown className="size-3.5 transition-transform group-data-[state=open]/select:rotate-180" aria-hidden />
+      </>}>
+      {children}
+    </SelectMenu>
   )
 }

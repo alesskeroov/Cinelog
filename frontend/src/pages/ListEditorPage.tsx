@@ -15,6 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { cn } from '@/lib/utils'
 import { currentLanguage } from '@/i18n'
 
@@ -188,15 +189,16 @@ function Editor({ id, initial, onReload }: { id?: string; initial: Form; onReloa
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="list-visibility">{t('lists.editor.visibility')}</Label>
-            <div className="relative">
-              <select id="list-visibility" value={form.isPublic ? 'public' : 'private'}
-                onChange={e => change({ isPublic: e.target.value === 'public' })}
-                className={cn('w-full cursor-pointer appearance-none rounded-md border px-3 pr-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&_option]:bg-popover', fieldClass)}>
-                <option value="public">{t('lists.editor.public')}</option>
-                <option value="private">{t('lists.editor.private')}</option>
-              </select>
-              <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            </div>
+            <SelectMenu id="list-visibility" value={form.isPublic ? 'public' : 'private'}
+              onChange={v => change({ isPublic: v === 'public' })}
+              triggerClassName={cn('flex w-full cursor-pointer items-center rounded-md border px-3 text-left text-sm', fieldClass)}
+              trigger={selected => <>
+                <span className="flex-1 truncate">{selected}</span>
+                <ChevronsUpDown className="size-4 text-muted-foreground" aria-hidden />
+              </>}>
+              <option value="public">{t('lists.editor.public')}</option>
+              <option value="private">{t('lists.editor.private')}</option>
+            </SelectMenu>
           </div>
         </div>
 
