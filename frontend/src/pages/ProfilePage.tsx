@@ -12,6 +12,7 @@ import { MessageButton } from '@/components/MessageButton'
 import { UserActionsMenu } from '@/components/UserActionsMenu'
 import { Button } from '@/components/ui/button'
 import { ProfileBanner } from '@/components/ProfileBanner'
+import { useHeroNav } from '@/lib/heroNav'
 import { SlidingTabs } from '@/components/SlidingTabs'
 import { accentColor, showsAccent } from '@/lib/accent'
 import { cn } from '@/lib/utils'
@@ -148,13 +149,14 @@ function ProfileHeader({ profile: p }: { profile: ProfileDto }) {
   const linkLabel = p.link?.replace(/^https?:\/\//, '').replace(/\/$/, '')
   const color = accentColor(p.look?.accentColor)
   const hasBanner = Boolean(p.look?.bannerPath)
+  useHeroNav(hasBanner)
 
   return (
     <header className="flex flex-col">
       {/* Banner yalnız seçilibsə: Letterboxd kimi əsas sıra təmiz qalır */}
       {hasBanner && (
         <ProfileBanner bannerPath={p.look?.bannerPath} accent={p.look?.accentColor} fadeTo="var(--background)" bleed
-          className="-mx-4 -mt-5 mb-4 h-40 md:-mx-8 md:-mt-10 md:h-72" />
+          className="-mx-4 -mt-5 mb-4 h-40 md:-mx-8 md:-mt-10 md:h-[22.5rem]" />
       )}
       <div className={cn('relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between', hasBanner && '-mt-16 md:-mt-20')}>
         <div className="flex min-w-0 flex-col items-center gap-3 text-center md:flex-row md:gap-6 md:text-left">

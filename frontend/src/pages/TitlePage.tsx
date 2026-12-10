@@ -17,6 +17,7 @@ import { TitleRatings } from '@/components/title/TitleRatings'
 import { compactNumber } from '@/lib/displayNames'
 import { backdropUrl } from '@/lib/tmdbImage'
 import { bleedMask } from '@/lib/bleedMask'
+import { useHeroNav } from '@/lib/heroNav'
 
 export function TitlePage() {
   const { id = '' } = useParams()
@@ -28,6 +29,7 @@ export function TitlePage() {
   const authenticated = status === 'authenticated'
   const myLogs = useMyLogs(id, authenticated)
   const [dialog, setDialog] = useState<{ open: boolean; existing?: MyLogDto }>({ open: false })
+  useHeroNav(Boolean(title.data?.backdropPath))
 
   if (title.isPending) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
   if (title.isError) return <ErrorState message={errorMessage(title.error, t)} />
@@ -40,7 +42,7 @@ export function TitlePage() {
 
   return (
     <article>
-      <div className="relative -mx-4 -mt-6 h-56 overflow-hidden bg-card md:-mx-8 md:-mt-10 md:h-96" style={bleedMask}>
+      <div className="relative -mx-4 -mt-6 h-56 overflow-hidden bg-card md:-mx-8 md:-mt-10 md:h-[28.5rem]" style={bleedMask}>
         {backdrop && <img src={backdrop} alt="" className="size-full object-cover opacity-60" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       </div>
