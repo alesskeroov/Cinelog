@@ -51,7 +51,7 @@ export function TopNav() {
         <Link to="/" className="shrink-0"><Logo className="text-2xl" /></Link>
 
         <div className="ml-auto flex items-center gap-5 lg:gap-6">
-          {authed && <UserMenu user={user} />}
+          {authed && <UserMenu user={user} transparent={clear} />}
 
           <nav aria-label={t('nav.main')} className="flex items-center gap-5 lg:gap-6">
             {textItems.map(({ to, labelKey, end, badge }) => {
@@ -86,12 +86,12 @@ export function TopNav() {
             </span>
           </nav>
 
-          {/* Dil + tema (ana səhifədəki kimi). 768–1023px-də başlığa sığmır — orada hesab menyusundadır (UserMenu) */}
-          {authed && <PreferencesMenu className="hidden lg:flex" />}
+          {/* Dil + tema (ana səhifədəki kimi). 768–1023px-də başlığa sığmır — orada dil hesab menyusundadır, tema isə Ayarlarda */}
+          {authed && <PreferencesMenu transparent={clear} className="hidden lg:flex" />}
 
           {!authed && (
             <div className="flex items-center gap-2">
-              <PreferencesMenu />
+              <PreferencesMenu transparent={clear} />
               <Link to="/login" className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-card">
                 <LogIn className="size-4" />{t('nav.login')}
               </Link>
