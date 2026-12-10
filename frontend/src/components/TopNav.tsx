@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { NotificationsBell } from './NotificationsBell'
 import { badgeCount, navItems } from './navItems'
-import { LanguageSwitcher } from './LanguageSwitcher'
 import { PreferencesMenu } from './PreferencesMenu'
 import { UserMenu } from './UserMenu'
 
@@ -87,8 +86,8 @@ export function TopNav() {
             </span>
           </nav>
 
-          {/* 768–1023px-də başlığa sığmır — orada dil hesab menyusundadır (UserMenu) */}
-          {authed && <LanguageSwitcher compact className="hidden lg:flex" />}
+          {/* Dil + tema (ana səhifədəki kimi). 768–1023px-də başlığa sığmır — orada hesab menyusundadır (UserMenu) */}
+          {authed && <PreferencesMenu className="hidden lg:flex" />}
 
           {!authed && (
             <div className="flex items-center gap-2">
