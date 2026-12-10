@@ -1022,5 +1022,10 @@
     "decades": "Десятилетия выхода",
     "decade": "{{decade}}–{{end}}",
     "types": "Типы"
+  },
+  "pwa": {
+    "updateReady": "Доступна новая версия Cinelog",
+    "reload": "Обновить",
+    "dismiss": "Закрыть"
   }
 }

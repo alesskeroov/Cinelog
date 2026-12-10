@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:api": "openapi-typescript http://localhost:5080/openapi/v1.json -o src/api/schema.d.ts",
-    "dev:pages": "pnpm build && wrangler pages dev"
+    "dev:pages": "pnpm build && wrangler pages dev",
+    "gen:pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
@@ -41,6 +42,7 @@
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@vite-pwa/assets-generator": "2.0.0",
     "@vitejs/plugin-react": "6.3.0",
     "jsdom": "31.0.1",
     "msw": "3.0.8",
@@ -49,7 +51,9 @@
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vite": "8.4.0",
+    "vite-plugin-pwa": "2.0.0",
     "vitest": "5.1.2",
+    "workbox-window": "7.4.1",
     "wrangler": "4.171.0"
   }
 }

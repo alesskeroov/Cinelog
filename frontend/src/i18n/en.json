@@ -991,5 +991,10 @@
     "decades": "Release decades",
     "decade": "{{decade}}–{{end}}",
     "types": "Types"
+  },
+  "pwa": {
+    "updateReady": "A new version of Cinelog is ready",
+    "reload": "Reload",
+    "dismiss": "Dismiss"
   }
 }
