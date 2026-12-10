@@ -89,7 +89,7 @@ export function SelectMenu({
                 return (
                   <Menu.Item key={o.value} ref={active ? selectedRef : undefined} disabled={o.disabled}
                     role="menuitemradio" aria-checked={active} onSelect={() => { if (!active) onChange(o.value) }}
-                    className={cn('flex min-h-9 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-sm outline-none select-none',
+                    className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] md:min-h-9 md:px-2.5 md:text-sm outline-none select-none',
                       'focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50',
                       active ? 'font-medium text-foreground' : 'text-foreground/80')}>
                     <span className="flex-1 truncate">{o.label}</span>
