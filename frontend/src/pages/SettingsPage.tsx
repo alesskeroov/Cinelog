@@ -1,5 +1,6 @@
 import { ImageUp, LogOut, Plus, Trash2, X } from 'lucide-react'
-import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { errorMessage, fieldErrors } from '@/api/problem'
@@ -164,6 +165,46 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
   )
 }
 
+function moveItem<T>(items: T[], from: number, to: number): T[] {
+  const next = [...items]
+  const [moved] = next.splice(from, 1)
+  next.splice(to, 0, moved)
+  return next
+}
+
+const LIFT_TRANSFORM = 'scale(1.1) rotate(-3deg)'
+
+/**
+ * FLIP: `[data-flip-id]` uşaqları yeri dəyişəndə köhnə yerdən yenisinə hamar sürüşür.
+ * `ghost` — barmaqla daşınan plakatın ekrandakı yeri; buraxılanda plakat oradan öz yerinə "enir".
+ */
+function useFlip(container: RefObject<HTMLElement | null>, ghost: { id: string; x: number; y: number } | null) {
+  const positions = useRef(new Map<string, { x: number; y: number }>())
+  const landing = useRef<{ id: string; x: number; y: number } | null>(null)
+  useLayoutEffect(() => {
+    const box = container.current
+    if (!box) return
+    const origin = box.getBoundingClientRect()
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const next = new Map<string, { x: number; y: number }>()
+    for (const el of Array.from(box.querySelectorAll<HTMLElement>('[data-flip-id]'))) {
+      const id = el.dataset.flipId!
+      const now = { x: el.offsetLeft, y: el.offsetTop }
+      next.set(id, now)
+      const lands = !ghost && landing.current?.id === id
+      const before = lands ? landing.current! : positions.current.get(id)
+      if (calm || !before) continue
+      const dx = before.x - now.x, dy = before.y - now.y
+      if (!lands && !dx && !dy) continue
+      el.getAnimations().forEach(a => a.cancel())
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)${lands ? ` ${LIFT_TRANSFORM}` : ''}` }, { transform: 'none' }],
+        { duration: lands ? 260 : 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    }
+    positions.current = next
+    landing.current = ghost ? { id: ghost.id, x: ghost.x - origin.left, y: ghost.y - origin.top } : null
+  })
+}
+
 /**
  * Sağ sütun: 4 sevimli film; plakata və ya boş yerə klik seçim pəncərəsini açır.
  * Letterboxd kimi plakatları siçanla sürüşdürüb yerini dəyişmək olur — yeni sıra dərhal saxlanır.
@@ -176,7 +217,6 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
   // Saxlanana qədər yeni sıranı göstəririk ki, plakat köhnə yerinə "geri tullanmasın"
   const [pending, setPending] = useState<TitleRefDto[] | null>(null)
   const favorites = pending ?? profile.favorites
-  const slots = Array.from({ length: 4 }, (_, i) => favorites[i])
 
   const commit = (next: TitleRefDto[]) => {
     setPending(next)
@@ -197,39 +237,39 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState<number | null>(null)
   const endDrag = () => { setDragFrom(null); setDragOver(null) }
-  const reorder = (from: number, to: number) => {
-    const next = [...favorites]
-    const [moved] = next.splice(from, 1)
-    next.splice(to, 0, moved)
-    commit(next)
-  }
+  const reorder = (from: number, to: number) => commit(moveItem(favorites, from, to))
   const drop = (to: number) => {
     if (dragFrom !== null && dragFrom !== to) reorder(dragFrom, to)
     endDrag()
   }
   // Telefonda: plakatı basıb saxla, sonra sürüşdür
   const touch = useTouchReorder({ group: 'favorites', onMove: reorder, disabled: save.isPending })
-  const lifted = dragFrom ?? touch.from
-  const target = dragFrom !== null ? dragOver : touch.over
+  // Barmaqla sürüşdürərkən sıra canlı göstərilir: digər plakatlar yer açıb kənara keçir
+  const order = touch.from !== null && touch.over !== null ? moveItem(favorites, touch.from, touch.over) : favorites
+  const slots = Array.from({ length: 4 }, (_, i) => order[i])
+  const lifting = touch.from !== null ? favorites[touch.from] : undefined
+  const grid = useRef<HTMLDivElement>(null)
+  useFlip(grid, touch.drag && lifting ? { id: lifting.id, x: touch.drag.x - touch.drag.offsetX, y: touch.drag.y - touch.drag.offsetY } : null)
 
   return (
     <section aria-labelledby="settings-favorites" className="flex flex-col gap-4 lg:pt-14">
       <h2 id="settings-favorites" className="border-b border-border pb-1.5 text-sm font-semibold tracking-widest uppercase">
         {t('settings.favorites')}
       </h2>
-      <div className="grid grid-cols-4 gap-3">
+      <div ref={grid} className="relative grid grid-cols-4 gap-3">
         {slots.map((f, i) => f
           ? (
             // Letterboxd kimi: plakatın üstündə × — sevimlidən çıxarır; plakatı sürüşdürüb sıranı dəyişmək olur
-            <div key={f.id} draggable={!save.isPending} data-testid="favorite-slot" {...touch.slot(i)} {...touch.bind(i)}
+            <div key={f.id} data-flip-id={f.id} draggable={!save.isPending} data-testid="favorite-slot" {...touch.slot(i)} {...touch.bind(i)}
               onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; setDragFrom(i) }}
               onDragOver={e => { if (dragFrom === null) return; e.preventDefault(); if (dragOver !== i) setDragOver(i) }}
               onDrop={e => { e.preventDefault(); drop(i) }}
               onDragEnd={endDrag}
               className={cn('group relative cursor-grab touch-manipulation rounded-md transition-[opacity,transform] select-none active:cursor-grabbing [-webkit-touch-callout:none] [&_img]:pointer-events-none',
-                lifted === i && 'opacity-40',
-                touch.from === i && 'scale-105',
-                target === i && lifted !== null && lifted !== i && 'ring-2 ring-brand ring-offset-2 ring-offset-background')}>
+                dragFrom === i && 'opacity-40',
+                dragFrom !== null && dragOver === i && dragFrom !== i && 'ring-2 ring-brand ring-offset-2 ring-offset-background',
+                // Qaldırılan plakatın yeri: boş, ştrixli çərçivə
+                lifting?.id === f.id && 'outline-2 outline-dashed outline-offset-0 outline-brand/60 *:invisible')}>
               <button type="button" onClick={() => setSlot(i)} aria-label={`${t('settings.favoritesChange')}: ${f.name}`}
                 className="w-full cursor-[inherit] rounded-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none">
                 <Poster path={f.posterPath} name={f.name} className="shadow-lg" />
@@ -248,6 +288,15 @@ function FavoritesPicker({ profile }: { profile: ProfileDto }) {
             </button>
           ))}
       </div>
+      {touch.drag && lifting && createPortal(
+        <div aria-hidden className="pointer-events-none fixed z-50"
+          style={{ left: touch.drag.x - touch.drag.offsetX, top: touch.drag.y - touch.drag.offsetY, width: touch.drag.width }}>
+          <div className="animate-lift rounded-md">
+            <Poster path={lifting.posterPath} name={lifting.name} className="shadow-2xl shadow-black/60 ring-2 ring-brand" />
+          </div>
+        </div>,
+        document.body,
+      )}
       <p className="text-sm text-muted-foreground">{t('settings.favoritesHint')}</p>
       {save.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(save.error, t)}</p>}
       {slot !== null && (
