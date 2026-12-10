@@ -22,3 +22,6 @@ export function useIsHeroNav() {
     () => active > 0,
   )
 }
+
+/** Başlıq arxa plan şəklinin üstündə şəffaf olanda: bərk fon əvəzinə yarımşəffaf, bulanıq "şüşə". */
+export const GLASS = 'dark border-white/10 bg-black/55 text-foreground backdrop-blur-md'

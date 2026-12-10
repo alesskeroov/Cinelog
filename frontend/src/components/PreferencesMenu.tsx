@@ -5,6 +5,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTheme } from '@/hooks/useTheme'
 import { currentLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from '@/i18n'
+import { GLASS } from '@/lib/heroNav'
 import type { Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { LanguageFlag } from './LanguageFlag'
@@ -19,7 +20,7 @@ const THEMES: { key: Theme; Icon: typeof Sun }[] = [
  * Düymə həmişə görünür (telefonda da) — bayraq + dil kodu + tema ikonu; açılanda
  * dillər siyahısı və "İşıqlı / Qaranlıq" seçimi. Seçim dərhal tətbiq olunur, menyu açıq qalır.
  */
-export function PreferencesMenu({ className }: { className?: string }) {
+export function PreferencesMenu({ className, transparent }: { className?: string; transparent?: boolean }) {
   const { t } = useTranslation()
   const [theme, setTheme] = useTheme()
   const current = currentLanguage()
@@ -28,15 +29,17 @@ export function PreferencesMenu({ className }: { className?: string }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger aria-label={t('prefs.label')}
-        className={cn('group flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border px-2.5 text-sm font-semibold outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-card sm:px-3',
+        className={cn('group flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-2.5 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-3',
+          // Şəkil üstündə çərçivə xətti çəkilmir — yalnız üzərinə gələndə yarımşəffaf fon
+          transparent ? 'border-transparent hover:bg-white/10 data-[state=open]:bg-white/10' : 'border-border hover:bg-card data-[state=open]:bg-card',
           className)}>
         <LanguageFlag lang={current} />
         <span className="hidden uppercase sm:inline">{current}</span>
-        <span aria-hidden className="h-4 w-px bg-border" />
+        <span aria-hidden className={cn('h-4 w-px', transparent ? 'bg-white/25' : 'bg-border')} />
         <ThemeIcon className="size-4 text-muted-foreground" aria-hidden />
         <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" sideOffset={8} className={cn('w-60 rounded-xl p-1.5', transparent && GLASS)}>
         <DropdownMenuLabel className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{t('prefs.language')}</DropdownMenuLabel>
         {LANGUAGES.map(lng => (
           <DropdownMenuItem key={lng} lang={lng} onSelect={e => { e.preventDefault(); setLanguage(lng) }}
