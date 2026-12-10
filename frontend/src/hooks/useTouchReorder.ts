@@ -9,6 +9,8 @@ type Options = {
 }
 
 export type ReorderSlot = { 'data-reorder-group': string; 'data-reorder-index': number }
+/** Qaldırılmış elementin barmaqla birgə hərəkəti üçün: barmağın yeri və elementdə tutulduğu nöqtə. */
+export type ReorderDrag = { x: number; y: number; offsetX: number; offsetY: number; width: number; height: number }
 export type ReorderBind = {
   onPointerDown: (e: ReactPointerEvent) => void
   onContextMenu: (e: { preventDefault: () => void }) => void
@@ -28,6 +30,7 @@ const SLOP_PX = 8
 export function useTouchReorder({ onMove, disabled, group }: Options) {
   const [from, setFrom] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
+  const [drag, setDrag] = useState<ReorderDrag | null>(null)
   const state = useRef<{ from: number; over: number } | null>(null)
   const cleanup = useRef<(() => void) | null>(null)
   const onMoveRef = useRef(onMove)
@@ -39,6 +42,7 @@ export function useTouchReorder({ onMove, disabled, group }: Options) {
     if (disabled || e.pointerType === 'mouse' || e.button !== 0) return
     cleanup.current?.()
     const startX = e.clientX, startY = e.clientY
+    const rect = (e.currentTarget as Element).getBoundingClientRect()
     let lifted = false
     let timer: number | undefined
 
@@ -46,6 +50,7 @@ export function useTouchReorder({ onMove, disabled, group }: Options) {
       lifted = true
       state.current = { from: index, over: index }
       setFrom(index); setOver(index)
+      setDrag({ x: startX, y: startY, offsetX: startX - rect.left, offsetY: startY - rect.top, width: rect.width, height: rect.height })
       navigator.vibrate?.(10)
     }
 
@@ -62,6 +67,7 @@ export function useTouchReorder({ onMove, disabled, group }: Options) {
         if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > SLOP_PX) finish(false)
         return
       }
+      setDrag(d => d && { ...d, x: ev.clientX, y: ev.clientY })
       const i = targetAt(ev.clientX, ev.clientY)
       if (i !== null && state.current && state.current.over !== i) {
         state.current.over = i
@@ -82,7 +88,7 @@ export function useTouchReorder({ onMove, disabled, group }: Options) {
       const s = state.current
       state.current = null
       if (!lifted) return
-      setFrom(null); setOver(null)
+      setFrom(null); setOver(null); setDrag(null)
       if (commit && s && s.from !== s.over) onMoveRef.current(s.from, s.over)
       // Buraxandan sonra gələn klik plakatı "açmasın"
       window.addEventListener('click', swallowClick, { capture: true, once: true })
@@ -110,5 +116,5 @@ export function useTouchReorder({ onMove, disabled, group }: Options) {
     onContextMenu: e => { if (state.current || cleanup.current) e.preventDefault() },
   })
 
-  return { from, over, slot, bind }
+  return { from, over, drag, slot, bind }
 }
