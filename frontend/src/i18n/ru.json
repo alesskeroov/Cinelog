@@ -190,7 +190,12 @@
     "banned": "Ваш аккаунт заблокирован.",
     "bannedReason": "Причина: {{reason}}",
     "bannedUntil": "Блокировка закончится {{date}}.",
-    "bannedForever": "Блокировка бессрочная."
+    "bannedForever": "Блокировка бессрочная.",
+    "emailChangeTitle": "Смена email",
+    "emailChanging": "Подтверждаем новый email…",
+    "emailChanged": "Email изменён.",
+    "emailChangeFailed": "Email не изменён",
+    "toSettings": "Вернуться в настройки"
   },
   "discover": {
     "title": "Похожие на тебя",
@@ -263,6 +268,8 @@
     "discoverable": "Показывать в совпадениях",
     "discoverableHint": "Если выключить, ты не будешь появляться в списках совпадений. Профиль останется доступен по ссылке.",
     "edit": "Редактировать профиль",
+    "viewAvatar": "Открыть фото профиля",
+    "closeAvatar": "Закрыть",
     "sections": "Разделы профиля",
     "tabs": {
       "overview": "Профиль",
@@ -698,7 +705,18 @@
         "orange": "Оранжевый",
         "slate": "Серый"
       }
-    }
+    },
+    "emailChange": "Изменить",
+    "emailChangeTitle": "Сменить email",
+    "emailChangeHint": "Мы отправим ссылку для подтверждения на новый адрес. Пока ты по ней не перейдёшь, действует текущий email.",
+    "newEmail": "Новый email",
+    "emailSendLink": "Отправить ссылку",
+    "emailDialogCancel": "Отмена",
+    "emailLinkSent": "Ссылка для подтверждения отправлена на {{email}}.",
+    "emailPending": "{{email}} ждёт подтверждения — перейди по ссылке из письма.",
+    "emailResend": "Отправить ещё раз",
+    "emailCancel": "Отменить смену",
+    "emailChangeCancelled": "Смена email отменена."
   },
   "userMenu": {
     "open": "Меню аккаунта",

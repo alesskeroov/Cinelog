@@ -5310,6 +5310,8 @@ export interface components {
              * @default 0
              */
             listCount: number;
+            pendingEmail?: null | string;
+            hasPassword?: null | boolean;
         };
         ProfileLookDto: {
             bannerPath: null | string;

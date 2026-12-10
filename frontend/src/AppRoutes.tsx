@@ -36,6 +36,7 @@ import { SearchPage } from '@/pages/SearchPage'
 import { TitlePage } from '@/pages/TitlePage'
 import { TonightPage } from '@/pages/TonightPage'
 import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
+import { ConfirmEmailChangePage } from '@/pages/ConfirmEmailChangePage'
 
 // Admin panel ayrıca faylda yüklənir: adi istifadəçinin əsas JS-i böyümür
 const AdminRoutes = lazy(() => import('@/admin/AdminRoutes'))
@@ -51,6 +52,7 @@ export function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/confirm-email-change" element={<ConfirmEmailChangePage />} />
       </Route>
       <Route index element={<HomeGate />} />
       <Route path="admin/*" element={

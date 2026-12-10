@@ -52,6 +52,41 @@ public sealed class AuthController(AuthService auth, IWebHostEnvironment env) : 
         return NoContent();
     }
 
+    /// <summary>Emaili dəyiş: yeni ünvana təsdiq linki gedir. Parolu olan hesabda hazırkı parol lazımdır.</summary>
+    [HttpPost("email-change")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RequestEmailChange(ChangeEmailRequest request, CancellationToken ct)
+    {
+        await auth.RequestEmailChangeAsync(request, ct);
+        return NoContent();
+    }
+
+    /// <summary>Gözləyən email dəyişikliyini ləğv et.</summary>
+    [HttpDelete("email-change")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> CancelEmailChange(CancellationToken ct)
+    {
+        await auth.CancelEmailChangeAsync(ct);
+        return NoContent();
+    }
+
+    /// <summary>Yeni emaildəki linkin tokeni: email dəyişir (girişsiz də işləyir).</summary>
+    [HttpPost("confirm-email-change")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmEmailChange(TokenRequest request, CancellationToken ct)
+    {
+        await auth.ConfirmEmailChangeAsync(request, ct);
+        return NoContent();
+    }
+
     /// <summary>"Şifrəni unutdum": emailə bərpa linki. Cavab həmişə 204.</summary>
     [HttpPost("forgot-password")]
     [EnableRateLimiting(RateLimitPolicies.Auth)]

@@ -16,4 +16,10 @@ public interface IAuthEmailSender
 
     /// <summary>Parol dəyişəndən sonra təhlükəsizlik bildirişi (parametrlərdən və ya bərpa linki ilə).</summary>
     Task SendPasswordChangedAsync(User user, DateTime changedAtUtc, CancellationToken ct);
+
+    /// <summary>Yeni emailə (<see cref="User.PendingEmail"/>) təsdiq linki.</summary>
+    Task SendEmailChangeConfirmationAsync(User user, string newEmail, string token, CancellationToken ct);
+
+    /// <summary>Email dəyişəndən sonra KÖHNƏ ünvana təhlükəsizlik bildirişi.</summary>
+    Task SendEmailChangedAsync(User user, string oldEmail, DateTime changedAtUtc, CancellationToken ct);
 }

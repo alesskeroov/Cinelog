@@ -187,7 +187,12 @@
     "banned": "Hesabınız bloklanıb.",
     "bannedReason": "Səbəb: {{reason}}",
     "bannedUntil": "Blok {{date}} tarixində bitir.",
-    "bannedForever": "Blok daimidir."
+    "bannedForever": "Blok daimidir.",
+    "emailChangeTitle": "Email dəyişikliyi",
+    "emailChanging": "Yeni email təsdiqlənir…",
+    "emailChanged": "Emailin dəyişdirildi.",
+    "emailChangeFailed": "Email dəyişdirilmədi",
+    "toSettings": "Ayarlara qayıt"
   },
   "discover": {
     "title": "Səninlə uyğun gələnlər",
@@ -245,6 +250,8 @@
     "discoverable": "Kəşfdə görün",
     "discoverableHint": "Söndürsən, uyğunluq siyahılarında görünməyəcəksən. Profilin linklə açıq qalır.",
     "edit": "Profili redaktə et",
+    "viewAvatar": "Profil şəklinə bax",
+    "closeAvatar": "Bağla",
     "sections": "Profil bölmələri",
     "tabs": {
       "overview": "Profil",
@@ -676,7 +683,18 @@
         "orange": "Narıncı",
         "slate": "Boz"
       }
-    }
+    },
+    "emailChange": "Dəyiş",
+    "emailChangeTitle": "Emaili dəyiş",
+    "emailChangeHint": "Yeni ünvana təsdiq linki göndərəcəyik. Linkə klikləyənə qədər hazırkı email qüvvədə qalır.",
+    "newEmail": "Yeni email",
+    "emailSendLink": "Link göndər",
+    "emailDialogCancel": "Ləğv et",
+    "emailLinkSent": "Təsdiq linki {{email}} ünvanına göndərildi.",
+    "emailPending": "{{email}} təsdiq gözləyir — poçt qutundakı linkə kliklə.",
+    "emailResend": "Yenidən göndər",
+    "emailCancel": "Dəyişikliyi ləğv et",
+    "emailChangeCancelled": "Email dəyişikliyi ləğv edildi."
   },
   "userMenu": {
     "open": "Hesab menyusu",

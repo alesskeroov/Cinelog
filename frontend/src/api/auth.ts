@@ -11,6 +11,9 @@ export const authApi = {
     apiFetch<AuthResponse>('/api/auth/google', { method: 'POST', json: { idToken, rememberMe }, auth: false }),
   confirmEmail: (token: string) =>
     apiFetch<AuthResponse>('/api/auth/confirm-email', { method: 'POST', json: { token }, auth: false }),
+  /** Yeni emaildəki link: email dəyişir (girişsiz də işləyir). */
+  confirmEmailChange: (token: string) =>
+    apiFetch<void>('/api/auth/confirm-email-change', { method: 'POST', json: { token }, auth: false }),
   resendConfirmation: (email: string) =>
     apiFetch<void>('/api/auth/resend-confirmation', { method: 'POST', json: { email }, auth: false }),
   forgotPassword: (email: string) =>

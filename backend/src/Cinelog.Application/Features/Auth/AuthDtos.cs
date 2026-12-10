@@ -11,6 +11,9 @@ public sealed record EmailRequest(string Email);
 
 public sealed record TokenRequest(string Token);
 
+/// <summary>Email dəyişmə sorğusu. Parolu olan hesabda hazırkı parol tələb olunur (Google-only hesabda boş).</summary>
+public sealed record ChangeEmailRequest(string NewEmail, string? CurrentPassword);
+
 public sealed record ResetPasswordRequest(string Token, string Password);
 
 public sealed record GoogleLoginRequest(string IdToken, bool RememberMe = true);

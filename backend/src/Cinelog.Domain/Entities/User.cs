@@ -19,6 +19,8 @@ public sealed class User : Entity
     public string PasswordHash { get; private set; } = null!;
     /// <summary>Email təsdiqləndiyi an. Boşdursa — istifadəçi hələ linkə klikləməyib və parolla daxil ola bilmir.</summary>
     public DateTime? EmailConfirmedAt { get; private set; }
+    /// <summary>Dəyişmək istənilən yeni email: təsdiq linkinə klikləyənə qədər köhnə email qüvvədədir.</summary>
+    public string? PendingEmail { get; private set; }
     /// <summary>Google hesabının daimi ID-si ("sub"). Email dəyişsə də eyni qalır.</summary>
     public string? GoogleSubject { get; private set; }
     public string DisplayName { get; private set; } = null!;
@@ -104,6 +106,26 @@ public sealed class User : Entity
     public bool IsEmailConfirmed => EmailConfirmedAt is not null;
 
     public void ConfirmEmail(DateTime now) => EmailConfirmedAt ??= now;
+
+    /// <summary>Yeni emaili gözləməyə qoyur (təsdiq linki servis tərəfindən göndərilir).</summary>
+    public void RequestEmailChange(string newEmail)
+    {
+        newEmail = newEmail.Trim().ToLowerInvariant();
+        if (string.Equals(newEmail, Email, StringComparison.OrdinalIgnoreCase))
+            throw new DomainException("Bu, onsuz da hazırkı emailindir.");
+        PendingEmail = newEmail;
+    }
+
+    public void CancelEmailChange() => PendingEmail = null;
+
+    /// <summary>Təsdiq linkinə kliklənib: gözləyən email əsas email olur və təsdiqlənmiş sayılır.</summary>
+    public void ApplyEmailChange(DateTime now)
+    {
+        if (PendingEmail is null) throw new DomainException("Gözləyən email dəyişikliyi yoxdur.");
+        Email = PendingEmail;
+        PendingEmail = null;
+        EmailConfirmedAt = now;
+    }
 
     public void LinkGoogle(string subject) => GoogleSubject = subject;
 

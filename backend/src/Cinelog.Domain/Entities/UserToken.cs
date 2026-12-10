@@ -5,7 +5,8 @@ namespace Cinelog.Domain.Entities;
 public enum UserTokenPurpose
 {
     EmailConfirmation,
-    PasswordReset
+    PasswordReset,
+    EmailChange
 }
 
 /// <summary>

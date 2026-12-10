@@ -23,6 +23,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toSquareImage } from '@/lib/image'
 import { cn } from '@/lib/utils'
+import { EmailSection } from './settings/EmailSection'
 import { ProfileLookSection } from './settings/ProfileLookSection'
 import { LanguageSection } from './settings/LanguageSection'
 import { ThemeSection } from './settings/ThemeSection'
@@ -145,9 +146,7 @@ function ProfileForm({ profile }: { profile: ProfileDto }) {
             <p id="gender-hint" className="text-xs text-muted-foreground">{t('settings.genderHint')}</p>
           </div>
         </div>
-        {profile.email && (
-          <FormField id="email" type="email" label={t('settings.email')} value={profile.email} readOnly className={FIELD} />
-        )}
+        {profile.email && <EmailSection profile={profile} fieldClass={FIELD} />}
         <FormField id="link" label={t('settings.link')} placeholder={t('settings.linkPlaceholder')} value={link} maxLength={200}
           onChange={e => setLink(e.target.value)} className={FIELD} />
         <div className="flex flex-col gap-2">

@@ -22,7 +22,8 @@ public sealed class AuthService(
     IValidator<RegisterRequest> registerValidator,
     IValidator<LoginRequest> loginValidator,
     IValidator<EmailRequest> emailValidator,
-    IValidator<ResetPasswordRequest> resetValidator)
+    IValidator<ResetPasswordRequest> resetValidator,
+    IValidator<ChangeEmailRequest> changeEmailValidator)
 {
     // Səbəbi açıqlamırıq: "belə email yoxdur" desək, kənar şəxs hansı emailin qeydiyyatda olduğunu öyrənər
     private const string InvalidCredentials = "Email/istifadəçi adı və ya parol səhvdir.";
@@ -30,6 +31,7 @@ public sealed class AuthService(
     private const string InvalidLink = "Link etibarsızdır və ya vaxtı keçib.";
     private const string EmailNotConfirmed = "Email hələ təsdiqlənməyib. Poçt qutundakı linkə klikləyin.";
     private const string AccountBanned = "Hesabınız bloklanıb.";
+    private const string EmailTaken = "Bu email ilə artıq qeydiyyat var.";
 
     private static readonly TimeSpan ConfirmationLifetime = TimeSpan.FromHours(24);
     private static readonly TimeSpan ResetLifetime = TimeSpan.FromHours(1);
@@ -165,6 +167,67 @@ public sealed class AuthService(
         await db.SaveChangesAsync(ct);
         await RevokeAllForUserAsync(user.Id, ct);
         await emails.SendPasswordChangedAsync(user, now, ct);
+    }
+
+    /// <summary>
+    /// Email dəyişmə: yeni ünvan gözləməyə qoyulur və ora təsdiq linki gedir. Köhnə email linkə klikləyənə qədər
+    /// qüvvədədir. Parolu olan hesabda hazırkı parol tələb olunur (oğurlanmış sessiya ilə hesabı ələ keçirməsinlər).
+    /// </summary>
+    public async Task RequestEmailChangeAsync(ChangeEmailRequest request, CancellationToken ct)
+    {
+        await changeEmailValidator.ValidateAndThrowAsync(request, ct);
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        if (user.HasPassword && (string.IsNullOrEmpty(request.CurrentPassword)
+                                 || !passwordHasher.Verify(user, request.CurrentPassword, out _)))
+            throw new ValidationException([new FluentValidation.Results.ValidationFailure("currentPassword", "Hazırkı parol səhvdir.")]);
+
+        var email = request.NewEmail.Trim().ToLowerInvariant();
+        if (await db.Users.AnyAsync(u => u.Email == email && u.Id != user.Id, ct))
+            throw new ConflictException(EmailTaken);
+        // Eyni ünvana təkrar sorğu: 1 dəqiqə ərzində yeni məktub getmir (poçt qutusunu doldurmasınlar)
+        if (user.PendingEmail == email && await SentRecentlyAsync(user.Id, UserTokenPurpose.EmailChange, ct)) return;
+
+        user.RequestEmailChange(email);   // hazırkı emaillə eynidirsə → DomainException
+        await ExpireTokensAsync(user.Id, UserTokenPurpose.EmailChange, ct);   // köhnə ünvanlara gedən linklər işləməsin
+        var token = CreateUserToken(user, UserTokenPurpose.EmailChange, ConfirmationLifetime);
+        await db.SaveChangesAsync(ct);
+        await emails.SendEmailChangeConfirmationAsync(user, email, token, ct);
+    }
+
+    /// <summary>Gözləyən email dəyişikliyini ləğv edir (göndərilmiş link də işləməz).</summary>
+    public async Task CancelEmailChangeAsync(CancellationToken ct)
+    {
+        var user = await db.Users.FirstAsync(u => u.Id == currentUser.RequiredId, ct);
+        if (user.PendingEmail is null) return;
+        user.CancelEmailChange();
+        await ExpireTokensAsync(user.Id, UserTokenPurpose.EmailChange, ct);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Yeni emaildəki linkin tokeni: email dəyişir. Girişsiz işləyir (link başqa cihazda açıla bilər).
+    /// Köhnə ünvana "email dəyişdi" bildirişi gedir.
+    /// </summary>
+    public async Task ConfirmEmailChangeAsync(TokenRequest request, CancellationToken ct)
+    {
+        var stored = await FindUsableTokenAsync(request.Token, UserTokenPurpose.EmailChange, ct);
+        var user = stored.User;
+        if (user.PendingEmail is null) throw new DomainException(InvalidLink);
+        var newEmail = user.PendingEmail;
+        if (await db.Users.AnyAsync(u => u.Email == newEmail && u.Id != user.Id, ct))
+            throw new ConflictException(EmailTaken);
+
+        var oldEmail = user.Email;
+        var now = Now;
+        user.ApplyEmailChange(now);
+        stored.MarkUsed(now);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException)
+        {
+            // Eyni anda başqası bu emaillə qeydiyyatdan keçdi (unikal indeks)
+            throw new ConflictException(EmailTaken);
+        }
+        await emails.SendEmailChangedAsync(user, oldEmail, now, ct);
     }
 
     /// <summary>
@@ -310,6 +373,12 @@ public sealed class AuthService(
         if (stored is null || !stored.IsUsable(Now))
             throw new DomainException(InvalidLink);
         return stored;
+    }
+
+    private async Task ExpireTokensAsync(Guid userId, UserTokenPurpose purpose, CancellationToken ct)
+    {
+        var pending = await db.UserTokens.Where(t => t.UserId == userId && t.Purpose == purpose && t.UsedAt == null).ToListAsync(ct);
+        foreach (var t in pending) t.MarkUsed(Now);
     }
 
     private Task<bool> SentRecentlyAsync(Guid userId, UserTokenPurpose purpose, CancellationToken ct)

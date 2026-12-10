@@ -140,6 +140,23 @@ export function useChangePassword() {
   })
 }
 
+/** Emaili dəyiş: yeni ünvana təsdiq linki gedir; profil "gözləyir" statusunu göstərsin deyə yenilənir. */
+export function useRequestEmailChange() {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, { newEmail: string; currentPassword: string | null }>({
+    mutationFn: body => apiFetch('/api/auth/email-change', { method: 'POST', json: body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
+  })
+}
+
+export function useCancelEmailChange() {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, void>({
+    mutationFn: () => apiFetch('/api/auth/email-change', { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
+  })
+}
+
 /** Profil şəkli (artıq kəsilib kiçildilmiş fayl). Uğurdan sonra profil və menyudakı istifadəçi yenilənir. */
 export function useUploadAvatar(myUserName: string, onChanged: () => Promise<void>) {
   const client = useQueryClient()

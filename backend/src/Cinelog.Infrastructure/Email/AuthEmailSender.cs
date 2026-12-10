@@ -70,6 +70,30 @@ internal sealed class AuthEmailSender(
         return SendAsync(user.Email, m.Subject, Render(t, content), link, ct);
     }
 
+    public Task SendEmailChangeConfirmationAsync(User user, string newEmail, string token, CancellationToken ct)
+    {
+        var link = Link("confirm-email-change", token);
+        var t = Texts;
+        return SendAsync(newEmail, t.ChangeEmail.Subject, Render(t, ActionMail(t, t.ChangeEmail, user.UserName, link)), link, ct);
+    }
+
+    public Task SendEmailChangedAsync(User user, string oldEmail, DateTime changedAtUtc, CancellationToken ct)
+    {
+        var t = Texts;
+        var m = t.EmailChanged;
+        var link = $"{HomeUrl}/forgot-password";
+        var when = changedAtUtc.ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture) + " (UTC)";
+        var content = new EmailContent(
+            m.Preheader,
+            m.Heading,
+            [string.Format(CultureInfo.InvariantCulture, t.Greeting, user.UserName), string.Format(CultureInfo.InvariantCulture, m.Body, user.Email)],
+            ButtonText: m.Button,
+            ButtonUrl: link,
+            Highlight: $"{t.WhenLabel}: {when}",
+            Note: m.Note);
+        return SendAsync(oldEmail, m.Subject, Render(t, content), link, ct);
+    }
+
     private static AuthEmailTexts Texts => AuthEmailTexts.For(CultureInfo.CurrentUICulture);
 
     private string HomeUrl => _options.FrontendUrl.TrimEnd('/');
