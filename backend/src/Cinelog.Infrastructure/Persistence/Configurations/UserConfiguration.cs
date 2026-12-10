@@ -13,6 +13,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         // citext = böyük/kiçik hərfə həssas olmayan mətn: "Ravan" və "ravan" eyni sayılır
         builder.Property(u => u.UserName).HasColumnType("citext").HasMaxLength(User.UserNameMaxLength).IsRequired();
         builder.Property(u => u.Email).HasColumnType("citext").HasMaxLength(User.EmailMaxLength).IsRequired();
+        builder.Property(u => u.PendingEmail).HasColumnType("citext").HasMaxLength(User.EmailMaxLength);
         builder.Property(u => u.PasswordHash).IsRequired();
         builder.Property(u => u.DisplayName).HasMaxLength(User.DisplayNameMaxLength).IsRequired();
         builder.Property(u => u.Bio).HasMaxLength(User.BioMaxLength);

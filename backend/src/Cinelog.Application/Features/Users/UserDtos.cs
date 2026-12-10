@@ -14,7 +14,8 @@ public sealed record ProfileDto(
     bool IsMe, bool? IsDiscoverable, bool? IsFollowing, ProfileMatchDto? Match,
     bool? FollowsYou = null, bool? CanMessage = null, Guid? ConversationId = null,
     string? Link = null, int ThisYearCount = 0, ProfileLookDto? Look = null,
-    string? Email = null, Gender? Gender = null, int ListCount = 0);
+    string? Email = null, Gender? Gender = null, int ListCount = 0,
+    string? PendingEmail = null, bool? HasPassword = null);
 
 /// <summary>Percent: ortaq reytinqli film 5-dən azdırsa null ("Hələ az ortaq film var").</summary>
 public sealed record ProfileMatchDto(int? Percent, int SharedCount, IReadOnlyList<SharedTitleDto> Shared);

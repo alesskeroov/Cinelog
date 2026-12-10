@@ -54,3 +54,12 @@ public sealed class ResetPasswordRequestValidator : AbstractValidator<ResetPassw
         RuleFor(x => x.Password).StrongPassword();
     }
 }
+
+public sealed class ChangeEmailRequestValidator : AbstractValidator<ChangeEmailRequest>
+{
+    public ChangeEmailRequestValidator()
+    {
+        RuleFor(x => x.NewEmail).ValidEmail();
+        RuleFor(x => x.CurrentPassword).MaximumLength(128);
+    }
+}

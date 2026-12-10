@@ -110,7 +110,8 @@ public sealed class UserService(
         return new ProfileDto(user.UserName, user.DisplayName, user.Bio, user.AvatarUrl, ratedCount, followers, following,
             favorites, isMe, isMe ? user.IsDiscoverable : null, isFollowing, match, followsYou, canMessage, conversationId,
             user.Link, thisYear, look,
-            isMe ? user.Email : null, isMe ? user.Gender : null, listCount);
+            isMe ? user.Email : null, isMe ? user.Gender : null, listCount,
+            isMe ? user.PendingEmail : null, isMe ? user.HasPassword : null);
     }
 
     /// <summary>

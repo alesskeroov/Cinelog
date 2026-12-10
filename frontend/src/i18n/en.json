@@ -189,7 +189,12 @@
     "banned": "Your account has been suspended.",
     "bannedReason": "Reason: {{reason}}",
     "bannedUntil": "The suspension ends on {{date}}.",
-    "bannedForever": "The suspension is permanent."
+    "bannedForever": "The suspension is permanent.",
+    "emailChangeTitle": "Email change",
+    "emailChanging": "Confirming your new email…",
+    "emailChanged": "Your email has been changed.",
+    "emailChangeFailed": "Email wasn't changed",
+    "toSettings": "Back to settings"
   },
   "discover": {
     "title": "People who match you",
@@ -684,7 +689,18 @@
         "orange": "Orange",
         "slate": "Slate"
       }
-    }
+    },
+    "emailChange": "Change",
+    "emailChangeTitle": "Change email",
+    "emailChangeHint": "We'll send a confirmation link to the new address. Your current email stays active until you click it.",
+    "newEmail": "New email",
+    "emailSendLink": "Send link",
+    "emailDialogCancel": "Cancel",
+    "emailLinkSent": "Confirmation link sent to {{email}}.",
+    "emailPending": "{{email}} is waiting for confirmation — click the link in your inbox.",
+    "emailResend": "Resend",
+    "emailCancel": "Cancel change",
+    "emailChangeCancelled": "Email change cancelled."
   },
   "userMenu": {
     "open": "Account menu",

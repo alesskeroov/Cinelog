@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Cinelog.Infrastructure.Email;
 
-/// <summary>Auth məktublarının mətnləri (az / en / ru). {0} — istifadəçi adı.</summary>
+/// <summary>Auth məktublarının mətnləri (az / en / ru). {0} — istifadəçi adı (EmailChanged.Body-də yeni email).</summary>
 internal sealed record AuthEmailTexts(
     string Lang,
     string Greeting,
@@ -12,7 +12,9 @@ internal sealed record AuthEmailTexts(
     AuthEmailTexts.Mail Confirm,
     AuthEmailTexts.Mail Reset,
     AuthEmailTexts.WelcomeMail Welcome,
-    AuthEmailTexts.Mail PasswordChanged)
+    AuthEmailTexts.Mail PasswordChanged,
+    AuthEmailTexts.Mail ChangeEmail,
+    AuthEmailTexts.Mail EmailChanged)
 {
     internal sealed record Mail(string Subject, string Preheader, string Heading, string Body, string Button, string Note);
 
@@ -59,7 +61,19 @@ internal sealed record AuthEmailTexts(
             "Parolun dəyişdirildi",
             "Cinelog hesabının parolu uğurla dəyişdirildi.",
             "Parolu bərpa et",
-            "Bunu sən etməmisənsə, dərhal parolunu bərpa et ki, hesabın təhlükəsiz qalsın."));
+            "Bunu sən etməmisənsə, dərhal parolunu bərpa et ki, hesabın təhlükəsiz qalsın."),
+        new("Yeni emailini təsdiqlə — Cinelog",
+            "Email dəyişikliyini təsdiqlə.",
+            "Yeni emailini təsdiqlə",
+            "Cinelog hesabının emailini bu ünvana dəyişmək istədin. Təsdiqləmək üçün düyməyə kliklə. Link 24 saat etibarlıdır. Klikləyənə qədər köhnə email qüvvədə qalır.",
+            "Emaili təsdiqlə",
+            "Bunu sən istəməmisənsə, məktubu nəzərə alma — heç nə dəyişməyəcək."),
+        new("Emailin dəyişdirildi — Cinelog",
+            "Hesabının emaili yeniləndi.",
+            "Emailin dəyişdirildi",
+            "Cinelog hesabının emaili {0} ünvanına dəyişdirildi. Bu ünvana artıq məktub göndərilməyəcək.",
+            "Parolu bərpa et",
+            "Bunu sən etməmisənsə, hesabın təhlükədədir — dərhal parolunu bərpa et."));
 
     private static readonly AuthEmailTexts En = new(
         "en",
@@ -95,7 +109,19 @@ internal sealed record AuthEmailTexts(
             "Your password was changed",
             "The password for your Cinelog account was changed successfully.",
             "Reset password",
-            "If this wasn't you, reset your password right away to keep your account secure."));
+            "If this wasn't you, reset your password right away to keep your account secure."),
+        new("Confirm your new email — Cinelog",
+            "Confirm your email change.",
+            "Confirm your new email",
+            "You asked to change your Cinelog account email to this address. Click the button to confirm. The link is valid for 24 hours. Until then your old email stays active.",
+            "Confirm email",
+            "If you didn't ask for this, ignore this email — nothing will change."),
+        new("Your email was changed — Cinelog",
+            "Your account email was updated.",
+            "Your email was changed",
+            "The email for your Cinelog account was changed to {0}. We won't send emails to this address anymore.",
+            "Reset password",
+            "If this wasn't you, your account may be at risk — reset your password right away."));
 
     private static readonly AuthEmailTexts Ru = new(
         "ru",
@@ -131,5 +157,17 @@ internal sealed record AuthEmailTexts(
             "Пароль изменён",
             "Пароль от твоего аккаунта Cinelog успешно изменён.",
             "Сбросить пароль",
-            "Если это был не ты, сразу сбрось пароль, чтобы защитить аккаунт."));
+            "Если это был не ты, сразу сбрось пароль, чтобы защитить аккаунт."),
+        new("Подтверди новый email — Cinelog",
+            "Подтверди смену email.",
+            "Подтверди новый email",
+            "Ты хочешь сменить email аккаунта Cinelog на этот адрес. Нажми кнопку, чтобы подтвердить. Ссылка действует 24 часа. До этого старый email остаётся активным.",
+            "Подтвердить email",
+            "Если ты этого не запрашивал, проигнорируй письмо — ничего не изменится."),
+        new("Email изменён — Cinelog",
+            "Email аккаунта обновлён.",
+            "Email изменён",
+            "Email твоего аккаунта Cinelog изменён на {0}. На этот адрес письма больше приходить не будут.",
+            "Сбросить пароль",
+            "Если это был не ты, аккаунт может быть под угрозой — сразу сбрось пароль."));
 }
