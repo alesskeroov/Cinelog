@@ -4,6 +4,7 @@ import App from './App'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import './i18n'
 import './index.css'
+import './lib/installPrompt'   // "Quraşdır" təklifini erkən tutmaq üçün
 import { applyTheme, getInitialTheme } from './lib/theme'
 
 applyTheme(getInitialTheme())   // render-dən əvvəl: ekran işıqlı "yanıb-sönmür"

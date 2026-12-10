@@ -2,9 +2,8 @@ import { Menu } from 'lucide-react'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Logo } from '@/components/Logo'
-import { ThemeToggle } from '@/components/ThemeToggle'
+import { PreferencesMenu } from '@/components/PreferencesMenu'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -14,6 +13,7 @@ import { container } from './HowItWorks'
 /** Səhifədəki bölmələr — sıra səhifədəki sıra ilə eynidir */
 const SECTIONS = [
   { id: 'how', labelKey: 'landing.navHow' },
+  { id: 'app', labelKey: 'landing.navApp' },
   { id: 'about', labelKey: 'landing.navAbout' },
   { id: 'faq', labelKey: 'landing.navFaq' },
 ] as const
@@ -66,7 +66,7 @@ function scrollToTop(e: MouseEvent) {
 /**
  * Qonaq ana səhifəsinin başlığı — üç zona:
  * solda loqo · ortada bölmə keçidləri (kapsul içində, aktiv bölmə vurğulanır) ·
- * sağda ayarlar (dil, tema) | ayırıcı | Daxil ol + Qeydiyyat.
+ * sağda görünüş menyusu (dil + tema) | ayırıcı | Daxil ol + Qeydiyyat.
  * Dar ekranda bölmə keçidləri sağdakı "Menyu" düyməsinə köçür.
  */
 export function LandingNav() {
@@ -96,11 +96,8 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center justify-self-end">
-          {/* Ayarlar */}
-          <div className="flex items-center">
-            <LanguageSwitcher />
-            <span className="hidden sm:block"><ThemeToggle /></span>
-          </div>
+          {/* Görünüş: dil + tema bir menyuda (telefonda da görünür) */}
+          <PreferencesMenu />
 
           <span aria-hidden className="mx-2 h-5 w-px bg-foreground/15 sm:mx-3" />
 

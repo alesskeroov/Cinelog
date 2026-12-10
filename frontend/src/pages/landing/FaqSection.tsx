@@ -4,7 +4,7 @@ import { container, Kicker, SectionTitle } from './HowItWorks'
 /** Tez-tez verilən suallar: yerli <details> — açıb-bağlamaq üçün əlavə kod lazım deyil. */
 export function FaqSection() {
   const { t } = useTranslation()
-  const items = [1, 2, 3, 4].map(n => ({ q: t(`landing.faq.q${n}`), a: t(`landing.faq.a${n}`) }))
+  const items = [1, 2, 3, 4, 5].map(n => ({ q: t(`landing.faq.q${n}`), a: t(`landing.faq.a${n}`) }))
 
   return (
     <section id="faq" className={`${container} grid scroll-mt-24 gap-10 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16`}>

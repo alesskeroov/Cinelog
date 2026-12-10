@@ -11,7 +11,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { currentLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { LanguageFlag } from './LanguageFlag'
-import { LanguageSwitcher } from './LanguageSwitcher'
+import { PreferencesMenu } from './PreferencesMenu'
 import { HOME_SECTION, isHomeSection } from './navItems'
 import { Logo } from './Logo'
 import { SlidingTabs } from './SlidingTabs'
@@ -40,7 +40,7 @@ export function MobileHeader() {
             </>
           ) : (
             <>
-              <LanguageSwitcher compact className="mx-1" />
+              <PreferencesMenu className="mx-1" />
               <Link to="/login" className="ml-1 flex min-h-10 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background">
                 <LogIn className="size-4" />{t('nav.login')}
               </Link>

@@ -8,7 +8,7 @@ import { Logo } from './Logo'
 import { NotificationsBell } from './NotificationsBell'
 import { badgeCount, navItems } from './navItems'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { ThemeToggle } from './ThemeToggle'
+import { PreferencesMenu } from './PreferencesMenu'
 import { UserMenu } from './UserMenu'
 
 /** Bütün səhifələrin ortaq eni: başlıq və məzmun eyni sütunda düzülür (simmetriya). */
@@ -78,9 +78,8 @@ export function TopNav() {
           {authed && <LanguageSwitcher compact className="hidden lg:flex" />}
 
           {!authed && (
-            <div className="flex items-center gap-1">
-              <LanguageSwitcher />
-              <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <PreferencesMenu />
               <Link to="/login" className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-card">
                 <LogIn className="size-4" />{t('nav.login')}
               </Link>
