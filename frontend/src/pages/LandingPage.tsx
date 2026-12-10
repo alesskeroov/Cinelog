@@ -3,9 +3,10 @@ import { ClosingCta } from './landing/ClosingCta'
 import { FaqSection } from './landing/FaqSection'
 import { Hero } from './landing/Hero'
 import { HowItWorks } from './landing/HowItWorks'
+import { InstallSection } from './landing/InstallSection'
 import { LandingNav } from './landing/LandingNav'
 
-/** Qonaqlar üçün ana səhifə: hero (canlı söhbət) → necə işləyir → haqqımda → suallar → çağırış. */
+/** Qonaqlar üçün ana səhifə: hero (canlı söhbət) → necə işləyir → telefona əlavə et → haqqımda → suallar → çağırış. */
 export function LandingPage() {
   return (
     <div className="relative min-h-svh overflow-x-clip">
@@ -19,6 +20,7 @@ export function LandingPage() {
         <main>
           <Hero />
           <HowItWorks />
+          <InstallSection />
           <AboutSection />
           <FaqSection />
         </main>

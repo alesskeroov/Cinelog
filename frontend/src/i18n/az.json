@@ -98,6 +98,11 @@
     "toDark": "Qaranlıq tema",
     "toLight": "İşıqlı tema"
   },
+  "prefs": {
+    "label": "Dil və tema",
+    "language": "Dil",
+    "theme": "Tema"
+  },
   "auth": {
     "loginTitle": "Xoş gəldin",
     "loginSubtitle": "Hesabına daxil ol və qaldığın yerdən davam et.",
@@ -735,6 +740,7 @@
     "navHome": "Ana səhifə",
     "navAbout": "Haqqında",
     "navHow": "Necə işləyir",
+    "navApp": "Tətbiq",
     "navFaq": "Suallar",
     "navMenu": "Menyu",
     "eyebrow": "Zövqünə uyğun insanlar bu gün də burada",
@@ -765,6 +771,31 @@
       "step3": "Film göndər, söhbət et",
       "step3Text": "Mesaj yaz, sevdiyin filmi kart kimi paylaş. Tanışlıq ortaq zövqdən başlayır."
     },
+    "install": {
+      "kicker": "Tətbiq",
+      "title": "Cinelog-u telefonuna əlavə et",
+      "text": "Mağazalarda tətbiqimiz hələ yoxdur — tezliklə gələcək. O vaxta qədər saytı bir neçə saniyəyə ana ekranına əlavə et: ikonu ilə açılır, tam ekranda tətbiq kimi işləyir.",
+      "button": "Ana ekrana əlavə et",
+      "installed": "Cinelog artıq ana ekranındadır",
+      "soon": "Tezliklə mağazalarda",
+      "soonBadge": "Tezliklə",
+      "platform": "Telefonun",
+      "ios": "iPhone",
+      "android": "Android",
+      "iosStep1": "Saytı Safari-də aç",
+      "iosStep1Text": "{{host}} ünvanını Safari brauzerində aç.",
+      "iosStep2": "«Paylaş» düyməsinə bas",
+      "iosStep2Text": "Ekranın altındakı ox işarəli kvadrat düymə.",
+      "iosStep3": "«Ana ekrana əlavə et»",
+      "iosStep3Text": "Siyahını aşağı sürüşdür, bu sətri seç və yuxarıda «Əlavə et»-ə bas.",
+      "androidStep1": "Saytı Chrome-da aç",
+      "androidStep1Text": "{{host}} ünvanını Chrome brauzerində aç.",
+      "androidStep2": "⋮ menyusuna bas",
+      "androidStep2Text": "Yuxarı sağ küncdəki üç nöqtə.",
+      "androidStep3": "«Ana ekrana əlavə et»",
+      "androidStep3Text": "Və ya «Tətbiqi quraşdır» — sonra təsdiq et.",
+      "result": "Hazırdır: Cinelog ikonu ana ekranında görünəcək və tətbiq kimi açılacaq."
+    },
     "about": {
       "kicker": "Haqqında",
       "title": "Cinelog nədir",
@@ -792,7 +823,9 @@
       "q3": "Neçə film qiymətləndirməliyəm?",
       "a3": "Başlamaq üçün 5 film kifayətdir. Nə qədər çox qiymətləndirsən, uyğunluqlar o qədər dəqiq olur.",
       "q4": "Mənə kim yaza bilər?",
-      "a4": "Səninlə ən azı 50% uyğun olan insanlar mesaj sorğusu göndərə bilər. Sən cavab verənə və ya bir-birinizi izləyənə qədər onlar ən çox 3 mesaj yaza bilər."
+      "a4": "Səninlə ən azı 50% uyğun olan insanlar mesaj sorğusu göndərə bilər. Sən cavab verənə və ya bir-birinizi izləyənə qədər onlar ən çox 3 mesaj yaza bilər.",
+      "q5": "Mobil tətbiq varmı?",
+      "a5": "Hələ App Store və Google Play-də yoxdur, amma tezliklə gələcək. İndilik saytı telefonunun ana ekranına əlavə edə bilərsən — tətbiq kimi açılır."
     },
     "closing": {
       "title": "Sənin “92%”-in artıq buradadır",

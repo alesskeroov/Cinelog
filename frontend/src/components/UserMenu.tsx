@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { UserDto } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
+import { useTheme } from '@/hooks/useTheme'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -26,6 +27,7 @@ export function UserMenu({ user }: { user: UserDto }) {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const navigate = useNavigate()
+  const [theme, setTheme] = useTheme()
 
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -70,6 +72,9 @@ export function UserMenu({ user }: { user: UserDto }) {
           <DropdownMenuItem className={item} onSelect={() => navigate('/admin')}>{t('userMenu.admin')}</DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="mx-0 my-1.5" />
+        <DropdownMenuItem className={item} onSelect={e => { e.preventDefault(); setTheme(theme === 'dark' ? 'light' : 'dark') }}>
+          {t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark')}
+        </DropdownMenuItem>
         {/* Dar kompüter ekranında (lg-dən kiçik) başlıqdakı dil seçicisi gizlənir — dil buradan dəyişilir */}
         {LANGUAGES.filter(lng => lng !== currentLanguage()).map(lng => (
           <DropdownMenuItem key={lng} lang={lng} className={cn(item, 'gap-2.5 lg:hidden')} onSelect={e => { e.preventDefault(); setLanguage(lng) }}>

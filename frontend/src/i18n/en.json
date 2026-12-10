@@ -100,6 +100,11 @@
     "toDark": "Dark theme",
     "toLight": "Light theme"
   },
+  "prefs": {
+    "label": "Language and theme",
+    "language": "Language",
+    "theme": "Theme"
+  },
   "auth": {
     "loginTitle": "Welcome back",
     "loginSubtitle": "Sign in to your account and pick up where you left off.",
@@ -743,6 +748,7 @@
     "navHome": "Home",
     "navAbout": "About",
     "navHow": "How it works",
+    "navApp": "App",
     "navFaq": "FAQ",
     "navMenu": "Menu",
     "eyebrow": "People with your taste are here today too",
@@ -773,6 +779,31 @@
       "step3": "Send a film, start a chat",
       "step3Text": "Write a message, share a film you love as a card. Getting to know someone starts with shared taste."
     },
+    "install": {
+      "kicker": "App",
+      "title": "Add Cinelog to your phone",
+      "text": "Our app isn't in the stores yet — it's coming soon. Until then, add the site to your home screen in a few seconds: it gets its own icon and opens full-screen like an app.",
+      "button": "Add to home screen",
+      "installed": "Cinelog is already on your home screen",
+      "soon": "Coming soon to the stores",
+      "soonBadge": "Soon",
+      "platform": "Your phone",
+      "ios": "iPhone",
+      "android": "Android",
+      "iosStep1": "Open the site in Safari",
+      "iosStep1Text": "Go to {{host}} in the Safari browser.",
+      "iosStep2": "Tap «Share»",
+      "iosStep2Text": "The square button with an arrow at the bottom of the screen.",
+      "iosStep3": "«Add to Home Screen»",
+      "iosStep3Text": "Scroll down the list, pick this option and tap «Add» at the top.",
+      "androidStep1": "Open the site in Chrome",
+      "androidStep1Text": "Go to {{host}} in the Chrome browser.",
+      "androidStep2": "Tap the ⋮ menu",
+      "androidStep2Text": "The three dots in the top-right corner.",
+      "androidStep3": "«Add to Home screen»",
+      "androidStep3Text": "Or «Install app» — then confirm.",
+      "result": "That's it: the Cinelog icon appears on your home screen and opens like an app."
+    },
     "about": {
       "kicker": "About",
       "title": "What is Cinelog",
@@ -800,7 +831,9 @@
       "q3": "How many films do I need to rate?",
       "a3": "5 films are enough to start. The more you rate, the more accurate your matches become.",
       "q4": "Who can message me?",
-      "a4": "People who are at least a 50% match with you can send a message request. Until you reply or you follow each other, they can send at most 3 messages."
+      "a4": "People who are at least a 50% match with you can send a message request. Until you reply or you follow each other, they can send at most 3 messages.",
+      "q5": "Is there a mobile app?",
+      "a5": "Not on the App Store or Google Play yet, but it's coming soon. For now you can add the site to your phone's home screen — it opens just like an app."
     },
     "closing": {
       "title": "Your “92%” is already here",
