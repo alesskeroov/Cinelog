@@ -9,5 +9,7 @@ export function getInitialTheme(): Theme {
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.classList.toggle('dark', theme === 'dark')
+  // Telefonda status paneli / quraşdırılmış tətbiqin başlığı temanın fonu ilə eyni rəngdə olsun
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#14181c' : '#ffffff')
   localStorage.setItem(STORAGE_KEY, theme)
 }
