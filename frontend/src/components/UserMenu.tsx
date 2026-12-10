@@ -72,10 +72,10 @@ export function UserMenu({ user }: { user: UserDto }) {
           <DropdownMenuItem className={item} onSelect={() => navigate('/admin')}>{t('userMenu.admin')}</DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="mx-0 my-1.5" />
-        <DropdownMenuItem className={item} onSelect={e => { e.preventDefault(); setTheme(theme === 'dark' ? 'light' : 'dark') }}>
+        {/* Dar kompüter ekranında (lg-dən kiçik) başlıqdakı dil/tema menyusu gizlənir — onlar buradan dəyişilir */}
+        <DropdownMenuItem className={cn(item, 'lg:hidden')} onSelect={e => { e.preventDefault(); setTheme(theme === 'dark' ? 'light' : 'dark') }}>
           {t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark')}
         </DropdownMenuItem>
-        {/* Dar kompüter ekranında (lg-dən kiçik) başlıqdakı dil seçicisi gizlənir — dil buradan dəyişilir */}
         {LANGUAGES.filter(lng => lng !== currentLanguage()).map(lng => (
           <DropdownMenuItem key={lng} lang={lng} className={cn(item, 'gap-2.5 lg:hidden')} onSelect={e => { e.preventDefault(); setLanguage(lng) }}>
             <LanguageFlag lang={lng} />{LANGUAGE_NAMES[lng]}
