@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 
@@ -11,7 +11,16 @@ type Props = { name: string; src?: string | null; children: ReactNode }
  */
 export function AvatarViewer({ name, src, children }: Props) {
   const { t } = useTranslation()
-  if (!src) return <>{children}</>
+  // Fayl serverdə yoxdursa (məs. silinib) böyütməyə bir şey yoxdur — Avatar onsuz da siluet göstərir
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  useEffect(() => {
+    if (!src) return
+    const img = new Image()
+    img.onerror = () => setFailedSrc(src)
+    img.src = src
+    return () => { img.onerror = null }
+  }, [src])
+  if (!src || failedSrc === src) return <>{children}</>
 
   return (
     <DialogPrimitive.Root>
