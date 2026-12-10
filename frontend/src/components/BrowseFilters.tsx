@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DiscoverFilters, DiscoverSort } from '@/api/titles'
 import { genreOptions, isGenreOf } from '@/lib/genres'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { cn } from '@/lib/utils'
 
 const SORTS: DiscoverSort[] = ['popular', 'rating', 'newest']
@@ -83,21 +84,20 @@ export function Select({ label, value, onChange, children, stacked }: {
 }) {
   const active = value !== '' && value !== 'popular' && value !== 'recent'
   return (
-    <label className={cn('relative inline-flex min-h-9 items-center rounded-md bg-card ring-1 transition-colors',
-      active ? 'ring-brand/60' : 'ring-border hover:ring-foreground/30',
-      stacked && 'max-md:flex max-md:min-w-0 max-md:flex-col max-md:items-stretch max-md:py-1.5')}>
-      <span className={cn('pointer-events-none pl-3 text-xs tracking-wider text-muted-foreground uppercase',
-        stacked && 'max-md:truncate max-md:pl-2.5 max-md:text-[10px] max-md:leading-4')}>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}
-        // Açılan siyahının rəngi seçilmiş vəziyyətdən asılı olmasın: hər seçim həmişə kartın rəngində
-        className={cn('min-h-9 cursor-pointer appearance-none bg-transparent py-1 pr-8 pl-2 text-sm outline-none',
-          '[&_optgroup]:bg-card [&_optgroup]:text-muted-foreground [&_option]:bg-card [&_option]:text-foreground',
+    <SelectMenu value={value} onChange={onChange} aria-label={label}
+      triggerClassName={cn('relative inline-flex min-h-9 cursor-pointer items-center rounded-md bg-card text-left ring-1 transition-colors data-[state=open]:ring-foreground/40',
+        active ? 'ring-brand/60' : 'ring-border hover:ring-foreground/30',
+        stacked && 'max-md:flex max-md:min-w-0 max-md:flex-col max-md:items-stretch max-md:py-1.5')}
+      trigger={selected => <>
+        <span className={cn('pl-3 text-xs tracking-wider text-muted-foreground uppercase',
+          stacked && 'max-md:truncate max-md:pl-2.5 max-md:text-[10px] max-md:leading-4')}>{label}</span>
+        <span className={cn('py-1 pr-8 pl-2 text-sm',
           active ? 'text-foreground' : 'text-muted-foreground',
-          stacked && 'max-md:min-h-0 max-md:w-full max-md:truncate max-md:py-0 max-md:pr-6 max-md:pl-2.5 max-md:text-[13px] max-md:leading-5')}>
-        {children}
-      </select>
-      <ChevronDown className={cn('pointer-events-none absolute right-2 size-4 text-muted-foreground',
-        stacked && 'max-md:right-1.5 max-md:bottom-2 max-md:size-3.5')} aria-hidden />
-    </label>
+          stacked && 'max-md:w-full max-md:truncate max-md:py-0 max-md:pr-6 max-md:pl-2.5 max-md:text-[13px] max-md:leading-5')}>{selected}</span>
+        <ChevronDown className={cn('absolute right-2 size-4 text-muted-foreground transition-transform group-data-[state=open]/select:rotate-180',
+          stacked && 'max-md:right-1.5 max-md:bottom-2 max-md:size-3.5')} aria-hidden />
+      </>}>
+      {children}
+    </SelectMenu>
   )
 }

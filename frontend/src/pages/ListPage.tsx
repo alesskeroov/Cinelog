@@ -13,6 +13,7 @@ import { CommentSection } from '@/components/CommentSection'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { Poster } from '@/components/Poster'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { cn } from '@/lib/utils'
 import { currentLanguage } from '@/i18n'
 
@@ -196,16 +197,16 @@ function FilterSelect({ label, prefix, icon, value, onChange, compact, children 
   label: string; prefix?: string; icon?: ReactNode; value: string; onChange: (v: string) => void; compact?: boolean; children: ReactNode
 }) {
   return (
-    <label className="relative inline-flex items-center gap-1 hover:text-foreground">
-      {prefix && <span>{prefix}</span>}
-      {icon}
-      <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}
-        className={cn('cursor-pointer appearance-none bg-transparent pr-4 [field-sizing:content] tracking-[0.08em] uppercase outline-none [&_option]:bg-popover [&_option]:text-foreground [&_option]:normal-case',
-          compact ? 'absolute inset-0 w-full opacity-0' : 'text-foreground/80')}>
-        {children}
-      </select>
-      <ChevronDown className={cn('pointer-events-none size-3.5', !compact && 'absolute right-0')} aria-hidden />
-    </label>
+    <SelectMenu value={value} onChange={onChange} aria-label={label} align={compact ? 'end' : 'start'}
+      triggerClassName="inline-flex cursor-pointer items-center gap-1 rounded-sm hover:text-foreground data-[state=open]:text-foreground"
+      trigger={selected => <>
+        {prefix && <span>{prefix}</span>}
+        {icon}
+        {!compact && <span className="tracking-[0.08em] text-foreground/80 uppercase">{selected}</span>}
+        <ChevronDown className="size-3.5 transition-transform group-data-[state=open]/select:rotate-180" aria-hidden />
+      </>}>
+      {children}
+    </SelectMenu>
   )
 }
 
