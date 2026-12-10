@@ -1,8 +1,10 @@
 import { LogIn } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 import { useCounts } from '@/api/conversations'
 import { useAuth } from '@/auth/useAuth'
+import { useIsHeroNav } from '@/lib/heroNav'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { NotificationsBell } from './NotificationsBell'
@@ -32,9 +34,20 @@ export function TopNav() {
   const textItems = items.filter(i => TEXT_LINKS.includes(i.to))
   const iconItems = items.filter(i => !TEXT_LINKS.includes(i.to)).reverse() // bildirişlər, sonra axtarış
   const authed = status === 'authenticated' && !!user
+  const hero = useIsHeroNav()
+  const scrolled = useScrolled(hero)
+  const clear = hero && !scrolled
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-border bg-background/90 backdrop-blur md:block">
+    <header className={cn(
+      'sticky top-0 z-40 hidden text-foreground transition-colors duration-300 md:block',
+      // Arxa plan şəkli başlığın altından başlasın: başlıq yer tutmur
+      hero && '-mb-[4.5rem]',
+      // Şəffaf rejimdə alt xətt yoxdur — kölgə (box-shadow) ilə çəkilir ki, hündürlük dəyişməsin
+      clear
+        ? 'dark bg-transparent bg-gradient-to-b from-black/70 via-black/35 to-transparent'
+        : 'bg-background/90 shadow-[0_1px_0_var(--border)] backdrop-blur',
+    )}>
       <div className={cn(CONTAINER, 'flex h-[4.5rem] items-center gap-6')}>
         <Link to="/" className="shrink-0"><Logo className="text-2xl" /></Link>
 
@@ -89,4 +102,17 @@ export function TopNav() {
       </div>
     </header>
   )
+}
+
+/** Şəkil başlığın altından çıxanda başlıq yenidən adi (bərk) fonuna qayıdır. */
+function useScrolled(enabled: boolean) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    if (!enabled) return
+    const onScroll = () => setScrolled(window.scrollY > 160)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [enabled])
+  return enabled && scrolled
 }
